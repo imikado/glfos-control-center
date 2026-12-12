@@ -1,0 +1,3 @@
+{ "description": "Nom de machine hors motif (majuscule) : refus (code 2)",
+  "advanced": "customizer-catalog/advanced-without-accounts.json",
+  "args": ["--profile", "mini", "--desktop", "gnome", "--advanced-mode", "true", "--hostname", "Glf-Host"] }

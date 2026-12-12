@@ -1,0 +1,14 @@
+{
+  "args": [
+    "--profile",
+    "standard",
+    "--desktop",
+    "plasma"
+  ],
+  "customized_nix": "# Fichier de personnalisation gere par GLF Customizer.\n#\n# La region balisee ci-dessous est reecrite automatiquement par\n# l'application GLF Customizer pour activer ou desactiver les modules\n# (glf.features.*) et selectionner le profil (glf.profile). Ne pas l'editer\n# a la main : toute modification dans cette region sera ecrasee.\n#\n# Pour des reglages manuels libres, utiliser customConfig/default.nix, que\n# GLF Customizer ne touche jamais.\n\n{ options, lib, ... }:\n\n{\n  # >>> glf-customizer managed >>>\n  config = lib.mkMerge [\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"profile\" ] options) {\n      glf.profile = \"standard\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"environment\" \"type\" ] options) {\n      glf.environment.type = lib.mkForce \"plasma\";\n    })\n  ];\n  # <<< glf-customizer managed <<<\n  # >>> glf-customizer persistent >>>\n  imports = [\n    ({ lib, ... }: {\n      networking.hostName = lib.mkForce \"glf-laptop\";\n      users.users.\"alice\" = { isNormalUser = true; description = \"Alice Example\"; extraGroups = [ \"wheel\" \"video\" ]; hashedPasswordFile = \"/var/lib/glf-customizer/accounts/alice.hash\"; };\n      users.users.\"bob\" = { isNormalUser = true; description = \"Bob \\\"B\\\" Example\"; extraGroups = [ ]; hashedPasswordFile = \"/var/lib/glf-customizer/accounts/bob.hash\"; };\n      users.users.\"glfuser\".extraGroups = [ \"docker\" ];\n    })\n  ];\n  # <<< glf-customizer persistent <<<\n}\n",
+  "customized_nix_parses": true,
+  "exit_code": 0,
+  "scenario": "tests/corpus/scenarios/customizer/persistent-region-kept.json",
+  "state_nix": "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"standard\";\n  desktop = \"plasma\";\n  overrides = {\n  };\n  advanced = {\n    \"mode\" = false;\n    \"accounts\" = \"alice,bob\";\n    \"groups.alice\" = \"video,wheel\";\n    \"groups.glfuser\" = \"docker\";\n    \"hostname\" = \"glf-laptop\";\n    \"plymouth-theme\" = \"rising\";\n  };\n}\n",
+  "stderr": ""
+}

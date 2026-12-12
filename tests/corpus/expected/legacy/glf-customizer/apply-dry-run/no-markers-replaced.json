@@ -1,0 +1,14 @@
+{
+  "args": [
+    "--profile",
+    "mini",
+    "--desktop",
+    "gnome"
+  ],
+  "customized_nix": "# Fichier de personnalisation gere par GLF Customizer.\n# La region balisee est reecrite automatiquement ; ne pas l'editer a la main.\n# Pour des reglages manuels libres, utiliser customConfig/default.nix.\n\n{ lib, options, ... }:\n\n{\n  # >>> glf-customizer managed >>>\n  config = lib.mkMerge [\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"profile\" ] options) {\n      glf.profile = \"mini\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"environment\" \"type\" ] options) {\n      glf.environment.type = lib.mkForce \"gnome\";\n    })\n  ];\n  # <<< glf-customizer managed <<<\n}\n",
+  "customized_nix_parses": true,
+  "exit_code": 0,
+  "scenario": "tests/corpus/scenarios/customizer/no-markers-replaced.json",
+  "state_nix": "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"mini\";\n  desktop = \"gnome\";\n  overrides = {\n  };\n}\n",
+  "stderr": ""
+}

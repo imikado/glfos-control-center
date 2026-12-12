@@ -31,14 +31,30 @@ TMP="${GLF_HARNESS_TMP:-/tmp/claude-1000/glfos-cc/test-00/legacy}"
 
 export CARGO_HOME="$TMP/cargo-home"
 export CARGO_TARGET_DIR="$TMP/target"
-mkdir -p "$TMP" "$CARGO_HOME"
+# Fichiers temporaires des harnais (jamais /tmp à la racine).
+export TMPDIR="$TMP/tmp"
+mkdir -p "$TMP" "$CARGO_HOME" "$TMPDIR"
 
 ALL_APPS=(nix-firewall-mngt nix-disk glf-scx glfos-nix-samba glf-customizer)
 if [ "$#" -eq 0 ]; then set -- "${ALL_APPS[@]}"; fi
 
 in_nix() {
     # Outils de build hors du système : rien n'est installé globalement.
-    nix shell nixpkgs#cargo nixpkgs#rustc nixpkgs#gcc nixpkgs#python3 nixpkgs#nixfmt -c "$@"
+    nix shell nixpkgs#cargo nixpkgs#rustc nixpkgs#gcc nixpkgs#python3 nixpkgs#nixfmt \
+        nixpkgs#pkg-config -c "$@"
+}
+
+# PKG_CONFIG_PATH pour glib-2.0 (glf-customizer) : dossiers pkgconfig de la
+# clôture de glib.dev, sans rien installer.
+glib_pkg_config_path() {
+    local dev p d out=""
+    dev="$(nix build --no-link --print-out-paths nixpkgs#glib.dev)"
+    for p in $(nix path-info -r "$dev"); do
+        for d in "$p/lib/pkgconfig" "$p/share/pkgconfig"; do
+            [ -d "$d" ] && out="$out$d:"
+        done
+    done
+    printf '%s' "$out"
 }
 
 # Métadonnées de l'ancienne application : version, commit, arbre modifié ou non.
@@ -110,7 +126,8 @@ for app in "$@"; do
         nix-firewall-mngt) run_rust "$app" models utils ;;
         nix-disk) run_rust "$app" models utils ;;
         glf-scx) run_rust "$app" lib.rs ;;
-        glf-customizer) run_rust "$app" domain infrastructure application ;;
+        glf-customizer)
+            PKG_CONFIG_PATH="$(glib_pkg_config_path)" run_rust "$app" domain infrastructure application ;;
         glfos-nix-samba) run_python "$app" ;;
         *) echo "application inconnue : $app" >&2; exit 2 ;;
     esac

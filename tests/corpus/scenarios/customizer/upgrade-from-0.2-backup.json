@@ -1,0 +1,3 @@
+{ "description": "customized.nix 0.2 sans état durable : l'état est reconstruit depuis la région",
+  "customized": "customized/glf-customizer-0.2-real-catalog-backup.nix",
+  "args": ["--profile", "mini", "--desktop", "gnome", "--set", "communication.enable=true"] }

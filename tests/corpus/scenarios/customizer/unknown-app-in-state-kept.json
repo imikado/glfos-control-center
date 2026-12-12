@@ -1,0 +1,3 @@
+{ "description": "État avec une application inconnue (retour arrière) : la clé inconnue est gardée dans l'état",
+  "state": "customizer-state/v1-escaped-values-unknown-app.nix",
+  "args": ["--profile", "streamers", "--desktop", "gnome", "--set", "internet.enable=true"] }

@@ -1,0 +1,3 @@
+{ "description": "Réglages hors région conservés, région remplacée",
+  "customized": "customized/hand-edited-outside-region-foreign-imports.nix",
+  "args": ["--profile", "studio", "--desktop", "gnome", "--set", "gaming.enable=true"] }

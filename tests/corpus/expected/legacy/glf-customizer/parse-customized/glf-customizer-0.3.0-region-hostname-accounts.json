@@ -1,0 +1,67 @@
+{
+  "has_foreign_imports": false,
+  "input": "tests/corpus/customized/glf-customizer-0.3.0-region-hostname-accounts.nix",
+  "parse_state_with_advanced_catalog": {
+    "accounts": {
+      "extra_groups": {
+        "alice": [
+          "docker"
+        ]
+      },
+      "managed": {
+        "bob": {
+          "admin": true,
+          "description": "Bob",
+          "groups": []
+        },
+        "eve": {
+          "admin": false,
+          "description": "Eve",
+          "groups": []
+        }
+      },
+      "untracked": {}
+    },
+    "advanced": {
+      "mode": null,
+      "values": {
+        "hostname": "glf-desktop"
+      }
+    },
+    "advanced_block": null,
+    "desktop": null,
+    "overrides": {},
+    "profile": null
+  },
+  "parse_state_without_advanced_catalog": {
+    "accounts": {
+      "extra_groups": {
+        "alice": [
+          "docker"
+        ]
+      },
+      "managed": {
+        "bob": {
+          "admin": true,
+          "description": "Bob",
+          "groups": []
+        },
+        "eve": {
+          "admin": false,
+          "description": "Eve",
+          "groups": []
+        }
+      },
+      "untracked": {}
+    },
+    "advanced": {
+      "mode": null,
+      "values": {}
+    },
+    "advanced_block": null,
+    "desktop": null,
+    "overrides": {},
+    "profile": null
+  },
+  "region_hostname": "glf-desktop"
+}

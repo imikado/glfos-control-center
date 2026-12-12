@@ -1,0 +1,20 @@
+{
+  "args": [
+    "--profile",
+    "standard",
+    "--desktop",
+    "plasma",
+    "--set",
+    "gaming.enable=false",
+    "--set",
+    "communication.apps.discord.enable=true",
+    "--set",
+    "office.enable=true"
+  ],
+  "customized_nix": "# Fichier de personnalisation gere par GLF Customizer.\n# La region balisee est reecrite automatiquement ; ne pas l'editer a la main.\n# Pour des reglages manuels libres, utiliser customConfig/default.nix.\n\n{ lib, options, ... }:\n\n{\n  # >>> glf-customizer managed >>>\n  config = lib.mkMerge [\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"profile\" ] options) {\n      glf.profile = \"standard\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"environment\" \"type\" ] options) {\n      glf.environment.type = lib.mkForce \"plasma\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"features\" \"communication\" \"apps\" \"discord\" \"enable\" ] options) {\n      glf.features.communication.apps.discord.enable = lib.mkForce true;\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"features\" \"gaming\" \"enable\" ] options) {\n      glf.features.gaming.enable = lib.mkForce false;\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"features\" \"office\" \"enable\" ] options) {\n      glf.features.office.enable = lib.mkForce true;\n    })\n  ];\n  # <<< glf-customizer managed <<<\n}\n",
+  "customized_nix_parses": true,
+  "exit_code": 0,
+  "scenario": "tests/corpus/scenarios/customizer/fresh-install-overrides.json",
+  "state_nix": "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"standard\";\n  desktop = \"plasma\";\n  overrides = {\n    \"communication.apps.discord.enable\" = true;\n    \"gaming.enable\" = false;\n    \"office.enable\" = true;\n  };\n}\n",
+  "stderr": ""
+}

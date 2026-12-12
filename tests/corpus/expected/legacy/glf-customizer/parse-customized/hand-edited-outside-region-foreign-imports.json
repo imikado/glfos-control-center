@@ -1,0 +1,41 @@
+{
+  "has_foreign_imports": true,
+  "input": "tests/corpus/customized/hand-edited-outside-region-foreign-imports.nix",
+  "parse_state_with_advanced_catalog": {
+    "accounts": {
+      "extra_groups": {},
+      "managed": {},
+      "untracked": {}
+    },
+    "advanced": {
+      "mode": null,
+      "values": {}
+    },
+    "advanced_block": null,
+    "desktop": null,
+    "overrides": {
+      "gaming.enable": false,
+      "video-production.enable": true
+    },
+    "profile": "studio"
+  },
+  "parse_state_without_advanced_catalog": {
+    "accounts": {
+      "extra_groups": {},
+      "managed": {},
+      "untracked": {}
+    },
+    "advanced": {
+      "mode": null,
+      "values": {}
+    },
+    "advanced_block": null,
+    "desktop": null,
+    "overrides": {
+      "gaming.enable": false,
+      "video-production.enable": true
+    },
+    "profile": "studio"
+  },
+  "region_hostname": null
+}

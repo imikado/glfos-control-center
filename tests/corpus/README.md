@@ -30,7 +30,7 @@ fichier, faire une demande à TEST-00 (`requests/REQ-<ID>-…`).
   échoue sur une empreinte crypt (yescrypt, SHA-512…), un mot de passe non factice, un
   UUID non factice, une IP ou une MAC hors plages de documentation, un nom
   d'hôte non autorisé, un numéro de série, ou un motif personnel connu.
-  `check-anonymized.sh --self-test` vérifie le script lui-même (10 cas
+  `check-anonymized.sh --self-test` vérifie le script lui-même (11 cas
   fautifs, un cas propre). Des motifs personnels supplémentaires peuvent
   être fournis hors dépôt par `GLFOS_CC_PERSONAL_PATTERNS=<fichier>`.
 - Tous les `.nix` du corpus passent `nix-instantiate --parse` (vérifié à la
@@ -54,6 +54,7 @@ fichier, faire une demande à TEST-00 (`requests/REQ-<ID>-…`).
 | `customized/` | `/etc/nixos/customized.nix` (glf-customizer) |
 | `customizer-state/` | `/etc/nixos/glf-customizer-state.nix` (glf-customizer) |
 | `scx/` | `/var/lib/glf-scx/config.toml` (glf-scx) |
+| `customizer-catalog/` | `/etc/glf/customizer/catalog.json` et `advanced.json` (fournis par glf-os) |
 | `lsblk/` | sortie de `lsblk --json -b -o NAME,PATH,TYPE,SIZE,FSTYPE,FSVER,LABEL,UUID,PARTUUID,PARTLABEL,MOUNTPOINTS,MODEL,SERIAL,RM,RO,PKNAME,TRAN` |
 | `scenarios/` | entrées des tests de caractérisation (jeux de règles, listes de disques, partages) en JSON |
 | `expected/legacy/<application>/` | résultats de l'ancienne application, produits par `tools/legacy-harness/run.sh` |
@@ -186,6 +187,14 @@ pour un cas difficile.
 | `glfos-laptop-real-anon.json` | réel, anonymisé | NVMe partitionné (`/` monté deux fois : `/nix/store` et `/`), **disque entier formaté sans table de partitions** (ext4 sur `/dev/sda`), zram |
 | `constructed-multi-disk-luks-ntfs-usb.json` | construit | LUKS (`type: crypt` enfant d'une partition), NTFS avec étiquette à espace, btrfs monté deux fois, partition réservée sans système de fichiers, clé USB amovible, lecteur optique |
 
+### `customizer-catalog/`
+
+| Fichier | Origine | Ce qu'il illustre |
+|---|---|---|
+| `catalog.json` | réel (glf-os, généré depuis `catalog.nix`), clés triées | profils, bureaux, groupes et applications : source de vérité du panneau Personnalisation |
+| `advanced.json` | réel (glf-os), clés triées | mode avancé : réglages `enum` (mises à jour, animation de démarrage), `text` (nom de machine, motif), `accounts` |
+| `advanced-without-accounts.json` | réel, entrée `accounts` retirée | utilisé par le harnais : avec l'entrée `accounts`, glf-customizer lit le vrai `/etc/passwd` (non substituable côté root) |
+
 ## Résultats attendus des anciennes applications (`expected/legacy/`)
 
 Produits par `tools/legacy-harness/run.sh` (voir son README). Chaque dossier
@@ -198,6 +207,8 @@ justifier (spec §6) dans `docs/TEST_PARITY.md`.
 |---|---|
 | `nix-firewall-mngt/` | `parse/` (lecture de chaque `firewall/*.nix`, réécriture sans changement, relecture, stabilité), `generate/` (Nix écrit pour chaque `scenarios/firewall/*.json`), `inject-import/` (import `./firewall.nix` dans chaque `customConfig-default/*.nix`), `presets.json` |
 | `nix-disk/` | `parse/` (lecture des `fileSystems` de chaque `hardware-configuration/*.nix` et réécriture sans disque), `write/` (Nix écrit pour chaque `scenarios/disk/*.json`, relecture, partitions manquantes) |
+| `glf-scx/` | `parse/` (lecture de chaque `scx/*.toml` et réécriture), `format.json` (fichier écrit pour chaque ordonnanceur × mode, numéros D-Bus des modes) |
+| `glf-customizer/` | `parse-customized/` (lecture de chaque `customized/*.nix`, avec et sans catalogue avancé), `parse-state/` (lecture et réécriture de chaque `customizer-state/*.nix`), `apply-dry-run/` (`customized.nix` et état écrits par `--apply --dry-run` pour chaque `scenarios/customizer/*.json`) |
 | `glfos-nix-samba/` | `parse/` (lecture `nix eval` de chaque `samba/*.nix`, dépôts du domaine, réécriture), `generate/` (`scenarios/samba/*.json`), `requirements/` (imports dans chaque `customConfig-default/*.nix`) |
 
 ### Comportements notables relevés (à trancher dans le portage)
@@ -225,6 +236,17 @@ glfos-nix-samba :
 - Montages non CIFS ignorés à la lecture, donc supprimés à la réécriture.
 - Imports ajoutés **en fin de fichier**, hors de l'attrset, ou ligne à ligne dans la liste existante.
 
+glf-scx 0.1.0 :
+- Lecture ligne à ligne `clé = valeur` : un commentaire en fin de ligne rend le fichier illisible (`scx-loader-upstream-format`) ; une clé `default_mode` dans une section `[scheds.*]` écraserait le mode.
+- Mode inconnu ou en minuscules → `Auto` ; ordonnanceur hors liste → fichier ignoré.
+
+glf-customizer :
+- Un `customized.nix` sans marqueurs est **entièrement remplacé** par le modèle (`no-markers-replaced`).
+- Une ancienne région « plate » (0.1) est convertie et `options` est ajouté à l'en-tête des arguments.
+- Le `imports` hors région bloque l'écriture du nom de machine (code 2) ; sans nom de machine, la réécriture est faite et laisse `imports`, `environment…` et `config = lib.mkMerge` côte à côte au premier niveau : Nix valide syntaxiquement, mais module NixOS refusé à l'évaluation (`hand-edited-region-preserved-outside`).
+- L'état durable garde les clés inconnues du catalogue (retour arrière) ; un format plus récent est refusé (code 1) sans réécriture.
+- Le nom de machine va dans la région `persistent`, par `imports = [ ({ lib, ... }: { networking.hostName = lib.mkForce "glf-laptop"; }) ]`.
+
 ## Limites
 
 - nix-disk `get_disks` (lecture de `/proc/partitions`, `lsblk`, `blkid` sur la
@@ -233,6 +255,10 @@ glfos-nix-samba :
 - nix-disk résout les liens symboliques des chemins `device` qui existent sur
   la machine qui lance le harnais : le corpus utilise des UUID factices,
   inexistants, pour que le résultat ne dépende pas de la machine.
+- glf-customizer : la création et la suppression de comptes lisent le vrai
+  `/etc/passwd` côté root (aucune substitution possible) ; elles ne sont pas
+  caractérisées ici (elles le sont par `tests/apply_dry_run.rs` de
+  l'application, à porter, voir `docs/TEST_PARITY.md`).
 - glfos-nix-samba : la lecture passe par `nix eval` (nix du système) et la
   génération par `nixfmt` (nixpkgs du registre) ; une version différente de
   `nixfmt` peut changer la mise en forme.

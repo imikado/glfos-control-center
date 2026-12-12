@@ -1,0 +1,24 @@
+# Crate jetable du harnais de caractérisation : elle est recopiée dans le
+# dossier temporaire avec les sources de l'ancienne application (src/domain,
+# src/infrastructure, src/application ; sans l'interface GTK), jamais
+# compilée dans le dépôt ni dans le dossier d'origine.
+[package]
+name = "legacy-harness-glf-customizer"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# Dépendances de glf-customizer utilisées hors de l'interface (mêmes versions,
+# son Cargo.lock sert de point de départ).
+gettext-rs = { version = "0.7", features = ["gettext-system"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+anyhow = "1.0"
+dirs = "5.0"
+async-channel = "2"
+# Utilisée par domain/catalog.rs (langue de l'utilisateur) ; demande glib-2.0
+# (pkg-config), fourni par run.sh.
+glib = "0.20"
+
+[workspace]

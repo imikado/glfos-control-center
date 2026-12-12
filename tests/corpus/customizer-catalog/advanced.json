@@ -1,0 +1,189 @@
+{
+  "entries": [
+    {
+      "activation": "switch",
+      "choices": [
+        {
+          "description": "Starts one minute after startup and uses the whole computer. Updates finish sooner.",
+          "id": "fast",
+          "label": "Fast"
+        },
+        {
+          "description": "Starts five minutes after startup and uses part of the processor at a lower priority.",
+          "id": "balanced",
+          "label": "Balanced"
+        },
+        {
+          "description": "Starts ten minutes after startup and uses few processor cores at a very low priority. Updates take longer.",
+          "id": "discreet",
+          "label": "Discreet"
+        }
+      ],
+      "default": "fast",
+      "description": "How much of the computer automatic GLF OS updates may use.",
+      "id": "update-level",
+      "label": "Automatic update resources",
+      "option": [
+        "glf",
+        "update",
+        "level"
+      ],
+      "risk": "low",
+      "status": "available",
+      "type": "enum"
+    },
+    {
+      "activation": "switch",
+      "choices": [
+        {
+          "description": "1 hour in Fast, 2 hours in Balanced, 4 hours in Discreet.",
+          "id": "by-level",
+          "label": "Depends on the level"
+        },
+        {
+          "id": "max-1h",
+          "label": "1 hour"
+        },
+        {
+          "id": "max-2h",
+          "label": "2 hours"
+        },
+        {
+          "id": "max-4h",
+          "label": "4 hours"
+        }
+      ],
+      "default": "by-level",
+      "description": "An automatic update that builds for longer is stopped and retried later.",
+      "id": "update-build-timeout",
+      "label": "Maximum build time of automatic updates",
+      "option": [
+        "glf",
+        "update",
+        "buildTimeout"
+      ],
+      "risk": "low",
+      "status": "available",
+      "type": "enum"
+    },
+    {
+      "activation": "boot",
+      "choices": [
+        {
+          "description": "The GLF star lights its branches in turn, with a halo under the lit one",
+          "id": "star-chase-halo",
+          "label": "Star Chase Halo"
+        },
+        {
+          "description": "The GLF star lights its branches in turn",
+          "id": "star-chase",
+          "label": "Star Chase"
+        },
+        {
+          "description": "The sun rises over a volcano while the system starts",
+          "id": "rising",
+          "label": "Rising"
+        },
+        {
+          "description": "The GLF logo at the heart of a quasar, with a spinning disk and shock waves",
+          "id": "quasar-quake",
+          "label": "Quasar Quake"
+        },
+        {
+          "description": "The GLF star lights its branches in turn in Phoenix gold, with a glowing edge",
+          "id": "phoenix",
+          "label": "Phoenix"
+        },
+        {
+          "description": "The GLF star breathes in Pulsar blue, with a glowing edge",
+          "id": "pulsar",
+          "label": "Pulsar"
+        },
+        {
+          "description": "The first GLF OS boot animation",
+          "id": "v1",
+          "label": "GLF OS v1"
+        }
+      ],
+      "default": "star-chase-halo",
+      "description": "Animation shown while GLF OS starts and shuts down, with the password prompt of an encrypted disk.",
+      "id": "plymouth-theme",
+      "label": "Startup animation",
+      "option": [
+        "glf",
+        "boot",
+        "plymouth",
+        "theme"
+      ],
+      "persistent": true,
+      "risk": "low",
+      "status": "available",
+      "type": "enum"
+    },
+    {
+      "activation": "switch",
+      "description": "Name of this computer on the local network.",
+      "id": "hostname",
+      "label": "Computer name",
+      "option": [
+        "networking",
+        "hostName"
+      ],
+      "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+      "persistent": true,
+      "risk": "medium",
+      "status": "available",
+      "type": "text"
+    },
+    {
+      "activation": "switch",
+      "description": "Create or delete user accounts and choose their groups.",
+      "groups": [
+        {
+          "id": "audio",
+          "label": "Audio devices"
+        },
+        {
+          "id": "video",
+          "label": "Video devices"
+        },
+        {
+          "id": "input",
+          "label": "Input devices"
+        },
+        {
+          "id": "render",
+          "label": "GPU rendering"
+        },
+        {
+          "id": "scanner",
+          "label": "Scanners"
+        },
+        {
+          "id": "lp",
+          "label": "Printers"
+        },
+        {
+          "id": "dialout",
+          "label": "Serial ports"
+        },
+        {
+          "id": "networkmanager",
+          "label": "Network settings"
+        }
+      ],
+      "id": "accounts",
+      "label": "User accounts",
+      "persistent": true,
+      "risk": "high",
+      "status": "available",
+      "type": "accounts"
+    }
+  ],
+  "gate": [
+    "glf",
+    "advanced",
+    "enable"
+  ],
+  "schema": 1
+}

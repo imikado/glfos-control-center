@@ -1,0 +1,2 @@
+{ "description": "Installation fraîche, profil standard Plasma avec surcharges de groupes et d'applications",
+  "args": ["--profile", "standard", "--desktop", "plasma", "--set", "gaming.enable=false", "--set", "communication.apps.discord.enable=true", "--set", "office.enable=true"] }

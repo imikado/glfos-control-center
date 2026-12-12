@@ -1,0 +1,4 @@
+{ "description": "État durable d'un format futur : refus sans réécriture",
+  "customized": "customized/glf-customizer-0.3-real-advanced.nix",
+  "state": "customizer-state/v2-future-format.nix",
+  "args": ["--profile", "mini", "--desktop", "gnome"] }

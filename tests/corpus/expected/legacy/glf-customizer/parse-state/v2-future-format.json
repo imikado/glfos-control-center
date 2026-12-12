@@ -1,0 +1,7 @@
+{
+  "input": "tests/corpus/customizer-state/v2-future-format.nix",
+  "parse_versioned_state": {
+    "error": "format d'etat non supporte (glf-customizer-state-v2); fichier preserve sans modification",
+    "ok": false
+  }
+}

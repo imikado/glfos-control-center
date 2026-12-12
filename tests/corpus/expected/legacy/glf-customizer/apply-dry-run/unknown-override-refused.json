@@ -1,0 +1,16 @@
+{
+  "args": [
+    "--profile",
+    "mini",
+    "--desktop",
+    "gnome",
+    "--set",
+    "nope.apps.evil.enable=true"
+  ],
+  "customized_nix": null,
+  "customized_nix_parses": null,
+  "exit_code": 2,
+  "scenario": "tests/corpus/scenarios/customizer/unknown-override-refused.json",
+  "state_nix": null,
+  "stderr": "validation refused: groupe inconnu: nope\n"
+}

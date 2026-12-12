@@ -1,0 +1,5 @@
+{ "description": "Nom de machine : écrit dans la région persistante avec lib.mkForce, gardé dans l'état",
+  "customized": "customized/glf-customizer-0.3-real-advanced.nix",
+  "state": "customizer-state/v1-real-advanced.nix",
+  "advanced": "customizer-catalog/advanced-without-accounts.json",
+  "args": ["--profile", "mini", "--desktop", "gnome", "--advanced-mode", "true", "--hostname", "glf-laptop"] }

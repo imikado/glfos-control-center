@@ -1,0 +1,87 @@
+{
+  "has_foreign_imports": false,
+  "input": "tests/corpus/customized/glf-customizer-0.3-real-advanced.nix",
+  "parse_state_with_advanced_catalog": {
+    "accounts": {
+      "extra_groups": {},
+      "managed": {},
+      "untracked": {}
+    },
+    "advanced": {
+      "mode": true,
+      "values": {
+        "plymouth-theme": "rising"
+      }
+    },
+    "advanced_block": null,
+    "desktop": "gnome",
+    "overrides": {
+      "communication.apps.discord.enable": true,
+      "communication.apps.element.enable": true,
+      "communication.enable": true,
+      "internet.apps.firefox.enable": true,
+      "internet.apps.freetube.enable": false,
+      "internet.apps.thunderbird.enable": false,
+      "internet.apps.transmission.enable": false,
+      "printing.apps.impression-brother.enable": false,
+      "printing.apps.impression-canon.enable": false,
+      "printing.apps.impression-epson-legacy.enable": false,
+      "printing.apps.impression-epson.enable": true,
+      "printing.apps.impression-hp.enable": false,
+      "printing.apps.impression-samsung.enable": false,
+      "printing.apps.impression.enable": false,
+      "printing.apps.numerisation-brother-brscan4.enable": false,
+      "printing.apps.numerisation-brother-brscan5.enable": false,
+      "printing.apps.numerisation-epson-legacy.enable": false,
+      "printing.apps.numerisation-hp.enable": false,
+      "printing.apps.numerisation.enable": false,
+      "printing.enable": true,
+      "system-tools.apps.btop.enable": true,
+      "system-tools.apps.gearlever-auto-update.enable": true,
+      "system-tools.apps.gearlever.enable": true,
+      "system-tools.enable": true
+    },
+    "profile": "mini"
+  },
+  "parse_state_without_advanced_catalog": {
+    "accounts": {
+      "extra_groups": {},
+      "managed": {},
+      "untracked": {}
+    },
+    "advanced": {
+      "mode": null,
+      "values": {}
+    },
+    "advanced_block": null,
+    "desktop": "gnome",
+    "overrides": {
+      "communication.apps.discord.enable": true,
+      "communication.apps.element.enable": true,
+      "communication.enable": true,
+      "internet.apps.firefox.enable": true,
+      "internet.apps.freetube.enable": false,
+      "internet.apps.thunderbird.enable": false,
+      "internet.apps.transmission.enable": false,
+      "printing.apps.impression-brother.enable": false,
+      "printing.apps.impression-canon.enable": false,
+      "printing.apps.impression-epson-legacy.enable": false,
+      "printing.apps.impression-epson.enable": true,
+      "printing.apps.impression-hp.enable": false,
+      "printing.apps.impression-samsung.enable": false,
+      "printing.apps.impression.enable": false,
+      "printing.apps.numerisation-brother-brscan4.enable": false,
+      "printing.apps.numerisation-brother-brscan5.enable": false,
+      "printing.apps.numerisation-epson-legacy.enable": false,
+      "printing.apps.numerisation-hp.enable": false,
+      "printing.apps.numerisation.enable": false,
+      "printing.enable": true,
+      "system-tools.apps.btop.enable": true,
+      "system-tools.apps.gearlever-auto-update.enable": true,
+      "system-tools.apps.gearlever.enable": true,
+      "system-tools.enable": true
+    },
+    "profile": "mini"
+  },
+  "region_hostname": null
+}

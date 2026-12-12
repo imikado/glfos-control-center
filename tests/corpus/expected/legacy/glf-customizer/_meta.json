@@ -1,0 +1,7 @@
+{
+  "application": "glf-customizer",
+  "version": "0.3.1",
+  "commit": "c49daa847a967b08a395db3379f7111b4e2e4dd6",
+  "working_tree_modified": false,
+  "harness": "tools/legacy-harness/glf-customizer"
+}

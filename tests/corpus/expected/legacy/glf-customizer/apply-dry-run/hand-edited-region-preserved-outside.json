@@ -1,0 +1,16 @@
+{
+  "args": [
+    "--profile",
+    "studio",
+    "--desktop",
+    "gnome",
+    "--set",
+    "gaming.enable=true"
+  ],
+  "customized_nix": "# Variante construite : l'utilisateur a ajouté des réglages hors de la région\n# gérée, dont un attribut `imports` (la région persistante ne peut alors pas\n# être écrite), et a modifié la région à la main (mkForce retiré).\n{ options, lib, pkgs, ... }:\n\n{\n  imports = [ ./my-extra.nix ];\n\n  environment.systemPackages = [ pkgs.htop ];\n\n  # >>> glf-customizer managed >>>\n  config = lib.mkMerge [\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"profile\" ] options) {\n      glf.profile = \"studio\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"environment\" \"type\" ] options) {\n      glf.environment.type = lib.mkForce \"gnome\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"features\" \"gaming\" \"enable\" ] options) {\n      glf.features.gaming.enable = lib.mkForce true;\n    })\n  ];\n  # <<< glf-customizer managed <<<\n\n  services.flatpak.enable = true;\n}\n",
+  "customized_nix_parses": true,
+  "exit_code": 0,
+  "scenario": "tests/corpus/scenarios/customizer/hand-edited-region-preserved-outside.json",
+  "state_nix": "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"studio\";\n  desktop = \"gnome\";\n  overrides = {\n    \"gaming.enable\" = true;\n    \"video-production.enable\" = true;\n  };\n}\n",
+  "stderr": ""
+}

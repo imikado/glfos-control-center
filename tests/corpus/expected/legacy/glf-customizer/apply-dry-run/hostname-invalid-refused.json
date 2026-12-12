@@ -1,0 +1,18 @@
+{
+  "args": [
+    "--profile",
+    "mini",
+    "--desktop",
+    "gnome",
+    "--advanced-mode",
+    "true",
+    "--hostname",
+    "Glf-Host"
+  ],
+  "customized_nix": null,
+  "customized_nix_parses": null,
+  "exit_code": 2,
+  "scenario": "tests/corpus/scenarios/customizer/hostname-invalid-refused.json",
+  "state_nix": null,
+  "stderr": "validation refused: nom de machine refuse: \"Glf-Host\"\n"
+}

@@ -81,8 +81,10 @@ check_file() {
     [ -n "$hits" ] && report "$f" "adresse MAC" "$hits"
 
     # Noms d'hôte.
-    hits="$(grep -nE 'hostName[[:space:]]*=' "$f" \
-        | grep -vE "hostName[[:space:]]*=[[:space:]]*(lib\.mkForce[[:space:]]*)?\"($ALLOWED_HOSTNAMES)\"" || true)"
+    # Chaque occurrence est examinée (-o), y compris dans une chaîne JSON
+    # échappée (\"…\") ; une valeur calculée (sans guillemet) est signalée.
+    hits="$(grep -noE 'hostName[[:space:]]*=[[:space:]]*(lib\.mkForce[[:space:]]*)?\\?"?[^"\\;]*' "$f" \
+        | grep -vE "hostName[[:space:]]*=[[:space:]]*(lib\.mkForce[[:space:]]*)?\\\\?\"($ALLOWED_HOSTNAMES)\$" || true)"
     [ -n "$hits" ] && report "$f" "nom d'hôte non factice" "$hits"
 
     # Numéros de série (lsblk).
@@ -136,6 +138,7 @@ self_test() {
         'ether 3c:22:fb:12:34:56'
         '"serial": "S4EVNX0N123456",'
         'users.users.mika = {'
+        '"x": "networking.hostName = lib.mkForce \\"real-pc\\";"'
     )
     local i=0 line
     for line in "${bad[@]}"; do
@@ -156,6 +159,7 @@ fileSystems."/boot" = { device = "/dev/disk/by-uuid/AAAA-0001"; };
 fileSystems."/w" = { device = "/dev/disk/by-uuid/0000000000000F03"; };
 fileSystems."/media/nas" = { device = "//192.0.2.10/partage"; };
 version = "34.0.0"; mac = "00:00:5e:00:53:01"; "serial": "SERIAL-ANON-1",
+"x": "networking.hostName = lib.mkForce \"glf-laptop\";"
 EOF
     if ! (fail=0; check_dir "$tmp/good" >/dev/null 2>&1); then
         echo "self-test : faux positif sur le fichier propre" >&2

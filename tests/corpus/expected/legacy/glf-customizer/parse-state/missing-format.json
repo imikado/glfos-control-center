@@ -1,0 +1,7 @@
+{
+  "input": "tests/corpus/customizer-state/missing-format.nix",
+  "parse_versioned_state": {
+    "error": "format absent de glf-customizer-state.nix",
+    "ok": false
+  }
+}
