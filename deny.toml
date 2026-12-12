@@ -1,0 +1,62 @@
+# cargo deny (spec §8.1, §8.8) : avis de sécurité RustSec, licences
+# compatibles GPL-3.0-or-later, sources de crates autorisées. Bloquant en CI.
+#
+#   nix develop -c cargo deny check                      # tout (télécharge la base RustSec)
+#   nix develop -c cargo deny --offline check licenses bans sources
+
+[graph]
+# Toutes les features : une dépendance optionnelle compte aussi.
+all-features = true
+# Cibles de GLF OS (§8.7).
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+
+[advisories]
+db-urls = ["https://github.com/rustsec/advisory-db"]
+# Toute vulnérabilité, crate non maintenue ou retirée (yanked) fait échouer.
+# Une exception va ici, avec son identifiant RUSTSEC, sa raison et une date
+# de réexamen.
+unmaintained = "all"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Licences dont le code peut être distribué dans un programme GPL-3.0-or-later.
+allow = [
+    "GPL-3.0-or-later",
+    "GPL-3.0-only",
+    "LGPL-2.1-or-later",
+    "LGPL-3.0-or-later",
+    "MPL-2.0",
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "CC0-1.0",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "Unlicense",
+]
+confidence-threshold = 0.9
+# La liste couvre les licences compatibles, pas seulement celles du jour.
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "warn"
+# Les crates du workspace se citent par chemin (`workspace = true`).
+wildcards = "deny"
+allow-wildcard-paths = true
+# OpenSSL : jamais dans le helper root ni dans l'application (rustls si besoin).
+deny = [
+    { crate = "openssl-sys", reason = "no OpenSSL in the Control Center; use rustls if TLS is ever needed" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
