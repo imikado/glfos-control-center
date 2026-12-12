@@ -1,0 +1,122 @@
+# CI du GLF OS Control Center (spec §8.2 « Couverture et qualité ») : tout
+# passe par l'environnement Nix du dépôt (`nix develop`), comme en local.
+# Chaque étape est bloquante.
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Nuit : mêmes vérifications avec les dernières versions des entrées du
+    # flake (nixpkgs), sans rien commiter (§8.2, « Évaluation Nix »).
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: fmt, clippy, tests, architecture, deny
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Update flake inputs (nightly only)
+        if: github.event_name == 'schedule'
+        run: nix flake update
+      - name: Build the development shell
+        run: nix develop -c true
+      - name: Format (Rust)
+        run: nix develop -c cargo fmt --all --check
+      - name: Format (Nix)
+        run: nix develop -c nixfmt --check flake.nix package.nix
+      - name: Clippy
+        run: nix develop -c cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        run: nix develop -c cargo test --workspace --locked
+      - name: Architecture guards (spec §4.7, §4.8)
+        run: nix develop -c cargo xtask check-architecture
+      - name: cargo deny (advisories, licenses, sources)
+        run: nix develop -c cargo deny check
+      - name: Test corpus is anonymized (REQ-TEST-00-001)
+        run: |
+          if [ ! -d tests/corpus ]; then
+            echo "::notice::tests/corpus/ is not there yet: nothing to check"
+            exit 0
+          fi
+          nix develop -c bash tests/corpus/check-anonymized.sh
+          nix develop -c bash tests/corpus/check-anonymized.sh --self-test
+
+  scaffold:
+    name: new-panel and new-feature still produce a working panel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Generate a probe panel, build and test it
+        run: |
+          nix develop -c bash -euo pipefail -c '
+            cargo xtask new-panel ci-probe --group hardware
+            cargo xtask new-feature ci-probe extra-feature
+            cargo xtask new-panel ci-probe --group hardware
+            cargo fmt --all --check
+            cargo clippy -p glfos-panel-ci-probe -p glfos-panel-ci-probe-ui -p glfos-registry -p glfos-registry-views --all-targets -- -D warnings
+            cargo test -p glfos-panel-ci-probe -p glfos-panel-ci-probe-ui -p glfos-registry -p glfos-registry-views
+            cargo xtask check-architecture
+            cargo xtask desktop
+            test -f target/xtask/desktop/org.glfos.ControlCenter.ci-probe.desktop
+          '
+
+  coverage:
+    name: coverage (80 % on the crates of spec §8.2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: cargo llvm-cov
+        run: nix develop -c cargo xtask coverage --fail-under 80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-summary
+          path: target/llvm-cov/summary.json
+          if-no-files-found: ignore
+
+  nix:
+    name: nix build, nix flake check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Update flake inputs (nightly only)
+        if: github.event_name == 'schedule'
+        run: nix flake update
+      - name: nix build
+        run: nix build -L
+      - name: Package content
+        run: |
+          test -x result/bin/glfos-control-center
+          test -x result/libexec/glfos-control-center-helper
+          ls -R result/share
+      - name: nix flake check
+        run: nix flake check -L
