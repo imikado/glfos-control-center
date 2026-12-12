@@ -24,6 +24,8 @@ rustPlatform.buildRustPackage {
       ./panels
       ./xtask
       ./.cargo
+      # Exemples du protocole, vérifiés par les tests (checkPhase).
+      ./docs/protocol
     ];
   };
 

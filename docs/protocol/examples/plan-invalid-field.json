@@ -1,0 +1,9 @@
+{
+  "protocol": 1,
+  "command": "apply",
+  "plan": {
+    "rebuild": "switch",
+    "run_as": "root",
+    "panels": []
+  }
+}

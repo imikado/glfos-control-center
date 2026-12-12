@@ -446,6 +446,90 @@ mod tests {
         assert!(req.check(&PlanLimits::DEFAULT).is_ok());
     }
 
+    /// Une requête mise en forme (fichier d'exemple) remise sur une ligne.
+    fn one_line(pretty: &str) -> Vec<u8> {
+        let value: serde_json::Value = serde_json::from_str(pretty).unwrap();
+        let mut line = serde_json::to_vec(&value).unwrap();
+        line.push(b'\n');
+        line
+    }
+
+    macro_rules! example {
+        ($name:literal) => {
+            include_str!(concat!("../../../../docs/protocol/examples/", $name))
+        };
+    }
+
+    #[test]
+    fn documented_plan_examples() {
+        let limits = PlanLimits::DEFAULT;
+        let mut valid = one_line(example!("plan-valid.json"));
+        valid.extend_from_slice(b"{\"id\":\"demo:pin\",\"value\":\"1234\"}\n");
+        let (request, secrets) = decode_helper_input(&valid, &limits).unwrap();
+        assert_eq!(request.plan.file_op_count(), 4);
+        assert_eq!(secrets.len(), 1);
+
+        let invalid = |name: &str, text: &str| {
+            decode_helper_input(&one_line(text), &limits)
+                .err()
+                .unwrap_or_else(|| panic!("{name} accepted"))
+        };
+        assert!(matches!(
+            invalid("plan-invalid-path", example!("plan-invalid-path.json")),
+            ProtocolError::Invalid { .. }
+        ));
+        assert!(matches!(
+            invalid("plan-invalid-field", example!("plan-invalid-field.json")),
+            ProtocolError::Invalid { .. }
+        ));
+        assert!(matches!(
+            invalid(
+                "plan-invalid-protocol",
+                example!("plan-invalid-protocol.json")
+            ),
+            ProtocolError::VersionMismatch { found: 2, .. }
+        ));
+        assert!(decode_helper_input(&one_line(example!("immediate-valid.json")), &limits).is_ok());
+        assert!(matches!(
+            invalid("immediate-invalid", example!("immediate-invalid.json")),
+            ProtocolError::Plan(PlanError::NotImmediate)
+        ));
+    }
+
+    #[test]
+    fn documented_stdin_examples() {
+        let limits = PlanLimits::DEFAULT;
+        let (_, secrets) =
+            decode_helper_input(example!("stdin-valid.txt").as_bytes(), &limits).unwrap();
+        let pin = secrets.get(&SecretId::new("demo:pin").unwrap()).unwrap();
+        assert_eq!(pin.expose_secret(), "correct horse \"battery\" staple");
+        assert!(matches!(
+            decode_helper_input(example!("stdin-invalid.txt").as_bytes(), &limits),
+            Err(ProtocolError::Secrets(_))
+        ));
+    }
+
+    #[test]
+    fn documented_event_examples() {
+        use glfos_panel_api::Event;
+        let valid: Vec<Event> = example!("events-valid.jsonl")
+            .lines()
+            .map(|l| Event::from_json_line(l).unwrap_or_else(|e| panic!("{l}: {e}")))
+            .collect();
+        assert!(matches!(valid.last(), Some(Event::Result { .. })));
+        for line in example!("events-invalid.jsonl").lines() {
+            assert!(Event::from_json_line(line).is_err(), "{line} accepted");
+        }
+    }
+
+    #[test]
+    fn documented_exit_code_examples() {
+        let valid: Vec<i32> = serde_json::from_str(example!("exit-codes-valid.json")).unwrap();
+        assert!(valid.iter().all(|c| HelperExit::from_code(*c).is_some()));
+        let invalid: Vec<i32> = serde_json::from_str(example!("exit-codes-invalid.json")).unwrap();
+        assert!(invalid.iter().all(|c| HelperExit::from_code(*c).is_none()));
+    }
+
     #[test]
     fn exit_codes() {
         for code in [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 64] {

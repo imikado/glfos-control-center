@@ -38,6 +38,31 @@ mod tests {
         assert!(handlers().len() <= descriptors.len());
     }
 
+    /// Les actions de l'exemple documenté du protocole sont acceptées par le
+    /// handler du panneau émetteur, et une action inconnue est refusée.
+    #[cfg(feature = "demo")]
+    #[test]
+    fn documented_plan_actions_are_accepted_by_handlers() {
+        use glfos_core::entity::{decode_helper_input, PlanLimits};
+        let pretty = include_str!("../../../docs/protocol/examples/plan-valid.json");
+        let value: serde_json::Value = serde_json::from_str(pretty).unwrap();
+        let mut input = serde_json::to_vec(&value).unwrap();
+        input.extend_from_slice(b"\n{\"id\":\"demo:pin\",\"value\":\"1234\"}\n");
+        let (request, secrets) = decode_helper_input(&input, &PlanLimits::DEFAULT).unwrap();
+        let handlers = handlers();
+        for panel in &request.plan.panels {
+            let handler = handlers
+                .iter()
+                .find(|h| h.panel_id() == panel.panel)
+                .unwrap();
+            for action in &panel.actions {
+                assert!(handler.parse(action, &secrets).is_ok(), "{action}");
+            }
+            let unknown = serde_json::json!({"type": "rm_rf", "path": "/"});
+            assert!(handler.parse(&unknown, &secrets).is_err());
+        }
+    }
+
     #[cfg(feature = "demo")]
     #[test]
     fn demo_is_registered() {

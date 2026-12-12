@@ -1,0 +1,5 @@
+{
+  "protocol": 2,
+  "command": "apply",
+  "plan": { "rebuild": "boot", "future_field": true }
+}

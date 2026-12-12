@@ -545,6 +545,7 @@ dependencies = [
  "glfos-core",
  "glfos-panel-api",
  "glfos-panel-demo",
+ "serde_json",
 ]
 
 [[package]]

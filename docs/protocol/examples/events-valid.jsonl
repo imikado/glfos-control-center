@@ -1,0 +1,10 @@
+{"type":"step","id":"validate","label":"Checking the changes"}
+{"type":"waiting","reason":"glf_update_running","since":1765540920,"detail":"building the system configuration..."}
+{"type":"step","id":"write","label":"Writing the configuration files"}
+{"type":"step","id":"rebuild","label":"Rebuilding the system"}
+{"type":"log","stream":"stdout","line":"building the system configuration..."}
+{"type":"log","stream":"stderr","line":"\u001b[1mwarning:\u001b[0m Git tree is dirty"}
+{"type":"step","id":"actions","label":"Running the panel actions"}
+{"type":"log","stream":"helper","line":"Write the digest of the demo PIN"}
+{"type":"warning","code":"action_failed","message":"Write the demo marker: permission denied","panel":"demo"}
+{"type":"result","status":"success","reboot_required":false}

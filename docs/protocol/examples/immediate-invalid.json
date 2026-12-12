@@ -1,0 +1,20 @@
+{
+  "protocol": 1,
+  "command": "immediate",
+  "plan": {
+    "rebuild": "switch",
+    "panels": [
+      {
+        "panel": "demo",
+        "data_version": 1,
+        "files": [
+          {
+            "op": "delete",
+            "path": "customConfig/GLF-Apps/demo/demo.nix",
+            "expected": "absent"
+          }
+        ]
+      }
+    ]
+  }
+}

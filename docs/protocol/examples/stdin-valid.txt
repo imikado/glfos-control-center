@@ -1,0 +1,2 @@
+{"protocol":1,"command":"apply","plan":{"rebuild":"none","panels":[{"panel":"demo","data_version":1,"actions":[{"type":"write_secret_digest","secret":"demo:pin"}]}],"secrets":["demo:pin"]}}
+{"id":"demo:pin","value":"correct horse \"battery\" staple"}
