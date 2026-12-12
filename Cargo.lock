@@ -570,6 +570,8 @@ dependencies = [
 name = "glfos-ui-kit"
 version = "0.1.0"
 dependencies = [
+ "gettext-rs",
+ "glfos-core",
  "glfos-panel-api",
  "glfos-panel-view",
  "gtk4",
