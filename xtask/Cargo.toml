@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "Project tooling: cargo xtask new-panel, new-feature, check-architecture, desktop, i18n (spec §4.7)"
+description = "Project tooling: cargo xtask new-panel, new-feature, check-architecture, desktop, i18n, coverage (spec §4.7)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,8 +8,32 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 publish.workspace = true
+# `cargo xtask …` lance ce binaire ; `xtask-registry` n'est construit qu'avec
+# la feature `registry`.
+default-run = "xtask"
+
+[[bin]]
+name = "xtask"
+path = "src/main.rs"
+
+# Même outil, compilé avec le registre des panneaux : il lit les descripteurs
+# (`desktop`, chaînes des descripteurs pour `i18n`). Séparé pour que
+# `cargo xtask` reste utilisable quand un panneau ne compile pas
+# (`check-architecture`, `new-panel` en cours d'écriture).
+[[bin]]
+name = "xtask-registry"
+path = "src/bin/xtask-registry.rs"
+required-features = ["registry"]
+
+[features]
+registry = ["dep:glfos-registry", "dep:glfos-panel-api"]
 
 [dependencies]
+# Déjà dans Cargo.lock (dépendance du workspace) : lecture de `cargo metadata`
+# et de `cargo llvm-cov --json`, sortie des descripteurs.
+serde_json.workspace = true
+glfos-registry = { workspace = true, optional = true }
+glfos-panel-api = { workspace = true, optional = true }
 
 [lints]
 workspace = true
