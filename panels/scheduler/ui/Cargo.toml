@@ -1,0 +1,18 @@
+[package]
+name = "glfos-panel-scheduler-ui"
+description = "GLF OS Control Center: scheduler panel, GTK pages"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+glfos-panel-scheduler.workspace = true
+glfos-panel-api.workspace = true
+glfos-panel-view.workspace = true
+
+[lints]
+workspace = true

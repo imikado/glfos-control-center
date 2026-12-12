@@ -1,0 +1,26 @@
+[package]
+name = "glfos-registry"
+description = "List of the panels compiled into the GLF OS Control Center, without GTK (spec §4.7)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["demo"]
+# Un panneau = une feature (§4.7), activée par défaut. Les mêmes features
+# existent dans `glfos-registry-views` (views/Cargo.toml).
+# `demo` : panneau de démonstration, exemple vivant du contrat. À retirer des
+# features par défaut dès que les vrais panneaux sont inscrits.
+demo = ["dep:glfos-panel-demo"]
+
+[dependencies]
+glfos-core.workspace = true
+glfos-panel-api.workspace = true
+glfos-panel-demo = { workspace = true, optional = true }
+
+[lints]
+workspace = true

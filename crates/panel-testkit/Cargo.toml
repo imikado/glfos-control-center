@@ -1,0 +1,17 @@
+[package]
+name = "glfos-panel-testkit"
+description = "Test doubles and panel contract suite for the GLF OS Control Center (spec §8.2)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+glfos-core.workspace = true
+glfos-panel-api.workspace = true
+
+[lints]
+workspace = true
