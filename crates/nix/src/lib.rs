@@ -26,8 +26,10 @@
 pub mod blocks;
 pub mod builder;
 pub mod fingerprint;
+pub mod flake;
 pub mod header;
 pub mod imports;
+pub mod regions;
 pub mod syntax;
 pub mod validate;
 
