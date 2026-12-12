@@ -1,0 +1,110 @@
+[workspace]
+resolver = "2"
+members = [
+    # Socle (spec §4.2)
+    "crates/core",
+    "crates/panel-api",
+    "crates/panel-api/view",
+    "crates/panel-testkit",
+    "crates/nix",
+    "crates/system",
+    "crates/ui-kit",
+    "crates/registry",
+    "crates/registry/views",
+    "crates/helper",
+    "crates/app",
+    "crates/customized",
+    # Panneaux : deux crates chacun, `core` sans GTK et `ui` (§4.2)
+    "panels/demo/core",
+    "panels/demo/ui",
+    "panels/firewall/core",
+    "panels/firewall/ui",
+    "panels/scheduler/core",
+    "panels/scheduler/ui",
+    "panels/disks/core",
+    "panels/disks/ui",
+    "panels/network-shares/core",
+    "panels/network-shares/ui",
+    "panels/customization/core",
+    "panels/customization/ui",
+    "panels/users/core",
+    "panels/users/ui",
+    "panels/about/core",
+    "panels/about/ui",
+    # Outillage
+    "xtask",
+]
+default-members = ["crates/app", "crates/helper"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+# MSRV : le maximum exigé par les dépendances (gtk4-rs 0.11, glib 0.22 : 1.92).
+# La chaîne réelle est celle de nixpkgs 26.11 (1.99), spec §8.7.
+rust-version = "1.92"
+license = "GPL-3.0-or-later"
+authors = ["GLF OS Team"]
+repository = "https://framagit.org/gaming-linux-fr/glf-os/glfos-control-center"
+publish = false
+
+[workspace.dependencies]
+# Interface (spec §7) : versions déjà exigées par glf-scx, livrées par GLF OS.
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_6"] }
+
+# Communes
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+gettext-rs = { version = "0.8", features = ["gettext-system"] }
+tracing = "0.1"
+sha2 = "0.10"
+secrecy = { version = "0.10", features = ["serde"] }
+zeroize = { version = "1", features = ["derive"] }
+async-channel = "2"
+
+# Crates du workspace
+glfos-core = { path = "crates/core" }
+glfos-panel-api = { path = "crates/panel-api" }
+glfos-panel-view = { path = "crates/panel-api/view" }
+glfos-panel-testkit = { path = "crates/panel-testkit" }
+glfos-nix = { path = "crates/nix" }
+glfos-system = { path = "crates/system" }
+glfos-ui-kit = { path = "crates/ui-kit" }
+glfos-registry = { path = "crates/registry" }
+glfos-registry-views = { path = "crates/registry/views" }
+glfos-customized = { path = "crates/customized" }
+
+# Panneaux
+glfos-panel-demo = { path = "panels/demo/core" }
+glfos-panel-demo-ui = { path = "panels/demo/ui" }
+glfos-panel-firewall = { path = "panels/firewall/core" }
+glfos-panel-firewall-ui = { path = "panels/firewall/ui" }
+glfos-panel-scheduler = { path = "panels/scheduler/core" }
+glfos-panel-scheduler-ui = { path = "panels/scheduler/ui" }
+glfos-panel-disks = { path = "panels/disks/core" }
+glfos-panel-disks-ui = { path = "panels/disks/ui" }
+glfos-panel-network-shares = { path = "panels/network-shares/core" }
+glfos-panel-network-shares-ui = { path = "panels/network-shares/ui" }
+glfos-panel-customization = { path = "panels/customization/core" }
+glfos-panel-customization-ui = { path = "panels/customization/ui" }
+glfos-panel-users = { path = "panels/users/core" }
+glfos-panel-users-ui = { path = "panels/users/ui" }
+glfos-panel-about = { path = "panels/about/core" }
+glfos-panel-about-ui = { path = "panels/about/ui" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "allow"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+todo = "deny"
+unimplemented = "deny"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
