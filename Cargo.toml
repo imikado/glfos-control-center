@@ -96,7 +96,6 @@ glfos-panel-about-ui = { path = "panels/about/ui" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
-missing_debug_implementations = "allow"
 
 [workspace.lints.clippy]
 unwrap_used = "warn"
