@@ -12,6 +12,16 @@ publish.workspace = true
 [dependencies]
 glfos-core.workspace = true
 glfos-panel-api.workspace = true
+# Arbre syntaxique sans perte (rowan) : lecture et modification à l'octet près
+# (spec §4.5, §4.6). Parseur maintenu par NixOS, licence MIT.
+rnix = "0.15"
+# Même version que celle de rnix : seulement pour le trait `ast::AstNode`
+# (`cast`, `syntax`), que rnix ne réexporte pas. MIT ou Apache-2.0.
+rowan = "0.17"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
 
 [lints]
 workspace = true
