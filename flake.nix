@@ -1,0 +1,70 @@
+{
+  description = "GLF OS Control Center : réglages de GLF OS regroupés dans une seule application";
+
+  inputs = {
+    # Même branche stable que GLF OS : la chaîne Rust vient de nixpkgs (spec §8.7),
+    # sans fichier rust-toolchain séparé.
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  };
+
+  outputs =
+    { self, nixpkgs }:
+    let
+      # x86_64-linux est la seule cible de GLF OS ; aarch64-linux reste possible (§8.7).
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+    in
+    {
+      packages = forAllSystems (pkgs: rec {
+        glfos-control-center = pkgs.callPackage ./package.nix { };
+        default = glfos-control-center;
+      });
+
+      devShells = forAllSystems (pkgs: {
+        default = pkgs.mkShell {
+          # Pas d'inputsFrom sur le paquet : le shell doit rester utilisable même
+          # quand Cargo.lock ou package.nix sont en cours de modification.
+          packages = with pkgs; [
+            # Chaîne Rust de nixpkgs
+            rustc
+            cargo
+            clippy
+            rustfmt
+            rust-analyzer
+
+            # Bibliothèques et outils de build (GTK >= 4.14, libadwaita >= 1.6)
+            pkg-config
+            glib
+            gtk4
+            libadwaita
+            gettext
+            desktop-file-utils
+            appstream
+
+            # Outils du projet
+            nixfmt # = nixfmt-rfc-style (alias déprécié dans nixpkgs 26.11)
+            cargo-insta
+            cargo-deny
+            cargo-llvm-cov
+
+            # Tests et QA sans écran
+            xvfb-run
+            xdotool
+            at-spi2-core
+          ];
+
+          # cargo-llvm-cov a besoin des outils LLVM de la même version que rustc.
+          LLVM_COV = "${pkgs.rustc.llvmPackages.llvm}/bin/llvm-cov";
+          LLVM_PROFDATA = "${pkgs.rustc.llvmPackages.llvm}/bin/llvm-profdata";
+
+          # rust-analyzer retrouve les sources de la bibliothèque standard.
+          RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+        };
+      });
+
+      formatter = forAllSystems (pkgs: pkgs.nixfmt);
+    };
+}

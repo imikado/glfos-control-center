@@ -1,0 +1,21 @@
+{
+  "protocol": 1,
+  "command": "apply",
+  "plan": {
+    "rebuild": "switch",
+    "panels": [
+      {
+        "panel": "demo",
+        "data_version": 1,
+        "files": [
+          {
+            "op": "write",
+            "path": "../../etc/shadow",
+            "content": "root::0:0:99999:7:::\n",
+            "expected": "absent"
+          }
+        ]
+      }
+    ]
+  }
+}

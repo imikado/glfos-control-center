@@ -1,0 +1,7 @@
+{"type":"progress","percent":50}
+{"type":"log","stream":"stdout"}
+{"type":"log","stream":"console","line":"unknown stream"}
+{"type":"result","status":"success"}
+{"type":"result","status":"maybe","reboot_required":false}
+{"type":"step","id":"write","label":"Writing","secret":"hunter2"}
+::glf-reboot-required::

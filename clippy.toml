@@ -1,0 +1,5 @@
+# Réglages clippy communs (COMMON §7 : pas de unwrap()/expect() hors tests).
+# Une crate qui ajoute son propre clippy.toml (garde-fous de domain/, IMPL-05)
+# doit reprendre ces deux lignes : clippy ne lit que le fichier le plus proche.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

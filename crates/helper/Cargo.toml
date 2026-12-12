@@ -1,0 +1,28 @@
+[package]
+name = "glfos-control-center-helper"
+description = "Privileged helper of the GLF OS Control Center, run by pkexec (spec §5.2). No GTK."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "glfos-control-center-helper"
+path = "src/main.rs"
+
+[features]
+# Binaire de test : accepte les surcharges GLFOS_CC_* (racine, faux
+# glf-update…). Jamais activée dans le paquet livré (§8.3).
+testing = []
+
+[dependencies]
+glfos-core.workspace = true
+glfos-panel-api.workspace = true
+# Sans la feature `gtk` : le helper ne doit jamais dépendre de GTK (§4.2, §4.7).
+glfos-registry.workspace = true
+
+[lints]
+workspace = true

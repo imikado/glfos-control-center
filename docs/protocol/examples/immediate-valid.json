@@ -1,0 +1,14 @@
+{
+  "protocol": 1,
+  "command": "immediate",
+  "plan": {
+    "rebuild": "none",
+    "panels": [
+      {
+        "panel": "demo",
+        "data_version": 1,
+        "actions": [{ "type": "write_marker", "text": "Now", "immediate": true }]
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "glfos-panel-customization-ui"
+description = "GLF OS Control Center: customization panel, GTK pages"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+glfos-panel-customization.workspace = true
+glfos-panel-api.workspace = true
+glfos-panel-view.workspace = true
+
+[lints]
+workspace = true

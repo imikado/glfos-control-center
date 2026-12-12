@@ -1,0 +1,20 @@
+[package]
+name = "glfos-panel-demo"
+description = "GLF OS Control Center: demo panel, a living example of the panel contract (business logic, no GTK)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+glfos-core.workspace = true
+glfos-panel-api.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+secrecy.workspace = true
+
+[lints]
+workspace = true

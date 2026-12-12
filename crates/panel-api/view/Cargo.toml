@@ -1,0 +1,18 @@
+[package]
+name = "glfos-panel-view"
+description = "GTK part of the panel contract of the GLF OS Control Center: PanelView, ViewContext (spec §4.3)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+glfos-panel-api.workspace = true
+gtk.workspace = true
+adw.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,46 @@
+{
+  "protocol": 1,
+  "command": "apply",
+  "plan": {
+    "rebuild": "switch",
+    "wiring": [
+      {
+        "op": "write",
+        "path": "customConfig/GLF-Apps/default.nix",
+        "content": "# glfos-control-center: panel=core version=1\n{ ... }:\n{\n  imports = [ ./demo/demo.nix ];\n}\n",
+        "expected": "absent"
+      },
+      {
+        "op": "add_import",
+        "path": "customConfig/default.nix",
+        "import": "./GLF-Apps",
+        "expected": { "sha256": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b" }
+      }
+    ],
+    "panels": [
+      {
+        "panel": "demo",
+        "data_version": 1,
+        "files": [
+          {
+            "op": "write",
+            "path": "customConfig/GLF-Apps/demo/demo.nix",
+            "content": "# glfos-control-center: panel=demo version=1\n{ ... }:\n{\n  environment.etc.\"glfos-demo.txt\".text = \"Hello\";\n}\n",
+            "expected": "absent"
+          },
+          {
+            "op": "write",
+            "path": "customConfig/GLF-Apps/demo/settings.json",
+            "content": "{\n  \"panel\": \"demo\",\n  \"data_version\": 1\n}\n",
+            "expected": "absent"
+          }
+        ],
+        "actions": [
+          { "type": "write_marker", "text": "Hello" },
+          { "type": "write_secret_digest", "secret": "demo:pin" }
+        ]
+      }
+    ],
+    "secrets": ["demo:pin"]
+  }
+}
