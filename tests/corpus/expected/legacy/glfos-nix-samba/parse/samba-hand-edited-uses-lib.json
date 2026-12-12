@@ -1,0 +1,12 @@
+{
+  "backup_copy_intercepted": true,
+  "dedicated_users": [],
+  "input": "tests/corpus/samba/samba-hand-edited-uses-lib.nix",
+  "parse_config_file": {
+    "fileSystems": {}
+  },
+  "remote_rewritten_unchanged": "{\n  lib,\n  config,\n  pkgs,\n  ...\n}:\n{\n\n}\n",
+  "remote_rewritten_unchanged_parses": true,
+  "remote_shares": [],
+  "server_settings": {}
+}

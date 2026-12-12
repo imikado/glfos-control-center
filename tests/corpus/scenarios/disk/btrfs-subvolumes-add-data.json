@@ -1,0 +1,9 @@
+{
+  "description": "Sous-volumes btrfs (/, /home, /nix sur le même périphérique) ; ajout d'un montage NTFS",
+  "hardware_configuration": "hardware-configuration/btrfs-subvolumes-same-device.nix",
+  "disks": [
+    { "path": "/dev/sdc", "size": 1, "partitions": [
+      { "path": "/dev/sdc1", "uuid_path": "/dev/disk/by-uuid/0000000000000F31", "mount_points": ["/media/windows"], "fs_type": "ntfs3", "size": 1, "label": "Windows" }
+    ] }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "has_samba_imports": false,
+  "input": "tests/corpus/customConfig-default/networking-firewall-in-default.nix",
+  "local_only": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n  services.samba.enable = true;\n}\n",
+        "path": "/etc/nixos/customConfig/samba-server.nix"
+      },
+      {
+        "backup": true,
+        "content": "# Variante construite : l'utilisateur a ouvert des ports à la main dans\n# default.nix. nix-firewall-mngt supprime ces lignes en injectant son import ;\n# le Control Center doit les signaler (risque de double définition).\n{ lib, config, pkgs, pkgs-unstable, ... }:\n\n{\n  environment.systemPackages = [ pkgs.htop ];\n\n  networking.firewall.allowedTCPPorts = [ 22 8080 ];\n  networking.firewall.allowedUDPPorts = [ 5353 ];\n  networking.firewall.allowedTCPPortRanges = [\n    { from = 27015; to = 27030; }\n  ];\n\n  # Add your custom configuration here ↓\n\n\nimports=[\n    ./samba-server.nix\n];\n\n}\n",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [],
+    "need_fix_all_imports": true
+  },
+  "remote_and_local": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{}",
+        "path": "/etc/nixos/customConfig/samba.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n\n  environment.systemPackages = [ pkgs.cifs-utils ];\n\n  # lib.getBin: cifs-utils est multi-output, mount.cifs vit dans `bin`.\n  security.wrappers.\"mount.cifs\" = {\n    setuid = true;\n    owner = \"root\";\n    group = \"root\";\n    source = \"${lib.getBin pkgs.cifs-utils}/bin/mount.cifs\";\n  };\n}\n",
+        "path": "/etc/nixos/customConfig/samba_setup.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n  services.samba.enable = true;\n}\n",
+        "path": "/etc/nixos/customConfig/samba-server.nix"
+      },
+      {
+        "backup": true,
+        "content": "# Variante construite : l'utilisateur a ouvert des ports à la main dans\n# default.nix. nix-firewall-mngt supprime ces lignes en injectant son import ;\n# le Control Center doit les signaler (risque de double définition).\n{ lib, config, pkgs, pkgs-unstable, ... }:\n\n{\n  environment.systemPackages = [ pkgs.htop ];\n\n  networking.firewall.allowedTCPPorts = [ 22 8080 ];\n  networking.firewall.allowedUDPPorts = [ 5353 ];\n  networking.firewall.allowedTCPPortRanges = [\n    { from = 27015; to = 27030; }\n  ];\n\n  # Add your custom configuration here ↓\n\n\nimports=[\n    ./samba.nix\n    ./samba_setup.nix\n    ./samba-server.nix\n];\n\n}\n",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [],
+    "need_fix_all_imports": true
+  },
+  "remote_only": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{}",
+        "path": "/etc/nixos/customConfig/samba.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n\n  environment.systemPackages = [ pkgs.cifs-utils ];\n\n  # lib.getBin: cifs-utils est multi-output, mount.cifs vit dans `bin`.\n  security.wrappers.\"mount.cifs\" = {\n    setuid = true;\n    owner = \"root\";\n    group = \"root\";\n    source = \"${lib.getBin pkgs.cifs-utils}/bin/mount.cifs\";\n  };\n}\n",
+        "path": "/etc/nixos/customConfig/samba_setup.nix"
+      },
+      {
+        "backup": true,
+        "content": "# Variante construite : l'utilisateur a ouvert des ports à la main dans\n# default.nix. nix-firewall-mngt supprime ces lignes en injectant son import ;\n# le Control Center doit les signaler (risque de double définition).\n{ lib, config, pkgs, pkgs-unstable, ... }:\n\n{\n  environment.systemPackages = [ pkgs.htop ];\n\n  networking.firewall.allowedTCPPorts = [ 22 8080 ];\n  networking.firewall.allowedUDPPorts = [ 5353 ];\n  networking.firewall.allowedTCPPortRanges = [\n    { from = 27015; to = 27030; }\n  ];\n\n  # Add your custom configuration here ↓\n\n\nimports=[\n    ./samba.nix\n    ./samba_setup.nix\n];\n\n}\n",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [],
+    "need_fix_all_imports": true
+  }
+}

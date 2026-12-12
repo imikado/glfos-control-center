@@ -1,0 +1,6 @@
+{
+  "local_shares": [],
+  "samba_server_nix": "{\n  lib,\n  config,\n  pkgs,\n  ...\n}:\n{\n  services.samba = {\n    enable = true;\n    openFirewall = true;\n    settings = {\n      global = {\n        workgroup = \"WORKGROUP\";\n        \"server string\" = \"nix-samba\";\n        security = \"user\";\n        \"map to guest\" = \"Bad User\";\n      };\n    };\n  };\n}\n",
+  "samba_server_nix_parses": true,
+  "scenario": "tests/corpus/scenarios/samba/local-shares-empty.json"
+}

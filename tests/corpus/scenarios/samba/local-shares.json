@@ -1,0 +1,8 @@
+{
+  "description": "Partages locaux : invité lecture seule, utilisateurs choisis en lecture/écriture, compte dédié",
+  "local_shares": [
+    { "name": "Public", "path": "/srv/public", "comment": "Accès invité", "guest_ok": true, "read_only": true, "force_user": "glfuser" },
+    { "name": "Famille", "path": "/home/glfuser/Partage", "guest_ok": false, "read_only": false, "valid_users": ["glfuser", "alice"] },
+    { "name": "Jeux", "path": "/srv/jeux", "guest_ok": false, "read_only": false, "dedicated_user": "jeux-share", "dedicated_password": "secret-de-test", "force_user": "glfuser" }
+  ]
+}

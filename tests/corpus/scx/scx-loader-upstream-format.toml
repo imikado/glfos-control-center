@@ -1,0 +1,9 @@
+# Variante construite : format complet de scx_loader écrit à la main
+# (sections [scheds.*]), espaces et commentaires en fin de ligne.
+default_sched   =   "scx_cosmos"   # choisi à la main
+default_mode="PowerSave"
+
+[scheds.scx_cosmos]
+auto_mode = []
+gaming_mode = ["-c", "0"]
+default_mode = "LowLatency"

@@ -1,0 +1,9 @@
+{
+  "description": "Point de montage avec espace, accent et guillemet : aucun échappement à l'écriture",
+  "hardware_configuration": "hardware-configuration/glfos-real-ext4-anon.nix",
+  "disks": [
+    { "path": "/dev/sdb", "size": 1, "partitions": [
+      { "path": "/dev/sdb1", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f61", "mount_points": ["/media/Mon Disque é", "/media/bad\"quote"], "fs_type": "ext4", "size": 1, "label": null }
+    ] }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "backup_copy_intercepted": false,
+  "dedicated_users": [],
+  "input": "tests/corpus/samba/samba-mixed-non-cifs.nix",
+  "parse_config_file": {
+    "fileSystems": {
+      "/media/nas": {
+        "device": "//nas.example/data",
+        "fsType": "cifs",
+        "options": [
+          "credentials=/etc/samba/credentials/nas",
+          "_netdev",
+          "file_mode=0775",
+          "dir_mode=0775",
+          "nofail",
+          "x-gvfs-hide"
+        ]
+      },
+      "/media/nfs": {
+        "device": "nas.example:/export/data",
+        "fsType": "nfs",
+        "options": [
+          "nofail"
+        ]
+      }
+    }
+  },
+  "remote_rewritten_unchanged": "{\n  lib,\n  config,\n  pkgs,\n  ...\n}:\n{\n\n  fileSystems.\"/media/nas\" = {\n    device = \"//nas.example/data\";\n    fsType = \"cifs\";\n    options = [\n      \"credentials=/etc/samba/credentials/nas\"\n      \"_netdev\"\n      \"file_mode=0775\"\n      \"dir_mode=0775\"\n      \"nofail\"\n      \"x-gvfs-hide\"\n      \"_netdev\"\n      \"file_mode=0775\"\n      \"dir_mode=0775\"\n      \"nofail\"\n      \"x-gvfs-hide\"\n    ];\n  };\n}\n",
+  "remote_rewritten_unchanged_parses": true,
+  "remote_shares": [
+    {
+      "fs_type": "cifs",
+      "label": "/media/nas",
+      "options": [
+        "credentials=/etc/samba/credentials/nas",
+        "_netdev",
+        "file_mode=0775",
+        "dir_mode=0775",
+        "nofail",
+        "x-gvfs-hide",
+        "_netdev",
+        "file_mode=0775",
+        "dir_mode=0775",
+        "nofail",
+        "x-gvfs-hide"
+      ],
+      "path": "/media/nas",
+      "remote_path": "//nas.example/data",
+      "show_on_desktop": false
+    }
+  ],
+  "server_settings": {}
+}

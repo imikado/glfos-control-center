@@ -1,0 +1,6 @@
+{
+  "description": "Caractères spéciaux : guillemet, ${, antislash dans le chemin et le libellé",
+  "remote_shares": [
+    { "path": "/media/a\"b", "remote_path": "//nas.example/${x}\\share", "label": "Libellé \"cité\"", "options": [] }
+  ]
+}

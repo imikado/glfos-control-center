@@ -1,0 +1,3 @@
+# Managed by GLF-scx: scheduler started at boot.
+default_sched = "scx_evil"
+default_mode = "Auto"

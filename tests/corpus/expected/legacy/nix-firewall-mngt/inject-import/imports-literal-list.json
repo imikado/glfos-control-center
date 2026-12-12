@@ -1,0 +1,10 @@
+{
+  "has_firewall_import_before": false,
+  "inject_firewall_import": {
+    "ok": true,
+    "output": "# Variante construite : l'attrset renvoyé a déjà une liste littérale\n# `imports` (modules de l'utilisateur). Cas « ajout en tête de la liste ».\n{ lib, config, pkgs, pkgs-unstable, ... }:\n\n{\n  imports = [\n    ./gaming-extra.nix # mes réglages de jeu\n    ./dev.nix\n    ./firewall.nix\n  ];\n\n  environment.systemPackages = [ pkgs.htop ];\n\n  # Add your custom configuration here ↓\n}\n",
+    "output_parses": true,
+    "unchanged": false
+  },
+  "input": "tests/corpus/customConfig-default/imports-literal-list.nix"
+}

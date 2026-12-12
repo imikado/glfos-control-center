@@ -1,0 +1,20 @@
+{
+  "description": "Fichier déjà écrit par nix-disk : un disque débranché (sdb3..sdb8 absents), l'utilisateur garde seulement /media/ext4 et /media/btrfs",
+  "hardware_configuration": "hardware-configuration/nix-disk-written-fs-types.nix",
+  "disks": [
+    { "path": "/dev/sdb", "size": 1, "partitions": [
+      { "path": "/dev/sdb1", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f01", "mount_points": ["/media/ext4"], "fs_type": "ext4", "size": 1, "label": "EXT4" },
+      { "path": "/dev/sdb2", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f02", "mount_points": ["/media/btrfs"], "fs_type": "btrfs", "size": 1, "label": null }
+    ] }
+  ],
+  "present_disks": [
+    { "path": "/dev/nvme0n1", "size": 1, "partitions": [
+      { "path": "/dev/nvme0n1p1", "uuid_path": "/dev/disk/by-uuid/AAAA-0001", "mount_points": ["/boot"], "fs_type": "vfat", "size": 1, "label": null },
+      { "path": "/dev/nvme0n1p2", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000a1", "mount_points": ["/"], "fs_type": "ext4", "size": 1, "label": null }
+    ] },
+    { "path": "/dev/sdb", "size": 1, "partitions": [
+      { "path": "/dev/sdb1", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f01", "mount_points": ["/media/ext4"], "fs_type": "ext4", "size": 1, "label": "EXT4" },
+      { "path": "/dev/sdb2", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f02", "mount_points": ["/media/btrfs"], "fs_type": "btrfs", "size": 1, "label": null }
+    ] }
+  ]
+}

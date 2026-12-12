@@ -1,0 +1,79 @@
+{
+  "input": "tests/corpus/hardware-configuration/dotted-style-trap.nix",
+  "parse_nix_filesystems": {
+    "ok": true,
+    "partitions": {
+      "/dev/disk/by-label/GLFDATA": {
+        "fs_type": null,
+        "label": null,
+        "mount_points": [
+          "/srv/backup",
+          "/media/LABELED"
+        ],
+        "path": "/dev/disk/by-label/GLFDATA",
+        "size": 0,
+        "uuid_path": "/dev/disk/by-label/GLFDATA"
+      },
+      "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e1": {
+        "fs_type": null,
+        "label": null,
+        "mount_points": [
+          "/"
+        ],
+        "path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e1",
+        "size": 0,
+        "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e1"
+      },
+      "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e2": {
+        "fs_type": null,
+        "label": null,
+        "mount_points": [
+          "/srv/backup"
+        ],
+        "path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e2",
+        "size": 0,
+        "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e2"
+      },
+      "/dev/disk/by-uuid/EEEE-0001": {
+        "fs_type": null,
+        "label": null,
+        "mount_points": [
+          "/boot"
+        ],
+        "path": "/dev/disk/by-uuid/EEEE-0001",
+        "size": 0,
+        "uuid_path": "/dev/disk/by-uuid/EEEE-0001"
+      }
+    }
+  },
+  "rewrite_with_no_disks": {
+    "ok": true,
+    "output": "# Variante construite : montage écrit en notation pointée (sans bloc\n# `{ … };`) puis un montage par étiquette. Piège pour la lecture et la\n# réécriture par recherche de texte de nix-disk.\n{ config, lib, pkgs, modulesPath, ... }:\n\n{\n  imports = [ (modulesPath + \"/installer/scan/not-detected.nix\") ];\n\n  \n\n  \n\n  \n\n  swapDevices = [ ];\n\n  fileSystems.\"/\" =\n    { device = \"/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e1\";\n      fsType = \"ext4\";\n    };\n  fileSystems.\"/boot\" =\n    { device = \"/dev/disk/by-uuid/EEEE-0001\";\n      fsType = \"vfat\";\n    };\n\n}",
+    "output_parses": true,
+    "reparsed": {
+      "ok": true,
+      "partitions": {
+        "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e1": {
+          "fs_type": null,
+          "label": null,
+          "mount_points": [
+            "/"
+          ],
+          "path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e1",
+          "size": 0,
+          "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e1"
+        },
+        "/dev/disk/by-uuid/EEEE-0001": {
+          "fs_type": null,
+          "label": null,
+          "mount_points": [
+            "/boot"
+          ],
+          "path": "/dev/disk/by-uuid/EEEE-0001",
+          "size": 0,
+          "uuid_path": "/dev/disk/by-uuid/EEEE-0001"
+        }
+      }
+    }
+  }
+}

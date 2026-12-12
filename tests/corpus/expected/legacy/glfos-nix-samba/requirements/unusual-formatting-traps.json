@@ -1,0 +1,74 @@
+{
+  "has_samba_imports": true,
+  "input": "tests/corpus/customConfig-default/unusual-formatting-traps.nix",
+  "local_only": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n  services.samba.enable = true;\n}\n",
+        "path": "/etc/nixos/customConfig/samba-server.nix"
+      },
+      {
+        "backup": true,
+        "content": "# Variante construite : mise en forme inhabituelle et pièges pour les lectures\n# par expression régulière.\n./samba-server.nix\n#   imports = [ ./not-a-real-import.nix ];   <- dans un commentaire\n#   networking.firewall.allowedTCPPorts = [ 1 ];  <- dans un commentaire\n{lib,config,pkgs,...}:\n./samba-server.nix\nlet msg = \"imports = [ ./samba.nix ]; firewall.nix\"; in {\n\tenvironment.etc.\"glf-note.txt\".text = msg;   # tabulation en début de ligne\n  /* commentaire bloc { avec accolade } */\n  services.openssh = { enable = false; };\n  networking.firewall.allowedTCPPorts = [ 8080 ];\n  networking.firewall.allowedUDPPortRanges = [\n    { from = 60000; to = 60010; }\n  ];\n  environment.systemPackages = with pkgs; [ htop ];}\n\n",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [
+      "./samba-server.nix"
+    ],
+    "need_fix_all_imports": false
+  },
+  "remote_and_local": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n\n  environment.systemPackages = [ pkgs.cifs-utils ];\n\n  # lib.getBin: cifs-utils est multi-output, mount.cifs vit dans `bin`.\n  security.wrappers.\"mount.cifs\" = {\n    setuid = true;\n    owner = \"root\";\n    group = \"root\";\n    source = \"${lib.getBin pkgs.cifs-utils}/bin/mount.cifs\";\n  };\n}\n",
+        "path": "/etc/nixos/customConfig/samba_setup.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n  services.samba.enable = true;\n}\n",
+        "path": "/etc/nixos/customConfig/samba-server.nix"
+      },
+      {
+        "backup": true,
+        "content": "# Variante construite : mise en forme inhabituelle et pièges pour les lectures\n# par expression régulière.\n./samba_setup.nix\n./samba-server.nix\n#   imports = [ ./not-a-real-import.nix ];   <- dans un commentaire\n#   networking.firewall.allowedTCPPorts = [ 1 ];  <- dans un commentaire\n{lib,config,pkgs,...}:\n./samba_setup.nix\n./samba-server.nix\nlet msg = \"imports = [ ./samba.nix ]; firewall.nix\"; in {\n\tenvironment.etc.\"glf-note.txt\".text = msg;   # tabulation en début de ligne\n  /* commentaire bloc { avec accolade } */\n  services.openssh = { enable = false; };\n  networking.firewall.allowedTCPPorts = [ 8080 ];\n  networking.firewall.allowedUDPPortRanges = [\n    { from = 60000; to = 60010; }\n  ];\n  environment.systemPackages = with pkgs; [ htop ];}\n\n",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [
+      "./samba_setup.nix",
+      "./samba-server.nix"
+    ],
+    "need_fix_all_imports": false
+  },
+  "remote_only": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n\n  environment.systemPackages = [ pkgs.cifs-utils ];\n\n  # lib.getBin: cifs-utils est multi-output, mount.cifs vit dans `bin`.\n  security.wrappers.\"mount.cifs\" = {\n    setuid = true;\n    owner = \"root\";\n    group = \"root\";\n    source = \"${lib.getBin pkgs.cifs-utils}/bin/mount.cifs\";\n  };\n}\n",
+        "path": "/etc/nixos/customConfig/samba_setup.nix"
+      },
+      {
+        "backup": true,
+        "content": "# Variante construite : mise en forme inhabituelle et pièges pour les lectures\n# par expression régulière.\n./samba_setup.nix\n#   imports = [ ./not-a-real-import.nix ];   <- dans un commentaire\n#   networking.firewall.allowedTCPPorts = [ 1 ];  <- dans un commentaire\n{lib,config,pkgs,...}:\n./samba_setup.nix\nlet msg = \"imports = [ ./samba.nix ]; firewall.nix\"; in {\n\tenvironment.etc.\"glf-note.txt\".text = msg;   # tabulation en début de ligne\n  /* commentaire bloc { avec accolade } */\n  services.openssh = { enable = false; };\n  networking.firewall.allowedTCPPorts = [ 8080 ];\n  networking.firewall.allowedUDPPortRanges = [\n    { from = 60000; to = 60010; }\n  ];\n  environment.systemPackages = with pkgs; [ htop ];}\n\n",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [
+      "./samba_setup.nix"
+    ],
+    "need_fix_all_imports": false
+  },
+  "remove_samba_imports": [
+    {
+      "backup": true,
+      "content": "# Variante construite : mise en forme inhabituelle et pièges pour les lectures\n# par expression régulière.\n#   imports = [ ./not-a-real-import.nix ];   <- dans un commentaire\n#   networking.firewall.allowedTCPPorts = [ 1 ];  <- dans un commentaire\n{lib,config,pkgs,...}:\nlet msg = \"imports = [ ./samba.nix ]; firewall.nix\"; in {\n\tenvironment.etc.\"glf-note.txt\".text = msg;   # tabulation en début de ligne\n  /* commentaire bloc { avec accolade } */\n  services.openssh = { enable = false; };\n  networking.firewall.allowedTCPPorts = [ 8080 ];\n  networking.firewall.allowedUDPPortRanges = [\n    { from = 60000; to = 60010; }\n  ];\n  environment.systemPackages = with pkgs; [ htop ];}\n\n",
+      "path": "/etc/nixos/customConfig/default.nix"
+    }
+  ]
+}

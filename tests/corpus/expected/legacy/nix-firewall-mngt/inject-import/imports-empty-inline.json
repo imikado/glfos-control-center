@@ -1,0 +1,10 @@
+{
+  "has_firewall_import_before": false,
+  "inject_firewall_import": {
+    "ok": true,
+    "output": "# Variante construite : `imports = [\n    ./firewall.nix\n  ];` vide, sur une ligne, en fin d'attrset.\n{ pkgs, ... }:\n{\n  environment.systemPackages = [ pkgs.htop ];\n  imports = [];\n  # Add your custom configuration here ↓\n}\n",
+    "output_parses": false,
+    "unchanged": false
+  },
+  "input": "tests/corpus/customConfig-default/imports-empty-inline.nix"
+}

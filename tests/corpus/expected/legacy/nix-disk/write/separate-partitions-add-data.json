@@ -1,0 +1,96 @@
+{
+  "find_missing_partitions": [
+    {
+      "fs_type": null,
+      "label": null,
+      "mount_points": [
+        "/"
+      ],
+      "path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b1",
+      "size": 0,
+      "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b1"
+    },
+    {
+      "fs_type": null,
+      "label": null,
+      "mount_points": [
+        "/nix"
+      ],
+      "path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b2",
+      "size": 0,
+      "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b2"
+    },
+    {
+      "fs_type": null,
+      "label": null,
+      "mount_points": [
+        "/home"
+      ],
+      "path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b3",
+      "size": 0,
+      "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b3"
+    },
+    {
+      "fs_type": null,
+      "label": null,
+      "mount_points": [
+        "/boot/efi"
+      ],
+      "path": "/dev/disk/by-uuid/BBBB-0001",
+      "size": 0,
+      "uuid_path": "/dev/disk/by-uuid/BBBB-0001"
+    }
+  ],
+  "get_nix_disks_config": {
+    "ok": true,
+    "output": "# Variante construite : /boot/efi, /nix et /home séparés, swap sur partition.\n# /boot/efi et /nix sont des points critiques pour nix-disk ; /home ne l'est\n# pas (il serait retiré à la réécriture s'il n'est pas dans la liste).\n{ config, lib, pkgs, modulesPath, ... }:\n\n{\n  imports =\n    [ (modulesPath + \"/installer/scan/not-detected.nix\")\n    ];\n\n  boot.initrd.availableKernelModules = [ \"nvme\" \"xhci_pci\" \"ahci\" \"usb_storage\" \"sd_mod\" ];\n  boot.initrd.kernelModules = [ ];\n  boot.kernelModules = [ \"kvm-amd\" ];\n  boot.extraModulePackages = [ ];\n\n  \n\n  \n\n  \n\n  \n\n  swapDevices =\n    [ { device = \"/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b4\"; }\n    ];\n\n  networking.useDHCP = lib.mkDefault true;\n  nixpkgs.hostPlatform = lib.mkDefault \"x86_64-linux\";\n  hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;\n\n  fileSystems.\"/\" =\n    { device = \"/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b1\";\n      fsType = \"ext4\";\n    };\n  fileSystems.\"/boot/efi\" =\n    { device = \"/dev/disk/by-uuid/BBBB-0001\";\n      fsType = \"vfat\";\n      options = [ \"fmask=0077\" \"dmask=0077\" ];\n    };\n  fileSystems.\"/nix\" =\n    { device = \"/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b2\";\n      fsType = \"ext4\";\n      options = [ \"noatime\" ];\n    };\n  fileSystems.\"/media/data\" = {\n    device = \"/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f21\";\n    fsType = \"ext4\";\n    options = [ \"defaults\" \"nofail\" \"x-gvfs-show\" ];\n  };\n\n}",
+    "output_parses": true,
+    "reparsed": {
+      "ok": true,
+      "partitions": {
+        "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b1": {
+          "fs_type": null,
+          "label": null,
+          "mount_points": [
+            "/"
+          ],
+          "path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b1",
+          "size": 0,
+          "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b1"
+        },
+        "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b2": {
+          "fs_type": null,
+          "label": null,
+          "mount_points": [
+            "/nix"
+          ],
+          "path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b2",
+          "size": 0,
+          "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000b2"
+        },
+        "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f21": {
+          "fs_type": null,
+          "label": null,
+          "mount_points": [
+            "/media/data"
+          ],
+          "path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f21",
+          "size": 0,
+          "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f21"
+        },
+        "/dev/disk/by-uuid/BBBB-0001": {
+          "fs_type": null,
+          "label": null,
+          "mount_points": [
+            "/boot/efi"
+          ],
+          "path": "/dev/disk/by-uuid/BBBB-0001",
+          "size": 0,
+          "uuid_path": "/dev/disk/by-uuid/BBBB-0001"
+        }
+      }
+    }
+  },
+  "hardware_configuration": "tests/corpus/hardware-configuration/separate-nix-boot-efi-home-swap.nix",
+  "scenario": "tests/corpus/scenarios/disk/separate-partitions-add-data.json"
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Presets renommés par l'utilisateur et preset multiple incomplet (un seul port Samba)",
+  "enabled": true,
+  "rules": [
+    { "name": "Mon SSH", "protocol": "tcp", "ports": "22" },
+    { "name": "Steam maison", "protocol": "both", "ports": "27015-27030" },
+    { "name": "Samba partiel", "protocol": "tcp", "ports": "445" }
+  ],
+  "trusted_interfaces": []
+}

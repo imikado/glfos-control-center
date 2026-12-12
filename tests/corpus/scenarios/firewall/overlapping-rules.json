@@ -1,0 +1,11 @@
+{
+  "description": "Même port dans plusieurs règles (TCP seul, puis TCP+UDP) : dédoublonnage à l'écriture",
+  "enabled": true,
+  "rules": [
+    { "name": "SSH", "protocol": "tcp", "ports": "22" },
+    { "name": "SSH bis", "protocol": "both", "ports": "22" },
+    { "name": "Plage A", "protocol": "tcp", "ports": "5000-5010" },
+    { "name": "Plage A bis", "protocol": "tcp", "ports": "5000-5010" }
+  ],
+  "trusted_interfaces": []
+}

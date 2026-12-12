@@ -1,0 +1,10 @@
+{
+  "description": "Points critiques (/, /boot, /nix) dans la liste : ignorés à l'écriture, les blocs d'origine sont conservés",
+  "hardware_configuration": "hardware-configuration/glfos-real-ext4-anon.nix",
+  "disks": [
+    { "path": "/dev/nvme0n1", "size": 1, "partitions": [
+      { "path": "/dev/nvme0n1p1", "uuid_path": "/dev/disk/by-uuid/AAAA-0001", "mount_points": ["/boot"], "fs_type": "vfat", "size": 1, "label": null },
+      { "path": "/dev/nvme0n1p2", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000a1", "mount_points": ["/", "/media/racine"], "fs_type": "ext4", "size": 1, "label": null }
+    ] }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Plusieurs points de montage pour une même partition",
+  "hardware_configuration": "hardware-configuration/glfos-real-ext4-anon.nix",
+  "disks": [
+    { "path": "/dev/sdb", "size": 1, "partitions": [
+      { "path": "/dev/sdb1", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f11", "mount_points": ["/media/data", "/srv/data", "/home/glfuser/Data"], "fs_type": "ext4", "size": 1, "label": "data" }
+    ] }
+  ]
+}

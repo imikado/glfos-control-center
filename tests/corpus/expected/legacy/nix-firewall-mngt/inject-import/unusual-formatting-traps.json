@@ -1,0 +1,10 @@
+{
+  "has_firewall_import_before": false,
+  "inject_firewall_import": {
+    "ok": true,
+    "output": "# Variante construite : mise en forme inhabituelle et pièges pour les lectures\n# par expression régulière.\n#   imports = [ ./not-a-real-import.nix\n    ./firewall.nix\n  ];   <- dans un commentaire\n#   networking.firewall.allowedTCPPorts = [ 1 ];  <- dans un commentaire\n{lib,config,pkgs,...}:\nlet msg = \"imports = [ ./samba.nix ]; firewall.nix\"; in {\n\tenvironment.etc.\"glf-note.txt\".text = msg;   # tabulation en début de ligne\n  /* commentaire bloc { avec accolade } */\n  services.openssh = { enable = false; };\nenvironment.systemPackages = with pkgs; [ htop ];}\n",
+    "output_parses": false,
+    "unchanged": false
+  },
+  "input": "tests/corpus/customConfig-default/unusual-formatting-traps.nix"
+}

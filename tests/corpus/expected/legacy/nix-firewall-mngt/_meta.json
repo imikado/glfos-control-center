@@ -1,0 +1,7 @@
+{
+  "application": "nix-firewall-mngt",
+  "version": "1.0.9",
+  "commit": "d589f974432dc8b80592954c1c4124e763d7e925",
+  "working_tree_modified": false,
+  "harness": "tools/legacy-harness/nix-firewall-mngt"
+}

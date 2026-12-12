@@ -1,0 +1,7 @@
+{
+  "application": "nix-disk",
+  "version": "2.3.5",
+  "commit": "8a5b4006270d7ae778eb61d53477dbf4c0956a71",
+  "working_tree_modified": false,
+  "harness": "tools/legacy-harness/nix-disk"
+}

@@ -1,0 +1,1 @@
+{ "description": "Pare-feu actif, aucune règle", "enabled": true, "rules": [], "trusted_interfaces": [] }

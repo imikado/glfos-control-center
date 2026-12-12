@@ -1,0 +1,10 @@
+{
+  "has_firewall_import_before": false,
+  "inject_firewall_import": {
+    "ok": true,
+    "output": "# Variante construite : le corps du module est un `lib.mkMerge`.\n# Pas de modification automatique attendue.\n{ lib, config, pkgs, ... }:\n\nlib.mkMerge [\n  {\n  imports = [\n    ./firewall.nix\n  ];\n\n    environment.systemPackages = [ pkgs.htop ];\n  }\n  (lib.mkIf config.services.xserver.enable {\n    environment.systemPackages = [ pkgs.firefox ];\n  })\n]\n",
+    "output_parses": true,
+    "unchanged": false
+  },
+  "input": "tests/corpus/customConfig-default/body-mkmerge.nix"
+}
