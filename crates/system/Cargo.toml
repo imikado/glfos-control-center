@@ -12,6 +12,20 @@ publish.workspace = true
 [dependencies]
 glfos-core.workspace = true
 glfos-panel-api.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+zeroize.workspace = true
+# Appels système sûrs (openat, O_NOFOLLOW, fsync, renameat, statvfs, getuid),
+# sans `unsafe` dans le dépôt (lint `unsafe_code = "deny"`).
+rustix = { version = "1.1", features = ["fs", "process"] }
+# Client D-Bus en Rust pur : aucune libgio/libglib liée au helper (§5.2, §8.1).
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+
+[dev-dependencies]
+secrecy.workspace = true
+tempfile = "3"
 
 [lints]
 workspace = true
