@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=GLF OS Control Center
+GenericName=Settings
+Comment=All the settings of GLF OS in one place
+Exec=glfos-control-center
+Icon=org.glfos.ControlCenter
+Terminal=false
+Categories=Settings;
+Keywords=settings;preferences;configuration;glf;nixos;
+StartupNotify=true
+StartupWMClass=org.glfos.ControlCenter

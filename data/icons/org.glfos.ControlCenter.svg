@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Icône provisoire de l'application (IMPL-05) : à remplacer par l'icône définitive de GLF OS. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="#2b5797"/>
+  <g fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round">
+    <line x1="32" y1="40" x2="96" y2="40"/>
+    <line x1="32" y1="64" x2="96" y2="64"/>
+    <line x1="32" y1="88" x2="96" y2="88"/>
+  </g>
+  <g fill="#ffffff" stroke="#2b5797" stroke-width="4">
+    <circle cx="76" cy="40" r="10"/>
+    <circle cx="48" cy="64" r="10"/>
+    <circle cx="84" cy="88" r="10"/>
+  </g>
+</svg>
