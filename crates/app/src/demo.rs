@@ -368,14 +368,19 @@ fn crate_time_secs(t: SystemTime) -> u64 {
 /// Contenu de `last-apply.json` simulé (`last-apply-failed`).
 pub fn last_apply(scenario: &Scenario) -> Option<Vec<u8>> {
     scenario.has("last-apply-failed").then(|| {
-        serde_json::json!({
-            "status": "failure",
-            "reason": "rebuild_failed",
-            "message": "glf-update exited with code 1 (demo)",
-            "finished_at": crate_time_secs(SystemTime::now()).saturating_sub(3600),
-        })
-        .to_string()
-        .into_bytes()
+        let last = glfos_core::entity::LastApply {
+            version: glfos_core::entity::LAST_APPLY_VERSION,
+            command: "apply".into(),
+            finished: crate_time_secs(SystemTime::now()).saturating_sub(3600),
+            status: glfos_panel_api::ResultStatus::Failure,
+            reboot_required: false,
+            reason: Some("rebuild_failed".into()),
+            message: Some("glf-update exited with code 1 (demo)".into()),
+            exit_code: 4,
+            panels: vec!["demo".into()],
+            warnings: vec![],
+        };
+        serde_json::to_vec(&last).unwrap_or_default()
     })
 }
 

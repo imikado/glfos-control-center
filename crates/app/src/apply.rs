@@ -15,7 +15,11 @@ use std::time::{Duration, Instant, SystemTime};
 use adw::prelude::*;
 use gettextrs::gettext;
 use glfos_core::contract::{ExecutionOptions, ExecutionOutcome, LastRebuild, PortError};
-use glfos_panel_api::{Event, EventSink, FileOp, PanelError};
+use glfos_core::usecase::{
+    assemble, collect, read_wiring, validate_plan, AssembleError, AssembledPlan, MigrationChoices,
+    PanelFailure, Whitelist,
+};
+use glfos_panel_api::{Event, EventSink, FileOp, PanelBackend, PanelError};
 use glfos_ui_kit::diff::diff_lines;
 use glfos_ui_kit::{
     interpret, show_error, FileChange, PanelChanges, RebuildDialog, ResultReport, SummaryDialog,
@@ -23,7 +27,6 @@ use glfos_ui_kit::{
 };
 use gtk::{gio, glib};
 
-use crate::plan::{assemble, AssembledPlan, PanelContribution};
 use crate::preflight::{self, PreflightReport};
 use crate::window::Window;
 
@@ -59,81 +62,139 @@ fn validation_text(errors: &[glfos_panel_api::ValidationError]) -> String {
         .join("\n")
 }
 
-/// Étapes 1 et 2 : validation et plan. `None` si l'utilisateur a été
-/// renvoyé à un panneau ou si rien n'est à appliquer.
-fn build_plan(window: &Window) -> Option<AssembledPlan> {
-    let mut contributions = Vec::new();
-    for slot in window.0.panels.iter().filter(|s| s.has_pending()) {
-        let backend = slot.backend.borrow();
-        if let Err(errors) = backend.validate() {
-            drop(backend);
-            window.focus_panel(slot.descriptor.id);
+/// Étapes 1 à 3 : lecture du branchement, validation et collecte des
+/// panneaux, assemblage, validation globale du plan. `None` si l'utilisateur
+/// a été renvoyé à un panneau, si le plan est refusé ou si rien n'est à
+/// appliquer (une erreur est alors affichée).
+async fn build_plan(window: &Window) -> Option<AssembledPlan> {
+    let ports = window.ports().clone();
+    let descriptors = glfos_registry::descriptors();
+
+    // Lecture du branchement hors du thread GTK.
+    let state = {
+        let ports = ports.clone();
+        let descriptors = descriptors.clone();
+        gio::spawn_blocking(move || read_wiring(ports.fs.as_ref(), &ports.paths, &descriptors))
+            .await
+    };
+    let state = match state {
+        Ok(Ok(state)) => state,
+        Ok(Err(error)) => {
             show_error(
                 &window.0.window,
-                &gettext("Some changes are invalid"),
-                &format!(
-                    "{}\n{}",
-                    gettext("Fix the following problems in the “{panel}” panel, then apply again:")
-                        .replace("{panel}", &slot.title()),
-                    validation_text(&errors)
-                ),
-                None,
+                &gettext("The changes cannot be applied"),
+                &gettext("The system configuration cannot be read."),
+                Some(&error.to_string()),
             );
             return None;
         }
-        let contribution = match backend.contribution() {
-            Ok(c) => c,
-            Err(error) => {
-                drop(backend);
-                window.focus_panel(slot.descriptor.id);
-                let detail = match &error {
-                    PanelError::Invalid(errors) => validation_text(errors),
-                    other => other.to_string(),
-                };
-                show_error(
-                    &window.0.window,
-                    &gettext("The changes of the “{panel}” panel cannot be prepared")
-                        .replace("{panel}", &slot.title()),
-                    &detail,
-                    None,
-                );
+        Err(_) => return None,
+    };
+
+    // Collecte : validate(), contribution() et migrations de chaque panneau.
+    let assembled = {
+        let borrowed: Vec<_> = window.0.panels.iter().map(|s| s.backend.borrow()).collect();
+        let collected = collect(
+            borrowed.iter().map(|b| &**b as &dyn PanelBackend),
+            &MigrationChoices::new(),
+        );
+        drop(borrowed);
+        let submissions = match collected {
+            Ok(submissions) => submissions,
+            Err(failures) => {
+                report_failures(window, &failures);
                 return None;
             }
         };
-        let mut migrations = Vec::new();
-        for migration in backend.migrations() {
-            match migration.operations(&[]) {
-                Ok(ops) => migrations.extend(ops),
-                Err(error) => {
-                    drop(backend);
-                    show_error(
-                        &window.0.window,
-                        &gettext("A migration cannot be prepared"),
-                        &format!("{}: {error}", migration.describe()),
-                        None,
-                    );
-                    return None;
-                }
-            }
-        }
-        contributions.push(PanelContribution {
-            descriptor: slot.descriptor,
-            contribution,
-            migrations,
-        });
-    }
-    match assemble(contributions) {
-        Ok(plan) => Some(plan),
+        assemble(
+            submissions,
+            &descriptors,
+            &state,
+            window.0.comp.editor.as_ref(),
+        )
+    };
+    let assembled = match assembled {
+        Ok(plan) => plan,
+        Err(AssembleError::Empty) => return None,
         Err(error) => {
             show_error(
                 &window.0.window,
                 &gettext("The changes cannot be applied"),
                 &gettext("The application plan is invalid."),
-                Some(&error),
+                Some(&error.to_string()),
             );
-            None
+            return None;
+        }
+    };
+
+    // Validation globale (liste blanche, cohérence, syntaxe Nix). Pas de Nix
+    // en mode démonstration.
+    if window.0.comp.demo.is_none() {
+        let plan = assembled.plan.clone();
+        let nix = ports.nix.clone();
+        let result = gio::spawn_blocking(move || {
+            validate_plan(&plan, &Whitelist::new(&descriptors), nix.as_ref())
+        })
+        .await;
+        match result {
+            Ok(Ok(())) => {}
+            Ok(Err(problems)) => {
+                let detail = problems
+                    .iter()
+                    .map(|p| match (&p.panel, &p.path) {
+                        (Some(panel), Some(path)) => format!("• {panel}, {path}: {}", p.message),
+                        (None, Some(path)) => format!("• {path}: {}", p.message),
+                        _ => format!("• {}", p.message),
+                    })
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                show_error(
+                    &window.0.window,
+                    &gettext("The changes cannot be applied"),
+                    &gettext("The application plan is invalid."),
+                    Some(&detail),
+                );
+                return None;
+            }
+            Err(_) => return None,
         }
     }
+    Some(assembled)
+}
+
+/// Renvoie l'utilisateur au premier panneau fautif et liste les problèmes.
+fn report_failures(window: &Window, failures: &[PanelFailure]) {
+    let Some(first) = failures.first() else {
+        return;
+    };
+    window.focus_panel(first.panel);
+    let title_of = |id: &str| {
+        window
+            .0
+            .panels
+            .iter()
+            .find(|s| s.descriptor.id == id)
+            .map(|s| s.title())
+            .unwrap_or_else(|| id.to_owned())
+    };
+    let mut lines = Vec::new();
+    for failure in failures {
+        let detail = match &failure.error {
+            PanelError::Invalid(errors) => validation_text(errors),
+            other => other.to_string(),
+        };
+        lines.push(format!("{}\n{detail}", title_of(failure.panel)));
+    }
+    show_error(
+        &window.0.window,
+        &gettext("Some changes cannot be applied"),
+        &format!(
+            "{}\n\n{}",
+            gettext("Fix the following problems, then apply again:"),
+            lines.join("\n\n")
+        ),
+        None,
+    );
 }
 
 /// Dialogue de confirmation ; vrai si `accept` est choisi.
@@ -225,7 +286,7 @@ async fn wait_for_update(window: &Window, report: &PreflightReport) -> bool {
 
 /// Déroulé complet ; vrai si l'utilisateur demande de réessayer.
 async fn run(window: &Window) -> bool {
-    let Some(plan) = build_plan(window) else {
+    let Some(plan) = build_plan(window).await else {
         return false;
     };
 
@@ -319,7 +380,7 @@ impl EventSink for ChannelSink {
 async fn execute(window: &Window, plan: AssembledPlan) -> bool {
     let dialog = RebuildDialog::new();
     dialog.present(&window.0.window);
-    let rebuild = plan.request.plan.rebuild;
+    let rebuild = plan.plan.rebuild;
     let executor = window.ports().executor.clone();
     let options = ExecutionOptions {
         dry_run: window.0.comp.dry_run,
@@ -329,7 +390,8 @@ async fn execute(window: &Window, plan: AssembledPlan) -> bool {
     let spawned = std::thread::Builder::new()
         .name("glfos-apply".into())
         .spawn(move || {
-            let AssembledPlan { request, secrets } = plan;
+            let request = plan.request();
+            let secrets = plan.secrets;
             let mut sink = ChannelSink(tx.clone());
             let outcome = executor.execute(&request, &secrets, options, &mut sink);
             drop(secrets); // effacés de la mémoire (zeroize)

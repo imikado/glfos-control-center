@@ -12,7 +12,6 @@ mod cli;
 mod compose;
 mod demo;
 mod last_apply;
-mod plan;
 mod preflight;
 mod sidebar;
 mod window;

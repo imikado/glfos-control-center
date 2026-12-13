@@ -2,70 +2,14 @@
 //! `/var/lib/glfos-control-center/last-apply.json` et affiché au lancement
 //! (spec §5.8 : interface fermée pendant la reconstruction).
 //!
-//! Le format exact appartient au helper (IMPL-03, `REQ-IMPL-04-001`) : la
-//! lecture est tolérante et ne retient que des champs simples. Un fichier
-//! illisible est signalé, jamais ignoré en silence.
+//! Le format est celui de `glfos_core::entity::LastApply` (`docs/protocol/state.md`).
+//! Un fichier illisible est signalé, jamais ignoré en silence.
 
-use serde_json::Value;
-
-/// Ce que l'interface affiche de la dernière application.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LastApply {
-    /// `success`, `failure`, `refused`, `interrupted`…
-    pub status: String,
-    /// Fin (secondes Unix), si connue.
-    pub finished_at: Option<u64>,
-    /// Code stable de la raison.
-    pub reason: Option<String>,
-    /// Message en anglais.
-    pub message: Option<String>,
-    /// Redémarrage nécessaire.
-    pub reboot_required: bool,
-}
-
-impl LastApply {
-    /// Vrai si la dernière application a réussi.
-    pub fn succeeded(&self) -> bool {
-        self.status == "success"
-    }
-}
-
-fn string(v: &Value, keys: &[&str]) -> Option<String> {
-    keys.iter()
-        .find_map(|k| v.get(*k).and_then(Value::as_str))
-        .map(str::to_owned)
-}
-
-fn time(v: &Value, keys: &[&str]) -> Option<u64> {
-    keys.iter().find_map(|k| match v.get(*k)? {
-        Value::Number(n) => n.as_u64(),
-        Value::String(s) => s.parse().ok(),
-        _ => None,
-    })
-}
+pub use glfos_core::entity::LastApply;
 
 /// Lit le contenu de `last-apply.json`.
 pub fn parse(bytes: &[u8]) -> Result<LastApply, String> {
-    let value: Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
-    if !value.is_object() {
-        return Err("expected a JSON object".into());
-    }
-    // Forme possible : le dernier événement `result` imbriqué.
-    let result = value
-        .get("result")
-        .filter(|r| r.is_object())
-        .unwrap_or(&value);
-    let status = string(result, &["status"]).ok_or("missing status")?;
-    Ok(LastApply {
-        status,
-        finished_at: time(&value, &["finished_at", "finished", "timestamp", "time"]),
-        reason: string(result, &["reason"]),
-        message: string(result, &["message"]),
-        reboot_required: result
-            .get("reboot_required")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
-    })
+    serde_json::from_slice(bytes).map_err(|e| e.to_string())
 }
 
 /// Empreinte courte du contenu, pour ne montrer un résultat qu'une fois.
@@ -79,20 +23,16 @@ pub fn content_key(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use glfos_panel_api::ResultStatus;
 
     #[test]
-    fn flat_and_nested_shapes() {
-        let flat = br#"{"status":"failure","reason":"rebuild_failed","message":"boom","finished_at":1700000000}"#;
-        let l = parse(flat).unwrap();
-        assert_eq!(l.status, "failure");
-        assert!(!l.succeeded());
-        assert_eq!(l.finished_at, Some(1_700_000_000));
+    fn helper_format() {
+        let json = br#"{"version":1,"command":"apply","finished":1700000000,"status":"failure","reboot_required":false,"reason":"rebuild_failed","message":"boom","exit_code":4,"panels":["demo"],"warnings":[]}"#;
+        let l = parse(json).unwrap();
+        assert_eq!(l.status, ResultStatus::Failure);
+        assert_eq!(l.finished, 1_700_000_000);
         assert_eq!(l.message.as_deref(), Some("boom"));
-        let nested =
-            br#"{"finished":"1700000001","result":{"status":"success","reboot_required":true}}"#;
-        let l = parse(nested).unwrap();
-        assert!(l.succeeded() && l.reboot_required);
-        assert_eq!(l.finished_at, Some(1_700_000_001));
+        assert_eq!(parse(&serde_json::to_vec(&l).unwrap()).unwrap(), l);
     }
 
     #[test]
@@ -100,6 +40,8 @@ mod tests {
         assert!(parse(b"not json").is_err());
         assert!(parse(b"[]").is_err());
         assert!(parse(br#"{"reason":"x"}"#).is_err());
+        // L'ancien champ `finished_at` n'existe plus.
+        assert!(parse(br#"{"status":"success","finished_at":1}"#).is_err());
     }
 
     #[test]
