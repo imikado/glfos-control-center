@@ -1,0 +1,841 @@
+//! Tests internes de la séquence complète, en bac à sable : vrai système de
+//! fichiers (dossier temporaire), vrais processus (faux glf-update et faux
+//! nixos-rebuild en shell), panneau `demo` piloté par les cas d'usage de
+//! `glfos-core`. Nix et l'édition Nix sont simulés.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+use glfos_core::contract::{NixEvaluator, PortError, Ports, UpdateMonitor, UpdateStatus};
+use glfos_core::entity::{encode_helper_input, ApplyRequest, HelperCommand, HelperExit};
+use glfos_core::usecase::{self, NixEditor};
+use glfos_core::SystemPaths;
+use glfos_panel_api::secrecy::SecretString;
+use glfos_panel_api::{Event, PanelBackend, ResultStatus, Secret, VecEventSink, WaitReason};
+use glfos_registry::cores::glfos_panel_demo as demo;
+
+use crate::context::{Context, PreEvaluation, Settings};
+use crate::host::SysHost;
+use crate::run::{execute, Cli, Command, RecoverMode};
+use crate::strict_fs::StrictFs;
+
+// ---------------------------------------------------------------- doublures
+
+/// `parse_check` refuse `syntax error` ; la pré-évaluation échoue si le
+/// drapeau est levé.
+#[derive(Default)]
+struct FakeNix {
+    fail_eval: bool,
+}
+
+impl NixEvaluator for FakeNix {
+    fn parse_check(&self, source: &str) -> Result<(), PortError> {
+        if source.contains("syntax error") {
+            Err(PortError::Parse {
+                what: "nix".into(),
+                message: "unexpected token".into(),
+            })
+        } else {
+            Ok(())
+        }
+    }
+    fn eval_json(&self, _: &str) -> Result<serde_json::Value, PortError> {
+        Err(PortError::NotImplemented("eval_json"))
+    }
+    fn toplevel_drv_path(&self, dir: &Path, configuration: &str) -> Result<String, PortError> {
+        assert_eq!(configuration, "GLF-OS");
+        assert!(dir.join("flake.nix").exists());
+        if self.fail_eval {
+            Err(PortError::Parse {
+                what: "nix eval".into(),
+                message: "error: The option `foo' does not exist.".into(),
+            })
+        } else {
+            Ok("/nix/store/aaaa-nixos-system.drv".into())
+        }
+    }
+}
+
+/// Verrou de glf-update : une valeur par appel, puis `false`.
+#[derive(Default)]
+struct FakeUpdates {
+    held: Mutex<Vec<bool>>,
+    always: bool,
+}
+
+impl UpdateMonitor for FakeUpdates {
+    fn lock_held(&self) -> Result<bool, PortError> {
+        let mut held = self
+            .held
+            .lock()
+            .map_err(|_| PortError::Other("poisoned".into()))?;
+        Ok(self.always || (!held.is_empty() && held.remove(0)))
+    }
+    fn status(&self) -> Result<UpdateStatus, PortError> {
+        Ok(UpdateStatus::default())
+    }
+}
+
+/// Édition Nix textuelle, suffisante pour les fichiers du bac à sable.
+struct TextEditor;
+
+impl NixEditor for TextEditor {
+    fn render_index(&self, modules: &[String]) -> Result<String, String> {
+        Ok(format!(
+            "# glfos-control-center: panel=glf-apps version=1\n{{ ... }}:\n{{\n  imports = [ {} ];\n}}\n",
+            modules.join(" ")
+        ))
+    }
+    fn has_import(&self, source: &str, import: &str) -> Result<bool, String> {
+        Ok(source
+            .lines()
+            .any(|l| l.contains("imports") && l.split_whitespace().any(|w| w == import)))
+    }
+    fn add_import(&self, source: &str, import: &str) -> Result<String, String> {
+        if self.has_import(source, import)? {
+            return Ok(source.to_owned());
+        }
+        if source.contains("imports = [") {
+            return Ok(source.replacen("imports = [", &format!("imports = [ {import}"), 1));
+        }
+        let at = source.find("{\n").ok_or("no attrset")? + 2;
+        Ok(format!(
+            "{}  imports = [ {import} ];\n{}",
+            &source[..at],
+            &source[at..]
+        ))
+    }
+    fn remove_import(&self, source: &str, import: &str) -> Result<String, String> {
+        Ok(source.replace(&format!(" {import}"), ""))
+    }
+    fn replace_region(&self, _: &str, _: &str, _: &str) -> Result<String, String> {
+        Err("no region".into())
+    }
+    fn remove_block(&self, _: &str, _: &str) -> Result<String, String> {
+        Err("no block".into())
+    }
+    fn flake_configuration(&self, _: &str) -> String {
+        "GLF-OS".into()
+    }
+    fn flake_schema_supported(&self, flake: &str) -> bool {
+        flake.starts_with("# GLF-FLAKE-SCHEMA: 2")
+    }
+}
+
+// ---------------------------------------------------------------- bac à sable
+
+const DEFAULT_NIX: &str =
+    "{ lib, pkgs, ... }:\n{\n  imports = [ ./demo.nix ];\n  environment.systemPackages = [ ];\n  # Add your custom configuration here ↓\n}\n";
+const LEGACY: &str =
+    "{ ... }:\n{\n  environment.etc.\"glfos-demo.txt\".text = \"From the legacy app\";\n}\n";
+const FLAKE: &str =
+    "# GLF-FLAKE-SCHEMA: 2\n{ outputs = { ... }: { nixosConfigurations.\"GLF-OS\" = { }; }; }\n";
+
+/// Faux glf-update : `--capabilities`, journal des appels et du dossier
+/// préparé, code de sortie lu dans `codes` (un par appel, `0` ensuite).
+const FAKE_GLF_UPDATE: &str = r#"#!/bin/sh
+dir=$(dirname "$0")
+if [ "$1" = "--capabilities" ]; then echo "apply-config=1"; exit 0; fi
+echo "$@" >> "$dir/calls.log"
+ls -A "$3" | tr '\n' ' ' >> "$dir/staged.log"; echo >> "$dir/staged.log"
+code=0
+if [ -s "$dir/codes" ]; then code=$(head -n1 "$dir/codes"); sed -i 1d "$dir/codes"; fi
+echo "building the system configuration..."
+echo "warning: fake" >&2
+exit "$code"
+"#;
+
+const FAKE_NIXOS_REBUILD: &str = r#"#!/bin/sh
+dir=$(dirname "$0")
+echo "$@" >> "$dir/rebuild.log"
+code=0
+if [ -s "$dir/codes" ]; then code=$(head -n1 "$dir/codes"); sed -i 1d "$dir/codes"; fi
+exit "$code"
+"#;
+
+struct Sandbox {
+    _tmp: tempfile::TempDir,
+    paths: SystemPaths,
+    bin: PathBuf,
+}
+
+fn write_exec(path: &Path, content: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::write(path, content).unwrap();
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+fn mode(path: &Path) -> u32 {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::symlink_metadata(path)
+        .unwrap()
+        .permissions()
+        .mode()
+        & 0o7777
+}
+
+impl Sandbox {
+    fn new(legacy: bool) -> Self {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut paths = SystemPaths::under_root(tmp.path());
+        let bin = tmp.path().join("bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        write_exec(&bin.join("glf-update"), FAKE_GLF_UPDATE);
+        write_exec(&bin.join("nixos-rebuild"), FAKE_NIXOS_REBUILD);
+        paths.glf_update = bin.join("glf-update");
+        let etc = &paths.etc_nixos;
+        std::fs::create_dir_all(etc.join("customConfig")).unwrap();
+        std::fs::write(etc.join("flake.nix"), FLAKE).unwrap();
+        std::fs::write(
+            etc.join("configuration.nix"),
+            "{ imports = [ ./customConfig ]; }\n",
+        )
+        .unwrap();
+        std::fs::write(etc.join("customized.nix"), "{ }\n").unwrap();
+        std::fs::write(etc.join("glf-customizer-state.nix"), "{ }\n").unwrap();
+        std::fs::write(etc.join("customConfig/default.nix"), DEFAULT_NIX).unwrap();
+        if legacy {
+            std::fs::write(etc.join("customConfig/demo.nix"), LEGACY).unwrap();
+        }
+        // GLF OS livre customConfig/ en lecture seule (§4.6).
+        crate::host::Host::set_mode(&host(), &etc.join("customConfig"), 0o555).unwrap();
+        Sandbox {
+            _tmp: tmp,
+            paths,
+            bin,
+        }
+    }
+
+    fn etc(&self, rel: &str) -> PathBuf {
+        self.paths.etc_nixos.join(rel)
+    }
+
+    fn read(&self, rel: &str) -> Option<String> {
+        std::fs::read_to_string(self.etc(rel)).ok()
+    }
+
+    fn codes(&self, codes: &[i32]) {
+        let text: String = codes.iter().map(|c| format!("{c}\n")).collect();
+        std::fs::write(self.bin.join("codes"), text).unwrap();
+    }
+
+    fn log(&self, name: &str) -> String {
+        std::fs::read_to_string(self.bin.join(name)).unwrap_or_default()
+    }
+
+    fn ports(&self) -> Ports {
+        let mut ports = Ports::unimplemented(self.paths.clone());
+        ports.fs = Arc::new(StrictFs);
+        ports.nix = Arc::new(FakeNix::default());
+        ports.updates = Arc::new(FakeUpdates::default());
+        ports
+    }
+
+    fn ctx(&self) -> Context {
+        let settings = Settings {
+            poll_interval: std::time::Duration::from_millis(1),
+            nixos_rebuild: self.bin.join("nixos-rebuild"),
+            ..Settings::default()
+        };
+        Context {
+            ports: self.ports(),
+            editor: Box::new(TextEditor),
+            host: Box::new(host()),
+            descriptors: glfos_registry::descriptors(),
+            handlers: glfos_registry::handlers(),
+            settings,
+        }
+    }
+
+    /// Panneau `demo` chargé depuis le bac à sable.
+    fn demo(&self) -> demo::DemoBackend {
+        let mut backend = demo::backend(&self.ports());
+        let loaded = (backend.load_job())().unwrap();
+        backend.on_loaded(loaded).unwrap();
+        backend
+    }
+
+    /// Plan assemblé par les cas d'usage de l'interface (§5.1, étapes 1 à 3).
+    fn plan_for(&self, backend: &demo::DemoBackend) -> (ApplyRequest, Vec<Secret>) {
+        let ports = self.ports();
+        let descriptors = glfos_registry::descriptors();
+        let wiring = usecase::read_wiring(ports.fs.as_ref(), &self.paths, &descriptors).unwrap();
+        let submissions =
+            usecase::collect([backend as &dyn PanelBackend], &Default::default()).unwrap();
+        let plan = usecase::assemble(submissions, &descriptors, &wiring, &TextEditor).unwrap();
+        usecase::validate_plan(
+            &plan.plan,
+            &usecase::Whitelist::new(&descriptors),
+            ports.nix.as_ref(),
+        )
+        .unwrap();
+        (plan.request(), plan.secrets)
+    }
+}
+
+fn host() -> SysHost {
+    SysHost {
+        journal_socket: PathBuf::from("/nonexistent/journal/socket"),
+    }
+}
+
+fn cli(command: HelperCommand, dry_run: bool) -> Cli {
+    Cli {
+        command: Command::Request(command),
+        dry_run,
+    }
+}
+
+fn run(
+    ctx: &Context,
+    request: &ApplyRequest,
+    secrets: &[Secret],
+    dry_run: bool,
+) -> (HelperExit, Vec<Event>) {
+    let input = encode_helper_input(request, secrets).unwrap();
+    let mut sink = VecEventSink::default();
+    let exit = execute(ctx, cli(request.command, dry_run), &input, &mut sink);
+    (exit, sink.events)
+}
+
+fn result(events: &[Event]) -> (ResultStatus, Option<String>) {
+    match events.last() {
+        Some(Event::Result { status, reason, .. }) => (*status, reason.clone()),
+        other => panic!("last event is not a result: {other:?}"),
+    }
+}
+
+/// Panneau `demo` modifié : message, marqueur après reconstruction, PIN.
+fn changed_demo(sb: &Sandbox) -> demo::DemoBackend {
+    let mut backend = sb.demo();
+    backend.set_message("Hello from the Control Center");
+    backend.set_marker(Some("applied".into()));
+    backend.set_pin(Some(SecretString::from("hunter2".to_owned())));
+    backend
+}
+
+fn assert_untouched(sb: &Sandbox) {
+    assert_eq!(
+        sb.read("customConfig/default.nix").as_deref(),
+        Some(DEFAULT_NIX)
+    );
+    assert_eq!(sb.read("customConfig/demo.nix").as_deref(), Some(LEGACY));
+    assert!(!sb.etc("customConfig/GLF-Apps").exists());
+    assert!(!sb.paths.journal().exists());
+    assert_eq!(mode(&sb.etc("customConfig")), 0o555);
+}
+
+// ---------------------------------------------------------------- tests
+
+#[test]
+fn complete_application_with_glf_update() {
+    let sb = Sandbox::new(true);
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Success, "{events:#?}");
+    assert_eq!(result(&events).0, ResultStatus::Success);
+
+    // Fichiers du helper.
+    let nix = sb.read("customConfig/GLF-Apps/demo/demo.nix").unwrap();
+    assert!(nix.contains("Hello from the Control Center"));
+    assert!(sb
+        .read("customConfig/GLF-Apps/demo/settings.json")
+        .is_some());
+    let index = sb.read("customConfig/GLF-Apps/default.nix").unwrap();
+    assert!(index.contains("./demo/demo.nix"));
+    let default = sb.read("customConfig/default.nix").unwrap();
+    assert!(default.contains("./GLF-Apps") && !default.contains("./demo.nix"));
+    assert!(
+        sb.read("customConfig/demo.nix").is_none(),
+        "legacy file migrated"
+    );
+    // Droits de la zone réservée (§4.6).
+    assert_eq!(mode(&sb.etc("customConfig/GLF-Apps/demo/demo.nix")), 0o444);
+    assert_eq!(mode(&sb.etc("customConfig/GLF-Apps/demo")), 0o555);
+    assert_eq!(mode(&sb.etc("customConfig/GLF-Apps")), 0o555);
+    assert_eq!(mode(&sb.etc("customConfig")), 0o555);
+    // Transaction validée, sauvegarde gardée.
+    assert!(!sb.paths.journal().exists());
+    assert_eq!(
+        std::fs::read_dir(sb.paths.backups_dir()).unwrap().count(),
+        1
+    );
+    // glf-update appelé avec --switch et un dossier préparé conforme.
+    let calls = sb.log("calls.log");
+    assert!(calls.starts_with("--apply-config --staged "), "{calls}");
+    assert!(calls.trim_end().ends_with("--switch"));
+    assert!(calls.contains("/run/glf-customizer/apply-"));
+    assert_eq!(
+        sb.log("staged.log").trim(),
+        "customized.nix glf-customizer-state.nix"
+    );
+    assert_eq!(
+        std::fs::read_dir(&sb.paths.staging_root).unwrap().count(),
+        0
+    );
+    // Actions après reconstruction.
+    let marker = sb.paths.resolve(Path::new(demo::privileged::MARKER_FILE));
+    assert_eq!(std::fs::read_to_string(marker).unwrap(), "applied\n");
+    // Sortie de glf-update relayée.
+    assert!(events.iter().any(
+        |e| matches!(e, Event::Log { line, .. } if line == "building the system configuration...")
+    ));
+    // Aucun secret nulle part.
+    let last = std::fs::read_to_string(sb.paths.last_apply()).unwrap();
+    assert!(last.contains("\"status\": \"success\""));
+    let everything = format!("{events:?}{last}{}", sb.log("calls.log"));
+    assert!(!everything.contains("hunter2"));
+
+    // Rechargé, le panneau n'a plus rien en attente ; un second plan est vide.
+    let reloaded = sb.demo();
+    assert!(
+        !reloaded.has_pending_changes(),
+        "{:?}",
+        reloaded.pending_summary()
+    );
+}
+
+fn failing_code(code: i32, exit: HelperExit, reason: &str) {
+    let sb = Sandbox::new(true);
+    sb.codes(&[code]);
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let (got, events) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(got, exit, "{events:#?}");
+    assert_eq!(
+        result(&events),
+        (ResultStatus::Failure, Some(reason.into()))
+    );
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, Event::Step { id, .. } if id == "restore")));
+    assert_untouched(&sb);
+    // Pas d'action après une reconstruction en échec.
+    assert!(!sb
+        .paths
+        .resolve(Path::new(demo::privileged::MARKER_FILE))
+        .exists());
+}
+
+#[test]
+fn glf_update_failure_restores_our_files() {
+    failing_code(1, HelperExit::Failed, "rebuild_failed");
+}
+
+#[test]
+fn staging_refused_restores_our_files() {
+    failing_code(2, HelperExit::Failed, "staging_refused");
+}
+
+#[test]
+fn interrupted_installation_asks_to_retry() {
+    failing_code(76, HelperExit::RetryNeeded, "retry_needed");
+}
+
+#[test]
+fn busy_glf_update_keeps_files_waits_and_retries() {
+    let sb = Sandbox::new(true);
+    sb.codes(&[75, 75, 0]);
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Success, "{events:#?}");
+    let retries = events
+        .iter()
+        .filter(|e| {
+            matches!(
+                e,
+                Event::Waiting {
+                    reason: WaitReason::GlfUpdateRetry,
+                    ..
+                }
+            )
+        })
+        .count();
+    assert_eq!(retries, 2);
+    assert_eq!(sb.log("calls.log").lines().count(), 3);
+    assert!(sb.read("customConfig/GLF-Apps/demo/demo.nix").is_some());
+}
+
+#[test]
+fn running_update_is_awaited_before_writing() {
+    let sb = Sandbox::new(false);
+    let mut ctx = sb.ctx();
+    ctx.ports.updates = Arc::new(FakeUpdates {
+        held: Mutex::new(vec![true, true, false]),
+        always: false,
+    });
+    let mut backend = sb.demo();
+    backend.set_message("Hi");
+    let (request, secrets) = sb.plan_for(&backend);
+    let (exit, events) = run(&ctx, &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Success);
+    let waiting = events
+        .iter()
+        .position(|e| {
+            matches!(
+                e,
+                Event::Waiting {
+                    reason: WaitReason::GlfUpdateRunning,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    let write = events
+        .iter()
+        .position(|e| matches!(e, Event::Step { id, .. } if id == "write"))
+        .unwrap();
+    assert!(waiting < write);
+}
+
+#[test]
+fn wait_timeout_writes_nothing() {
+    let sb = Sandbox::new(true);
+    let mut ctx = sb.ctx();
+    ctx.ports.updates = Arc::new(FakeUpdates {
+        held: Mutex::new(vec![]),
+        always: true,
+    });
+    ctx.settings.wait_limit = std::time::Duration::ZERO;
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let (exit, events) = run(&ctx, &request, &secrets, false);
+    assert_eq!(exit, HelperExit::WaitTimeout);
+    assert_eq!(
+        result(&events),
+        (ResultStatus::Refused, Some("wait_timeout".into()))
+    );
+    assert_untouched(&sb);
+}
+
+#[test]
+fn stale_file_is_a_conflict_and_nothing_is_written() {
+    let sb = Sandbox::new(true);
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    // L'utilisateur modifie customConfig/default.nix entre lecture et application.
+    let edited = DEFAULT_NIX.replace("[ ]", "[ pkgs.git ]");
+    crate::host::Host::set_mode(&host(), &sb.etc("customConfig"), 0o755).unwrap();
+    std::fs::write(sb.etc("customConfig/default.nix"), &edited).unwrap();
+    crate::host::Host::set_mode(&host(), &sb.etc("customConfig"), 0o555).unwrap();
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Conflict);
+    assert_eq!(
+        result(&events),
+        (ResultStatus::Refused, Some("stale_file".into()))
+    );
+    assert_eq!(
+        sb.read("customConfig/default.nix").as_deref(),
+        Some(edited.as_str())
+    );
+    assert!(!sb.etc("customConfig/GLF-Apps").exists());
+    assert!(sb.log("calls.log").is_empty());
+}
+
+#[test]
+fn whitelist_actions_and_protocol_are_enforced() {
+    let sb = Sandbox::new(true);
+    let ctx = sb.ctx();
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+
+    // Fichier hors liste blanche.
+    let mut bad = request.clone();
+    bad.plan.panels[0]
+        .files
+        .push(glfos_panel_api::FileOp::Write {
+            path: glfos_panel_api::NixosPath::new("configuration.nix").unwrap(),
+            content: "{ }".into(),
+            expected: glfos_panel_api::ExpectedFile::Absent,
+        });
+    let (exit, events) = run(&ctx, &bad, &secrets, false);
+    assert_eq!(
+        (exit, result(&events).1.as_deref()),
+        (HelperExit::Refused, Some("not_allowed"))
+    );
+
+    // Action inconnue du handler.
+    let mut bad = request.clone();
+    bad.plan.panels[0]
+        .actions
+        .push(serde_json::json!({"type": "rm_rf", "path": "/"}));
+    let (exit, events) = run(&ctx, &bad, &secrets, false);
+    assert_eq!(
+        (exit, result(&events).1.as_deref()),
+        (HelperExit::Refused, Some("action_refused"))
+    );
+
+    // Index GLF-Apps falsifié.
+    let mut bad = request.clone();
+    if let glfos_panel_api::FileOp::Write { content, .. } = &mut bad.plan.wiring[0] {
+        content.push_str("# extra\n");
+    }
+    let (exit, _) = run(&ctx, &bad, &secrets, false);
+    assert_eq!(exit, HelperExit::Refused);
+
+    // data_version différente.
+    let mut bad = request.clone();
+    bad.plan.panels[0].data_version += 1;
+    let (exit, _) = run(&ctx, &bad, &secrets, false);
+    assert_eq!(exit, HelperExit::Refused);
+
+    // Nix invalide.
+    let mut bad = request.clone();
+    for op in &mut bad.plan.panels[0].files {
+        if let glfos_panel_api::FileOp::Write { path, content, .. } = op {
+            if path.as_str().ends_with("demo.nix") {
+                *content = "syntax error".into();
+            }
+        }
+    }
+    let (exit, _) = run(&ctx, &bad, &secrets, false);
+    assert_eq!(exit, HelperExit::Refused);
+
+    // Sous-commande différente de la requête.
+    let input = encode_helper_input(&request, &secrets).unwrap();
+    let mut sink = VecEventSink::default();
+    let exit = execute(
+        &ctx,
+        cli(HelperCommand::Immediate, false),
+        &input,
+        &mut sink,
+    );
+    assert_eq!(exit, HelperExit::Refused);
+
+    // Version de protocole.
+    let mut sink = VecEventSink::default();
+    let line = br#"{"protocol":2,"command":"apply","plan":{}}"#;
+    let exit = execute(&ctx, cli(HelperCommand::Apply, false), line, &mut sink);
+    assert_eq!(exit, HelperExit::ProtocolMismatch);
+
+    // Entrée trop grande : refusée avant tout traitement.
+    let huge = vec![b' '; crate::run::max_input_bytes(&ctx) + 1];
+    let mut sink = VecEventSink::default();
+    assert_eq!(
+        execute(&ctx, cli(HelperCommand::Apply, false), &huge, &mut sink),
+        HelperExit::Refused
+    );
+
+    assert_untouched(&sb);
+    assert!(sb.log("calls.log").is_empty());
+}
+
+#[test]
+fn second_application_is_busy() {
+    let sb = Sandbox::new(true);
+    let ctx = sb.ctx();
+    std::fs::create_dir_all(&sb.paths.run_dir).unwrap();
+    let _held = crate::host::Host::try_lock(&host(), &sb.paths.helper_lock()).unwrap();
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let (exit, events) = run(&ctx, &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Busy);
+    assert_eq!(result(&events).1.as_deref(), Some("busy"));
+    assert!(!sb.paths.last_apply().exists());
+}
+
+#[test]
+fn dry_run_writes_and_rebuilds_nothing() {
+    let sb = Sandbox::new(true);
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, true);
+    assert_eq!(exit, HelperExit::Success, "{events:#?}");
+    assert!(matches!(&events[0], Event::Warning { code, .. } if code == "dry_run"));
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, Event::Log { line, .. } if line.contains("would run"))));
+    assert_untouched(&sb);
+    assert!(sb.log("calls.log").is_empty());
+    assert!(!sb.paths.last_apply().exists());
+    assert!(!sb.paths.state_dir.exists());
+    assert!(!sb
+        .paths
+        .resolve(Path::new(demo::privileged::MARKER_FILE))
+        .exists());
+}
+
+#[test]
+fn pre_evaluation_failure_writes_nothing() {
+    let sb = Sandbox::new(true);
+    let mut ctx = sb.ctx();
+    ctx.ports.nix = Arc::new(FakeNix { fail_eval: true });
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let (exit, events) = run(&ctx, &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Refused);
+    assert_eq!(result(&events).1.as_deref(), Some("pre_evaluation_failed"));
+    assert_untouched(&sb);
+    let mut ctx = sb.ctx();
+    ctx.settings.pre_evaluation = PreEvaluation::Skip;
+    ctx.ports.nix = Arc::new(FakeNix { fail_eval: true });
+    assert_eq!(run(&ctx, &request, &secrets, false).0, HelperExit::Success);
+}
+
+#[test]
+fn fallback_nixos_rebuild_without_glf_update() {
+    let sb = Sandbox::new(false);
+    std::fs::remove_file(sb.bin.join("glf-update")).unwrap();
+    let mut backend = sb.demo();
+    backend.set_message("Fallback");
+    let (request, secrets) = sb.plan_for(&backend);
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Success, "{events:#?}");
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, Event::Warning { code, .. } if code == "fallback_rebuild")));
+    let calls = sb.log("rebuild.log");
+    assert!(calls.starts_with("switch --flake "), "{calls}");
+    assert!(calls.trim_end().ends_with("/etc/nixos#GLF-OS"));
+    // Le verrou de glf-update a été pris puis relâché.
+    assert!(sb.paths.glf_update_lock.exists());
+
+    // Échec du repli : fichiers restaurés.
+    let mut backend = sb.demo();
+    backend.set_message("Second");
+    let before = sb.read("customConfig/GLF-Apps/demo/demo.nix");
+    let (request, secrets) = sb.plan_for(&backend);
+    sb.codes(&[1]);
+    let (exit, _) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Failed);
+    assert_eq!(sb.read("customConfig/GLF-Apps/demo/demo.nix"), before);
+    assert_eq!(mode(&sb.etc("customConfig/GLF-Apps/demo/demo.nix")), 0o444);
+}
+
+#[test]
+fn interrupted_application_is_recovered() {
+    for mode in [RecoverMode::Restore, RecoverMode::Finish] {
+        let sb = Sandbox::new(true);
+        let mut ctx = sb.ctx();
+        // glf-update répond toujours 75 : nos fichiers restent écrits (§5.9).
+        sb.codes(&[75]);
+        ctx.settings.max_retries = 0;
+        let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+        let (exit, _) = run(&ctx, &request, &secrets, false);
+        assert_eq!(exit, HelperExit::WaitTimeout);
+        assert!(sb.paths.journal().exists());
+        assert!(sb.read("customConfig/GLF-Apps/demo/demo.nix").is_some());
+
+        // Une nouvelle application est refusée tant que la reprise n'est pas faite.
+        let (exit, _) = run(&ctx, &request, &secrets, false);
+        assert_eq!(exit, HelperExit::RecoveryNeeded);
+
+        let mut sink = VecEventSink::default();
+        let exit = execute(
+            &ctx,
+            Cli {
+                command: Command::Recover(mode),
+                dry_run: false,
+            },
+            b"",
+            &mut sink,
+        );
+        assert_eq!(exit, HelperExit::Success, "{:#?}", sink.events);
+        assert!(!sb.paths.journal().exists());
+        match mode {
+            RecoverMode::Restore => assert_untouched(&sb),
+            RecoverMode::Finish => {
+                assert!(sb.read("customConfig/GLF-Apps/demo/demo.nix").is_some());
+                assert_eq!(sb.log("calls.log").lines().count(), 2);
+            }
+        }
+    }
+}
+
+#[test]
+fn immediate_actions() {
+    let sb = Sandbox::new(false);
+    let backend = sb.demo();
+    let request = backend.immediate_marker_request("now").unwrap();
+    let (exit, events) = run(&sb.ctx(), &request, &[], false);
+    assert_eq!(exit, HelperExit::Success, "{events:#?}");
+    let marker = sb.paths.resolve(Path::new(demo::privileged::MARKER_FILE));
+    assert_eq!(std::fs::read_to_string(&marker).unwrap(), "now\n");
+    assert!(sb.log("calls.log").is_empty());
+
+    // Une action différée n'est pas acceptée en immédiat, et inversement.
+    let mut bad = request.clone();
+    bad.plan.panels[0].actions =
+        vec![serde_json::json!({"type": "write_marker", "text": "x", "immediate": false})];
+    assert_eq!(run(&sb.ctx(), &bad, &[], false).0, HelperExit::Refused);
+    let mut bad = request.clone();
+    bad.command = HelperCommand::Apply;
+    assert_eq!(run(&sb.ctx(), &bad, &[], false).0, HelperExit::Refused);
+}
+
+#[test]
+fn backups_are_rotated() {
+    let sb = Sandbox::new(false);
+    let mut ctx = sb.ctx();
+    ctx.settings.backups_kept = 2;
+    for i in 0..4 {
+        let mut backend = sb.demo();
+        backend.set_message(format!("Message {i}"));
+        let (request, secrets) = sb.plan_for(&backend);
+        assert_eq!(run(&ctx, &request, &secrets, false).0, HelperExit::Success);
+    }
+    assert_eq!(
+        std::fs::read_dir(sb.paths.backups_dir()).unwrap().count(),
+        2
+    );
+    assert_eq!(mode(&sb.paths.backups_dir()), 0o700);
+}
+
+#[test]
+fn symlinks_in_glf_apps_are_refused() {
+    let sb = Sandbox::new(false);
+    let mut backend = sb.demo();
+    backend.set_message("Hi");
+    let (request, secrets) = sb.plan_for(&backend);
+    let elsewhere = sb.paths.root.join("elsewhere");
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    crate::host::Host::set_mode(&host(), &sb.etc("customConfig"), 0o755).unwrap();
+    std::os::unix::fs::symlink(&elsewhere, sb.etc("customConfig/GLF-Apps")).unwrap();
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Refused, "{events:#?}");
+    assert_eq!(std::fs::read_dir(&elsewhere).unwrap().count(), 0);
+}
+
+#[test]
+fn command_line() {
+    use crate::run::{parse_args, Parsed};
+    let p = |a: &[&str]| parse_args(&a.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    assert_eq!(p(&["--version"]), Some(Parsed::Version));
+    assert_eq!(
+        p(&["apply", "--dry-run"]),
+        Some(Parsed::Run(cli(HelperCommand::Apply, true)))
+    );
+    assert_eq!(
+        p(&["recover", "finish"]),
+        Some(Parsed::Run(Cli {
+            command: Command::Recover(RecoverMode::Finish),
+            dry_run: false
+        }))
+    );
+    for bad in [
+        &[][..],
+        &["apply", "x"],
+        &["--dry-run"],
+        &["apply", "--plan", "/tmp/x"],
+        &["recover"],
+    ] {
+        assert_eq!(p(bad), None, "{bad:?}");
+    }
+    assert_eq!(
+        crate::rebuild::glf_update_args(
+            Path::new("/run/glf-customizer/apply-1"),
+            glfos_panel_api::RebuildMode::Boot
+        ),
+        ["--apply-config", "--staged", "/run/glf-customizer/apply-1"]
+    );
+}
+
+#[test]
+fn shipped_build_ignores_sandbox_variables() {
+    let env = |name: &str| match name {
+        "GLFOS_CC_ROOT" => Some("/tmp/evil".into()),
+        "GLFOS_CC_PREEVAL" => Some("skip".into()),
+        _ => None,
+    };
+    let ctx = crate::compose(env);
+    if crate::TESTING {
+        assert!(ctx.ports.paths.is_sandboxed());
+        assert_eq!(ctx.settings.pre_evaluation, PreEvaluation::Skip);
+    } else {
+        assert!(!ctx.ports.paths.is_sandboxed());
+        assert_eq!(ctx.settings.pre_evaluation, PreEvaluation::Run);
+    }
+}

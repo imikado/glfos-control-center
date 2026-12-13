@@ -1,71 +1,61 @@
 //! `glfos-control-center-helper` : binaire privilégié lancé par `pkexec`,
-//! sans GTK (spec §5.2).
-//!
-//! Squelette posé par IMPL-00 (vague 0) : interface en ligne de commande et
-//! codes de sortie du protocole (`docs/protocol/`). La séquence de §5.1
-//! (étapes 6 à 14) appartient à IMPL-03.
+//! sans GTK (spec §5.2). Racine de composition seulement : la séquence est
+//! dans la bibliothèque `glfos_helper`.
 //!
 //! ```text
-//! glfos-control-center-helper apply [--dry-run]       plan + secrets sur stdin
-//! glfos-control-center-helper immediate [--dry-run]   actions immédiates (§5.6)
+//! glfos-control-center-helper apply [--dry-run]                       plan + secrets sur stdin
+//! glfos-control-center-helper immediate [--dry-run]                   actions immédiates (§5.6)
+//! glfos-control-center-helper recover <restore|finish> [--dry-run]    reprise (§5.8)
 //! glfos-control-center-helper --version
 //! ```
 
-use std::io::Write;
+use std::io::Read;
 use std::process::ExitCode;
 
-use glfos_core::entity::{HelperCommand, HelperExit, PROTOCOL_VERSION};
-use glfos_panel_api::{Event, ResultStatus};
-
-fn emit(event: &Event) {
-    let mut out = std::io::stdout().lock();
-    // Une interface fermée ne doit pas interrompre le helper (§5.8) : les
-    // erreurs d'écriture sont ignorées.
-    let _ = writeln!(out, "{}", event.to_json_line());
-    let _ = out.flush();
-}
+use glfos_core::entity::{HelperExit, PROTOCOL_VERSION};
+use glfos_helper::{compose, execute, parse_args, Command, Parsed, StdoutSink, TESTING};
 
 fn exit(code: HelperExit) -> ExitCode {
     // Invariant : tous les codes de HelperExit tiennent sur un octet.
     ExitCode::from(u8::try_from(code.code()).unwrap_or(u8::MAX))
 }
 
-fn usage() -> ExitCode {
-    eprintln!("usage: glfos-control-center-helper <apply|immediate> [--dry-run] | --version");
-    exit(HelperExit::Usage)
-}
-
 fn main() -> ExitCode {
+    // SIGPIPE est déjà ignoré par le runtime Rust : une interface fermée ne
+    // tue pas le helper pendant une reconstruction (§5.8).
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let (command, flags) = match args.split_first() {
-        Some((first, rest)) => (first.as_str(), rest),
-        None => return usage(),
-    };
-    let command = match command {
-        "--version" => {
+    let cli = match parse_args(&args) {
+        Some(Parsed::Run(cli)) => cli,
+        Some(Parsed::Version) => {
             println!(
-                "glfos-control-center-helper {} (protocol {PROTOCOL_VERSION}, {} panels, {} handlers)",
+                "glfos-control-center-helper {} (protocol {PROTOCOL_VERSION}, {} panels, {} handlers{})",
                 env!("CARGO_PKG_VERSION"),
                 glfos_registry::descriptors().len(),
                 glfos_registry::handlers().len(),
+                if TESTING { ", TESTING BUILD" } else { "" },
             );
             return exit(HelperExit::Success);
         }
-        "apply" => HelperCommand::Apply,
-        "immediate" => HelperCommand::Immediate,
-        _ => return usage(),
+        None => {
+            eprintln!(
+                "usage: glfos-control-center-helper <apply|immediate|recover restore|recover finish> [--dry-run] | --version"
+            );
+            return exit(HelperExit::Usage);
+        }
     };
-    if flags.iter().any(|f| f != "--dry-run") {
-        return usage();
+    let ctx = compose(|name| std::env::var_os(name));
+    let mut input = Vec::new();
+    if matches!(cli.command, Command::Request(_)) {
+        // Lecture bornée : un dépassement est refusé avant tout traitement (§5.8).
+        let limit = glfos_helper::run::max_input_bytes(&ctx) as u64 + 1;
+        if std::io::stdin()
+            .lock()
+            .take(limit)
+            .read_to_end(&mut input)
+            .is_err()
+        {
+            input.clear();
+        }
     }
-    emit(&Event::Result {
-        status: ResultStatus::Refused,
-        reboot_required: false,
-        reason: Some("not_implemented".into()),
-        message: Some(format!(
-            "helper command {:?} is not implemented yet",
-            command.as_str()
-        )),
-    });
-    exit(HelperExit::Internal)
+    exit(execute(&ctx, cli, &input, &mut StdoutSink))
 }
