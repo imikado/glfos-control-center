@@ -1,0 +1,12 @@
+{
+  "input": "tests/corpus/scx/glf-scx-written-lavd-gaming.toml",
+  "parse": {
+    "mode": {
+      "cli": "gaming",
+      "dbus": 1,
+      "toml": "Gaming"
+    },
+    "sched": "scx_lavd"
+  },
+  "rewritten": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_lavd\"\ndefault_mode = \"Gaming\"\n"
+}

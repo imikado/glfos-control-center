@@ -1,0 +1,28 @@
+{
+   "blockdevices": [
+      {"name": "nvme0n1", "path": "/dev/nvme0n1", "type": "disk", "size": 1000204886016, "fstype": null, "fsver": null, "label": null, "uuid": null, "partuuid": null, "partlabel": null, "mountpoints": [null], "model": "Generic NVMe 1TB", "serial": "SERIAL-ANON-10", "rm": false, "ro": false, "pkname": null, "tran": "nvme",
+         "children": [
+            {"name": "nvme0n1p1", "path": "/dev/nvme0n1p1", "type": "part", "size": 536870912, "fstype": "vfat", "fsver": "FAT32", "label": null, "uuid": "AAAA-0010", "partuuid": "11111111-1111-4111-8111-111111111110", "partlabel": "EFI system partition", "mountpoints": ["/boot"], "model": null, "serial": null, "rm": false, "ro": false, "pkname": "nvme0n1", "tran": "nvme"},
+            {"name": "nvme0n1p2", "path": "/dev/nvme0n1p2", "type": "part", "size": 999666221056, "fstype": "crypto_LUKS", "fsver": "2", "label": null, "uuid": "22222222-2222-4222-8222-222222222210", "partuuid": "11111111-1111-4111-8111-111111111111", "partlabel": null, "mountpoints": [null], "model": null, "serial": null, "rm": false, "ro": false, "pkname": "nvme0n1", "tran": "nvme",
+               "children": [
+                  {"name": "luks-22222222-2222-4222-8222-222222222210", "path": "/dev/mapper/luks-22222222-2222-4222-8222-222222222210", "type": "crypt", "size": 999649443840, "fstype": "ext4", "fsver": "1.0", "label": null, "uuid": "00000000-0000-4000-8000-000000000010", "partuuid": null, "partlabel": null, "mountpoints": ["/nix/store", "/"], "model": null, "serial": null, "rm": false, "ro": false, "pkname": "nvme0n1p2", "tran": null}
+               ]
+            }
+         ]
+      },
+      {"name": "sda", "path": "/dev/sda", "type": "disk", "size": 2000398934016, "fstype": null, "fsver": null, "label": null, "uuid": null, "partuuid": null, "partlabel": null, "mountpoints": [null], "model": "Generic HDD 2TB", "serial": "SERIAL-ANON-11", "rm": false, "ro": false, "pkname": null, "tran": "sata",
+         "children": [
+            {"name": "sda1", "path": "/dev/sda1", "type": "part", "size": 16777216, "fstype": null, "fsver": null, "label": null, "uuid": null, "partuuid": "11111111-1111-4111-8111-111111111112", "partlabel": "Microsoft reserved partition", "mountpoints": [null], "model": null, "serial": null, "rm": false, "ro": false, "pkname": "sda", "tran": "sata"},
+            {"name": "sda2", "path": "/dev/sda2", "type": "part", "size": 1000186314752, "fstype": "ntfs", "fsver": null, "label": "Jeux Windows", "uuid": "0000000000000A12", "partuuid": "11111111-1111-4111-8111-111111111113", "partlabel": "Basic data partition", "mountpoints": ["/media/jeux-windows"], "model": null, "serial": null, "rm": false, "ro": false, "pkname": "sda", "tran": "sata"},
+            {"name": "sda3", "path": "/dev/sda3", "type": "part", "size": 1000194703360, "fstype": "btrfs", "fsver": null, "label": "data", "uuid": "00000000-0000-4000-8000-000000000013", "partuuid": "11111111-1111-4111-8111-111111111114", "partlabel": null, "mountpoints": ["/media/data", "/srv/data"], "model": null, "serial": null, "rm": false, "ro": false, "pkname": "sda", "tran": "sata"}
+         ]
+      },
+      {"name": "sdb", "path": "/dev/sdb", "type": "disk", "size": 32015679488, "fstype": null, "fsver": null, "label": null, "uuid": null, "partuuid": null, "partlabel": null, "mountpoints": [null], "model": "USB Flash Disk", "serial": "SERIAL-ANON-12", "rm": true, "ro": false, "pkname": null, "tran": "usb",
+         "children": [
+            {"name": "sdb1", "path": "/dev/sdb1", "type": "part", "size": 32014630912, "fstype": "exfat", "fsver": "1.0", "label": "CLE USB", "uuid": "BBBB-0014", "partuuid": "11111111-1111-4111-8111-111111111115", "partlabel": null, "mountpoints": ["/run/media/glfuser/CLE USB"], "model": null, "serial": null, "rm": true, "ro": false, "pkname": "sdb", "tran": "usb"}
+         ]
+      },
+      {"name": "sr0", "path": "/dev/sr0", "type": "rom", "size": 1073741312, "fstype": null, "fsver": null, "label": null, "uuid": null, "partuuid": null, "partlabel": null, "mountpoints": [null], "model": "DVD-RW", "serial": "SERIAL-ANON-13", "rm": true, "ro": false, "pkname": null, "tran": "sata"},
+      {"name": "zram0", "path": "/dev/zram0", "type": "disk", "size": 16720592896, "fstype": "swap", "fsver": "1", "label": "zram0", "uuid": "00000000-0000-4000-8000-000000000015", "partuuid": null, "partlabel": null, "mountpoints": ["[SWAP]"], "model": null, "serial": null, "rm": false, "ro": false, "pkname": null, "tran": null}
+   ]
+}

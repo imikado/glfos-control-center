@@ -1,0 +1,12 @@
+{
+  "input": "tests/corpus/scx/sched-only-no-mode.toml",
+  "parse": {
+    "mode": {
+      "cli": "auto",
+      "dbus": 0,
+      "toml": "Auto"
+    },
+    "sched": "scx_bpfland"
+  },
+  "rewritten": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_bpfland\"\ndefault_mode = \"Auto\"\n"
+}

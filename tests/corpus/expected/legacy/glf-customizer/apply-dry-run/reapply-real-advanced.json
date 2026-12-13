@@ -1,0 +1,20 @@
+{
+  "args": [
+    "--profile",
+    "mini",
+    "--desktop",
+    "gnome",
+    "--set",
+    "communication.enable=true",
+    "--advanced-mode",
+    "true",
+    "--advanced",
+    "plymouth-theme=rising"
+  ],
+  "customized_nix": "# Fichier de personnalisation gere par GLF Customizer.\n#\n# La region balisee ci-dessous est reecrite automatiquement par\n# l'application GLF Customizer pour activer ou desactiver les modules\n# (glf.features.*) et selectionner le profil (glf.profile). Ne pas l'editer\n# a la main : toute modification dans cette region sera ecrasee.\n#\n# Pour des reglages manuels libres, utiliser customConfig/default.nix, que\n# GLF Customizer ne touche jamais.\n\n{ options, lib, ... }:\n\n{\n  # >>> glf-customizer managed >>>\n  config = lib.mkMerge [\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"profile\" ] options) {\n      glf.profile = \"mini\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"environment\" \"type\" ] options) {\n      glf.environment.type = lib.mkForce \"gnome\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"features\" \"communication\" \"enable\" ] options) {\n      glf.features.communication.enable = lib.mkForce true;\n    })\n    # advanced\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"advanced\" \"enable\" ] options) {\n      glf.advanced.enable = lib.mkForce true;\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"boot\" \"plymouth\" \"theme\" ] options) {\n      glf.boot.plymouth.theme = lib.mkForce \"rising\";\n    })\n  ];\n  # <<< glf-customizer managed <<<\n}\n",
+  "customized_nix_parses": true,
+  "exit_code": 0,
+  "scenario": "tests/corpus/scenarios/customizer/reapply-real-advanced.json",
+  "state_nix": "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"mini\";\n  desktop = \"gnome\";\n  overrides = {\n    \"communication.apps.thunderbird.enable\" = false;\n    \"communication.enable\" = true;\n    \"media.apps.sysmonitor.enable\" = true;\n    \"media.apps.transmission.enable\" = false;\n    \"media.enable\" = true;\n  };\n  advanced = {\n    \"mode\" = true;\n    \"plymouth-theme\" = \"rising\";\n  };\n}\n",
+  "stderr": ""
+}

@@ -1,0 +1,59 @@
+{
+  "input": "tests/corpus/customizer-state/v1-real-advanced.nix",
+  "parse_versioned_state": {
+    "ok": true,
+    "rendered": "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"mini\";\n  desktop = \"gnome\";\n  overrides = {\n    \"communication.apps.discord.enable\" = true;\n    \"communication.apps.element.enable\" = true;\n    \"communication.apps.thunderbird.enable\" = false;\n    \"communication.enable\" = true;\n    \"internet.apps.firefox.enable\" = true;\n    \"internet.apps.freetube.enable\" = false;\n    \"internet.apps.thunderbird.enable\" = false;\n    \"internet.apps.transmission.enable\" = false;\n    \"media.apps.sysmonitor.enable\" = true;\n    \"media.apps.transmission.enable\" = false;\n    \"media.enable\" = true;\n    \"printing.apps.impression-brother.enable\" = false;\n    \"printing.apps.impression-canon.enable\" = false;\n    \"printing.apps.impression-epson-legacy.enable\" = false;\n    \"printing.apps.impression-epson.enable\" = true;\n    \"printing.apps.impression-hp.enable\" = false;\n    \"printing.apps.impression-samsung.enable\" = false;\n    \"printing.apps.impression.enable\" = false;\n    \"printing.apps.numerisation-brother-brscan4.enable\" = false;\n    \"printing.apps.numerisation-brother-brscan5.enable\" = false;\n    \"printing.apps.numerisation-epson-legacy.enable\" = false;\n    \"printing.apps.numerisation-hp.enable\" = false;\n    \"printing.apps.numerisation.enable\" = false;\n    \"printing.enable\" = true;\n    \"system-tools.apps.btop.enable\" = true;\n    \"system-tools.apps.gearlever-auto-update.enable\" = true;\n    \"system-tools.apps.gearlever.enable\" = true;\n    \"system-tools.enable\" = true;\n  };\n  advanced = {\n    \"mode\" = true;\n    \"plymouth-theme\" = \"rising\";\n  };\n}\n",
+    "rendered_is_identical": true,
+    "state": {
+      "accounts": {
+        "extra_groups": {},
+        "managed": {},
+        "untracked": {}
+      },
+      "advanced": {
+        "mode": true,
+        "values": {
+          "plymouth-theme": "rising"
+        }
+      },
+      "advanced_block": [
+        "  advanced = {",
+        "    \"mode\" = true;",
+        "    \"plymouth-theme\" = \"rising\";",
+        "  };"
+      ],
+      "desktop": "gnome",
+      "overrides": {
+        "communication.apps.discord.enable": true,
+        "communication.apps.element.enable": true,
+        "communication.apps.thunderbird.enable": false,
+        "communication.enable": true,
+        "internet.apps.firefox.enable": true,
+        "internet.apps.freetube.enable": false,
+        "internet.apps.thunderbird.enable": false,
+        "internet.apps.transmission.enable": false,
+        "media.apps.sysmonitor.enable": true,
+        "media.apps.transmission.enable": false,
+        "media.enable": true,
+        "printing.apps.impression-brother.enable": false,
+        "printing.apps.impression-canon.enable": false,
+        "printing.apps.impression-epson-legacy.enable": false,
+        "printing.apps.impression-epson.enable": true,
+        "printing.apps.impression-hp.enable": false,
+        "printing.apps.impression-samsung.enable": false,
+        "printing.apps.impression.enable": false,
+        "printing.apps.numerisation-brother-brscan4.enable": false,
+        "printing.apps.numerisation-brother-brscan5.enable": false,
+        "printing.apps.numerisation-epson-legacy.enable": false,
+        "printing.apps.numerisation-hp.enable": false,
+        "printing.apps.numerisation.enable": false,
+        "printing.enable": true,
+        "system-tools.apps.btop.enable": true,
+        "system-tools.apps.gearlever-auto-update.enable": true,
+        "system-tools.apps.gearlever.enable": true,
+        "system-tools.enable": true
+      },
+      "profile": "mini"
+    }
+  }
+}

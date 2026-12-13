@@ -1,0 +1,230 @@
+{
+  "boot_file": "/var/lib/glf-scx/config.toml",
+  "default_sched": "scx_lavd",
+  "is_offered": {
+    "SCX_LAVD": false,
+    "scx_evil": false,
+    "scx_lavd": true
+  },
+  "mode_from_u32_out_of_range": [
+    null,
+    null
+  ],
+  "modes": [
+    {
+      "cli": "auto",
+      "dbus": 0,
+      "toml": "Auto"
+    },
+    {
+      "cli": "gaming",
+      "dbus": 1,
+      "toml": "Gaming"
+    },
+    {
+      "cli": "powersave",
+      "dbus": 2,
+      "toml": "PowerSave"
+    },
+    {
+      "cli": "lowlatency",
+      "dbus": 3,
+      "toml": "LowLatency"
+    },
+    {
+      "cli": "server",
+      "dbus": 4,
+      "toml": "Server"
+    }
+  ],
+  "schedulers": [
+    "scx_lavd",
+    "scx_bpfland",
+    "scx_cosmos",
+    "scx_p2dq",
+    "scx_flash",
+    "scx_rusty"
+  ],
+  "written": [
+    {
+      "mode": "Auto",
+      "round_trip": true,
+      "sched": "scx_lavd",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_lavd\"\ndefault_mode = \"Auto\"\n"
+    },
+    {
+      "mode": "Gaming",
+      "round_trip": true,
+      "sched": "scx_lavd",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_lavd\"\ndefault_mode = \"Gaming\"\n"
+    },
+    {
+      "mode": "PowerSave",
+      "round_trip": true,
+      "sched": "scx_lavd",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_lavd\"\ndefault_mode = \"PowerSave\"\n"
+    },
+    {
+      "mode": "LowLatency",
+      "round_trip": true,
+      "sched": "scx_lavd",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_lavd\"\ndefault_mode = \"LowLatency\"\n"
+    },
+    {
+      "mode": "Server",
+      "round_trip": true,
+      "sched": "scx_lavd",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_lavd\"\ndefault_mode = \"Server\"\n"
+    },
+    {
+      "mode": "Auto",
+      "round_trip": true,
+      "sched": "scx_bpfland",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_bpfland\"\ndefault_mode = \"Auto\"\n"
+    },
+    {
+      "mode": "Gaming",
+      "round_trip": true,
+      "sched": "scx_bpfland",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_bpfland\"\ndefault_mode = \"Gaming\"\n"
+    },
+    {
+      "mode": "PowerSave",
+      "round_trip": true,
+      "sched": "scx_bpfland",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_bpfland\"\ndefault_mode = \"PowerSave\"\n"
+    },
+    {
+      "mode": "LowLatency",
+      "round_trip": true,
+      "sched": "scx_bpfland",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_bpfland\"\ndefault_mode = \"LowLatency\"\n"
+    },
+    {
+      "mode": "Server",
+      "round_trip": true,
+      "sched": "scx_bpfland",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_bpfland\"\ndefault_mode = \"Server\"\n"
+    },
+    {
+      "mode": "Auto",
+      "round_trip": true,
+      "sched": "scx_cosmos",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_cosmos\"\ndefault_mode = \"Auto\"\n"
+    },
+    {
+      "mode": "Gaming",
+      "round_trip": true,
+      "sched": "scx_cosmos",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_cosmos\"\ndefault_mode = \"Gaming\"\n"
+    },
+    {
+      "mode": "PowerSave",
+      "round_trip": true,
+      "sched": "scx_cosmos",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_cosmos\"\ndefault_mode = \"PowerSave\"\n"
+    },
+    {
+      "mode": "LowLatency",
+      "round_trip": true,
+      "sched": "scx_cosmos",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_cosmos\"\ndefault_mode = \"LowLatency\"\n"
+    },
+    {
+      "mode": "Server",
+      "round_trip": true,
+      "sched": "scx_cosmos",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_cosmos\"\ndefault_mode = \"Server\"\n"
+    },
+    {
+      "mode": "Auto",
+      "round_trip": true,
+      "sched": "scx_p2dq",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_p2dq\"\ndefault_mode = \"Auto\"\n"
+    },
+    {
+      "mode": "Gaming",
+      "round_trip": true,
+      "sched": "scx_p2dq",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_p2dq\"\ndefault_mode = \"Gaming\"\n"
+    },
+    {
+      "mode": "PowerSave",
+      "round_trip": true,
+      "sched": "scx_p2dq",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_p2dq\"\ndefault_mode = \"PowerSave\"\n"
+    },
+    {
+      "mode": "LowLatency",
+      "round_trip": true,
+      "sched": "scx_p2dq",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_p2dq\"\ndefault_mode = \"LowLatency\"\n"
+    },
+    {
+      "mode": "Server",
+      "round_trip": true,
+      "sched": "scx_p2dq",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_p2dq\"\ndefault_mode = \"Server\"\n"
+    },
+    {
+      "mode": "Auto",
+      "round_trip": true,
+      "sched": "scx_flash",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_flash\"\ndefault_mode = \"Auto\"\n"
+    },
+    {
+      "mode": "Gaming",
+      "round_trip": true,
+      "sched": "scx_flash",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_flash\"\ndefault_mode = \"Gaming\"\n"
+    },
+    {
+      "mode": "PowerSave",
+      "round_trip": true,
+      "sched": "scx_flash",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_flash\"\ndefault_mode = \"PowerSave\"\n"
+    },
+    {
+      "mode": "LowLatency",
+      "round_trip": true,
+      "sched": "scx_flash",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_flash\"\ndefault_mode = \"LowLatency\"\n"
+    },
+    {
+      "mode": "Server",
+      "round_trip": true,
+      "sched": "scx_flash",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_flash\"\ndefault_mode = \"Server\"\n"
+    },
+    {
+      "mode": "Auto",
+      "round_trip": true,
+      "sched": "scx_rusty",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_rusty\"\ndefault_mode = \"Auto\"\n"
+    },
+    {
+      "mode": "Gaming",
+      "round_trip": true,
+      "sched": "scx_rusty",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_rusty\"\ndefault_mode = \"Gaming\"\n"
+    },
+    {
+      "mode": "PowerSave",
+      "round_trip": true,
+      "sched": "scx_rusty",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_rusty\"\ndefault_mode = \"PowerSave\"\n"
+    },
+    {
+      "mode": "LowLatency",
+      "round_trip": true,
+      "sched": "scx_rusty",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_rusty\"\ndefault_mode = \"LowLatency\"\n"
+    },
+    {
+      "mode": "Server",
+      "round_trip": true,
+      "sched": "scx_rusty",
+      "toml": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_rusty\"\ndefault_mode = \"Server\"\n"
+    }
+  ]
+}

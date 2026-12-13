@@ -1,0 +1,17 @@
+{
+  "description": "Une partition par système de fichiers : options de montage écrites par nix-disk (btrfs compress, NTFS uid/gid/umask, défaut auto)",
+  "hardware_configuration": "hardware-configuration/glfos-real-ext4-anon.nix",
+  "disks": [
+    { "path": "/dev/sdb", "size": 2000398934016, "partitions": [
+      { "path": "/dev/sdb1", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f01", "mount_points": ["/media/ext4"], "fs_type": "ext4", "size": 1, "label": "EXT4" },
+      { "path": "/dev/sdb2", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f02", "mount_points": ["/media/btrfs"], "fs_type": "btrfs", "size": 1, "label": null },
+      { "path": "/dev/sdb3", "uuid_path": "/dev/disk/by-uuid/0000000000000F03", "mount_points": ["/media/ntfs"], "fs_type": "ntfs", "size": 1, "label": "Windows" },
+      { "path": "/dev/sdb4", "uuid_path": "/dev/disk/by-uuid/0000000000000F04", "mount_points": ["/media/ntfs3"], "fs_type": "ntfs3", "size": 1, "label": null },
+      { "path": "/dev/sdb5", "uuid_path": "/dev/disk/by-uuid/FFFF-0F05", "mount_points": ["/media/vfat"], "fs_type": "vfat", "size": 1, "label": null },
+      { "path": "/dev/sdb6", "uuid_path": "/dev/disk/by-uuid/FFFF-0F06", "mount_points": ["/media/exfat"], "fs_type": "exfat", "size": 1, "label": null },
+      { "path": "/dev/sdb7", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f07", "mount_points": ["/media/xfs"], "fs_type": "xfs", "size": 1, "label": null },
+      { "path": "/dev/sdb8", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f08", "mount_points": ["/media/inconnu"], "fs_type": null, "size": 1, "label": null },
+      { "path": "/dev/sdb9", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f09", "mount_points": [], "fs_type": "ext4", "size": 1, "label": "sans-montage" }
+    ] }
+  ]
+}

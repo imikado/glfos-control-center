@@ -1,0 +1,70 @@
+{
+  "has_samba_imports": false,
+  "input": "tests/corpus/customConfig-default/body-mkmerge.nix",
+  "local_only": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n  services.samba.enable = true;\n}\n",
+        "path": "/etc/nixos/customConfig/samba-server.nix"
+      },
+      {
+        "backup": true,
+        "content": "",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [],
+    "need_fix_all_imports": true
+  },
+  "remote_and_local": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{}",
+        "path": "/etc/nixos/customConfig/samba.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n\n  environment.systemPackages = [ pkgs.cifs-utils ];\n\n  # lib.getBin: cifs-utils est multi-output, mount.cifs vit dans `bin`.\n  security.wrappers.\"mount.cifs\" = {\n    setuid = true;\n    owner = \"root\";\n    group = \"root\";\n    source = \"${lib.getBin pkgs.cifs-utils}/bin/mount.cifs\";\n  };\n}\n",
+        "path": "/etc/nixos/customConfig/samba_setup.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n  services.samba.enable = true;\n}\n",
+        "path": "/etc/nixos/customConfig/samba-server.nix"
+      },
+      {
+        "backup": true,
+        "content": "",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [],
+    "need_fix_all_imports": true
+  },
+  "remote_only": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{}",
+        "path": "/etc/nixos/customConfig/samba.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n\n  environment.systemPackages = [ pkgs.cifs-utils ];\n\n  # lib.getBin: cifs-utils est multi-output, mount.cifs vit dans `bin`.\n  security.wrappers.\"mount.cifs\" = {\n    setuid = true;\n    owner = \"root\";\n    group = \"root\";\n    source = \"${lib.getBin pkgs.cifs-utils}/bin/mount.cifs\";\n  };\n}\n",
+        "path": "/etc/nixos/customConfig/samba_setup.nix"
+      },
+      {
+        "backup": true,
+        "content": "",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [],
+    "need_fix_all_imports": true
+  }
+}

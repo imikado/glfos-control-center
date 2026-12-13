@@ -1,0 +1,15 @@
+# Crate jetable du harnais de caractérisation : elle est recopiée dans le
+# dossier temporaire avec les sources de l'ancienne application (src/lib.rs),
+# jamais compilée dans le dépôt ni dans le dossier d'origine.
+[package]
+name = "legacy-harness-glf-scx"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# glf-scx (lib.rs) n'a aucune dépendance.
+# Sérialisation des résultats en JSON (ordre des clés trié : sortie stable).
+serde_json = "1"
+
+[workspace]

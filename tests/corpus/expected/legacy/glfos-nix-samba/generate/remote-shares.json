@@ -1,0 +1,45 @@
+{
+  "remote_shares": [
+    {
+      "fs_type": "cifs",
+      "label": "Photos du NAS",
+      "options": [
+        "credentials=/etc/samba/credentials/nas",
+        "uid=1000",
+        "gid=100",
+        "x-systemd.automount",
+        "noauto",
+        "x-systemd.idle-timeout=60",
+        "x-systemd.device-timeout=5s",
+        "x-systemd.mount-timeout=5s",
+        "_netdev",
+        "file_mode=0775",
+        "dir_mode=0775",
+        "nofail",
+        "x-gvfs-hide"
+      ],
+      "path": "/media/nas-photos",
+      "remote_path": "//nas.example/photos",
+      "show_on_desktop": false
+    },
+    {
+      "fs_type": "cifs",
+      "label": "Public",
+      "options": [
+        "guest",
+        "uid=1000",
+        "_netdev",
+        "file_mode=0775",
+        "dir_mode=0775",
+        "nofail",
+        "x-gvfs-hide"
+      ],
+      "path": "/media/partage public",
+      "remote_path": "//192.0.2.10/Public Docs",
+      "show_on_desktop": true
+    }
+  ],
+  "samba_nix": "{\n  lib,\n  config,\n  pkgs,\n  ...\n}:\n{\n\n  fileSystems.\"/media/nas-photos\" = {\n    device = \"//nas.example/photos\";\n    fsType = \"cifs\";\n    options = [\n      \"credentials=/etc/samba/credentials/nas\"\n      \"uid=1000\"\n      \"gid=100\"\n      \"x-systemd.automount\"\n      \"noauto\"\n      \"x-systemd.idle-timeout=60\"\n      \"x-systemd.device-timeout=5s\"\n      \"x-systemd.mount-timeout=5s\"\n      \"_netdev\"\n      \"file_mode=0775\"\n      \"dir_mode=0775\"\n      \"nofail\"\n      \"x-gvfs-hide\"\n    ];\n  };\n  fileSystems.\"/media/partage public\" = {\n    device = \"//192.0.2.10/Public Docs\";\n    fsType = \"cifs\";\n    options = [\n      \"guest\"\n      \"uid=1000\"\n      \"_netdev\"\n      \"file_mode=0775\"\n      \"dir_mode=0775\"\n      \"nofail\"\n      \"x-gvfs-hide\"\n    ];\n  };\n}\n",
+  "samba_nix_parses": true,
+  "scenario": "tests/corpus/scenarios/samba/remote-shares.json"
+}

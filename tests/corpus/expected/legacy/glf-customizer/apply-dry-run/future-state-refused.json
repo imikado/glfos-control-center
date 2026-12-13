@@ -1,0 +1,14 @@
+{
+  "args": [
+    "--profile",
+    "mini",
+    "--desktop",
+    "gnome"
+  ],
+  "customized_nix": null,
+  "customized_nix_parses": null,
+  "exit_code": 1,
+  "scenario": "tests/corpus/scenarios/customizer/future-state-refused.json",
+  "state_nix": null,
+  "stderr": "unreadable versioned state: format d'etat non supporte (glf-customizer-state-v2); fichier preserve sans modification\n"
+}

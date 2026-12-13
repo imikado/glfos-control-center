@@ -1,0 +1,4 @@
+{ "description": "Système réel : réapplication sans choix avancé (le bloc advanced de l'état est recopié tel quel)",
+  "customized": "customized/glf-customizer-0.3-real-advanced.nix",
+  "state": "customizer-state/v1-real-advanced.nix",
+  "args": ["--profile", "mini", "--desktop", "gnome"] }

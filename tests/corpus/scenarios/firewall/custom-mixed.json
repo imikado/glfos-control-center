@@ -1,0 +1,13 @@
+{
+  "description": "Règles personnalisées : TCP, UDP, TCP+UDP en plage, ports multiples, règle désactivée",
+  "enabled": true,
+  "rules": [
+    { "name": "SSH", "protocol": "tcp", "ports": "22" },
+    { "name": "Mon serveur", "protocol": "tcp", "ports": "8080" },
+    { "name": "Jeu LAN", "protocol": "udp", "ports": "7777" },
+    { "name": "Valheim", "protocol": "both", "ports": "2456-2458" },
+    { "name": "Multi", "protocol": "tcp", "ports": "3000,3001,3002" },
+    { "name": "Désactivée", "protocol": "tcp", "ports": "9000", "enabled": false }
+  ],
+  "trusted_interfaces": ["virbr0"]
+}

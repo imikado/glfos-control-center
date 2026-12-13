@@ -1,0 +1,3 @@
+{ "description": "customized.nix sans marqueurs : remplacé par le modèle complet",
+  "customized": "customized/no-markers.nix",
+  "args": ["--profile", "mini", "--desktop", "gnome"] }

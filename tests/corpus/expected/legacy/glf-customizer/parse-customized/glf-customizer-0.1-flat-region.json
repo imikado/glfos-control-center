@@ -1,0 +1,43 @@
+{
+  "has_foreign_imports": false,
+  "input": "tests/corpus/customized/glf-customizer-0.1-flat-region.nix",
+  "parse_state_with_advanced_catalog": {
+    "accounts": {
+      "extra_groups": {},
+      "managed": {},
+      "untracked": {}
+    },
+    "advanced": {
+      "mode": null,
+      "values": {}
+    },
+    "advanced_block": null,
+    "desktop": null,
+    "overrides": {
+      "communication.apps.discord.enable": false,
+      "gaming.enable": true,
+      "office.enable": false
+    },
+    "profile": "standard"
+  },
+  "parse_state_without_advanced_catalog": {
+    "accounts": {
+      "extra_groups": {},
+      "managed": {},
+      "untracked": {}
+    },
+    "advanced": {
+      "mode": null,
+      "values": {}
+    },
+    "advanced_block": null,
+    "desktop": null,
+    "overrides": {
+      "communication.apps.discord.enable": false,
+      "gaming.enable": true,
+      "office.enable": false
+    },
+    "profile": "standard"
+  },
+  "region_hostname": null
+}

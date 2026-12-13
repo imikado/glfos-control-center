@@ -1,0 +1,7 @@
+{
+  "application": "glf-scx",
+  "version": "0.1.0",
+  "commit": "7376207c86a61d956ce7179a4f62408eb659eba4",
+  "working_tree_modified": false,
+  "harness": "tools/legacy-harness/glf-scx"
+}

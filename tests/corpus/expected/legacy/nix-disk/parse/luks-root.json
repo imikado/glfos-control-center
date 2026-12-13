@@ -1,0 +1,58 @@
+{
+  "input": "tests/corpus/hardware-configuration/luks-root.nix",
+  "parse_nix_filesystems": {
+    "ok": true,
+    "partitions": {
+      "/dev/disk/by-uuid/DDDD-0001": {
+        "fs_type": null,
+        "label": null,
+        "mount_points": [
+          "/boot"
+        ],
+        "path": "/dev/disk/by-uuid/DDDD-0001",
+        "size": 0,
+        "uuid_path": "/dev/disk/by-uuid/DDDD-0001"
+      },
+      "/dev/mapper/luks-00000000-0000-4000-8000-0000000000d2": {
+        "fs_type": null,
+        "label": null,
+        "mount_points": [
+          "/"
+        ],
+        "path": "/dev/mapper/luks-00000000-0000-4000-8000-0000000000d2",
+        "size": 0,
+        "uuid_path": "/dev/mapper/luks-00000000-0000-4000-8000-0000000000d2"
+      }
+    }
+  },
+  "rewrite_with_no_disks": {
+    "ok": true,
+    "output": "# Variante construite : racine chiffrée (LUKS), périphérique /dev/mapper.\n{ config, lib, pkgs, modulesPath, ... }:\n\n{\n  imports =\n    [ (modulesPath + \"/installer/scan/not-detected.nix\")\n    ];\n\n  boot.initrd.availableKernelModules = [ \"xhci_pci\" \"nvme\" ];\n  boot.initrd.luks.devices.\"luks-00000000-0000-4000-8000-0000000000d2\".device = \"/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000d2\";\n\n  \n\n  \n\n  swapDevices = [ ];\n\n  nixpkgs.hostPlatform = lib.mkDefault \"x86_64-linux\";\n\n  fileSystems.\"/\" =\n    { device = \"/dev/mapper/luks-00000000-0000-4000-8000-0000000000d2\";\n      fsType = \"ext4\";\n    };\n  fileSystems.\"/boot\" =\n    { device = \"/dev/disk/by-uuid/DDDD-0001\";\n      fsType = \"vfat\";\n      options = [ \"fmask=0077\" \"dmask=0077\" ];\n    };\n\n}",
+    "output_parses": true,
+    "reparsed": {
+      "ok": true,
+      "partitions": {
+        "/dev/disk/by-uuid/DDDD-0001": {
+          "fs_type": null,
+          "label": null,
+          "mount_points": [
+            "/boot"
+          ],
+          "path": "/dev/disk/by-uuid/DDDD-0001",
+          "size": 0,
+          "uuid_path": "/dev/disk/by-uuid/DDDD-0001"
+        },
+        "/dev/mapper/luks-00000000-0000-4000-8000-0000000000d2": {
+          "fs_type": null,
+          "label": null,
+          "mount_points": [
+            "/"
+          ],
+          "path": "/dev/mapper/luks-00000000-0000-4000-8000-0000000000d2",
+          "size": 0,
+          "uuid_path": "/dev/mapper/luks-00000000-0000-4000-8000-0000000000d2"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "input": "tests/corpus/scx/lowercase-mode.toml",
+  "parse": {
+    "mode": {
+      "cli": "auto",
+      "dbus": 0,
+      "toml": "Auto"
+    },
+    "sched": "scx_rusty"
+  },
+  "rewritten": "# Managed by GLF-scx: scheduler started at boot.\ndefault_sched = \"scx_rusty\"\ndefault_mode = \"Auto\"\n"
+}

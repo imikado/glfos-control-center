@@ -1,0 +1,16 @@
+{
+  "args": [
+    "--profile",
+    "streamers",
+    "--desktop",
+    "gnome",
+    "--set",
+    "internet.enable=true"
+  ],
+  "customized_nix": "# Fichier de personnalisation gere par GLF Customizer.\n# La region balisee est reecrite automatiquement ; ne pas l'editer a la main.\n# Pour des reglages manuels libres, utiliser customConfig/default.nix.\n\n{ lib, options, ... }:\n\n{\n  # >>> glf-customizer managed >>>\n  config = lib.mkMerge [\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"profile\" ] options) {\n      glf.profile = \"streamers\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"environment\" \"type\" ] options) {\n      glf.environment.type = lib.mkForce \"gnome\";\n    })\n    (lib.optionalAttrs (lib.hasAttrByPath [ \"glf\" \"features\" \"internet\" \"enable\" ] options) {\n      glf.features.internet.enable = lib.mkForce true;\n    })\n  ];\n  # <<< glf-customizer managed <<<\n}\n",
+  "customized_nix_parses": true,
+  "exit_code": 0,
+  "scenario": "tests/corpus/scenarios/customizer/unknown-app-in-state-kept.json",
+  "state_nix": "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"streamers\";\n  desktop = \"gnome\";\n  overrides = {\n    \"future-group.apps.unknown-app.enable\" = true;\n    \"internet.enable\" = true;\n    \"media.enable\" = false;\n  };\n  advanced = {\n    \"mode\" = true;\n    \"hostname\" = \"a\\\"b\\${c}\";\n  };\n}\n",
+  "stderr": ""
+}

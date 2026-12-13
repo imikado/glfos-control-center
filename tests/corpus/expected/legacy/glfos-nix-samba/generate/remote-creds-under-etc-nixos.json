@@ -1,0 +1,24 @@
+{
+  "remote_shares": [
+    {
+      "fs_type": "cifs",
+      "label": "NAS",
+      "options": [
+        "credentials=/etc/nixos/smb-credentials",
+        "uid=1000",
+        "gid=100",
+        "_netdev",
+        "file_mode=0775",
+        "dir_mode=0775",
+        "nofail",
+        "x-gvfs-hide"
+      ],
+      "path": "/media/nas",
+      "remote_path": "//nas.example/data",
+      "show_on_desktop": false
+    }
+  ],
+  "samba_nix": "{\n  lib,\n  config,\n  pkgs,\n  ...\n}:\n{\n\n  fileSystems.\"/media/nas\" = {\n    device = \"//nas.example/data\";\n    fsType = \"cifs\";\n    options = [\n      \"credentials=/etc/nixos/smb-credentials\"\n      \"uid=1000\"\n      \"gid=100\"\n      \"_netdev\"\n      \"file_mode=0775\"\n      \"dir_mode=0775\"\n      \"nofail\"\n      \"x-gvfs-hide\"\n    ];\n  };\n}\n",
+  "samba_nix_parses": true,
+  "scenario": "tests/corpus/scenarios/samba/remote-creds-under-etc-nixos.json"
+}

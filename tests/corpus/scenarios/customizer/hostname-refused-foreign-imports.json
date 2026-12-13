@@ -1,0 +1,4 @@
+{ "description": "Nom de machine demandé alors que customized.nix a un `imports` hors région : refus (code 2)",
+  "customized": "customized/hand-edited-outside-region-foreign-imports.nix",
+  "advanced": "customizer-catalog/advanced-without-accounts.json",
+  "args": ["--profile", "studio", "--desktop", "gnome", "--advanced-mode", "true", "--hostname", "glf-laptop"] }

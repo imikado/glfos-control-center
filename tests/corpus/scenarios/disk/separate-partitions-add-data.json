@@ -1,0 +1,9 @@
+{
+  "description": "/boot/efi, /nix et /home séparés ; ajout d'un montage /media/data : /home (non critique, absent de la liste) disparaît",
+  "hardware_configuration": "hardware-configuration/separate-nix-boot-efi-home-swap.nix",
+  "disks": [
+    { "path": "/dev/sda", "size": 1, "partitions": [
+      { "path": "/dev/sda1", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f21", "mount_points": ["/media/data"], "fs_type": "ext4", "size": 1, "label": null }
+    ] }
+  ]
+}

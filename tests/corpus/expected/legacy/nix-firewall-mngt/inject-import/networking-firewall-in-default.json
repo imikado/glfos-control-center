@@ -1,0 +1,10 @@
+{
+  "has_firewall_import_before": false,
+  "inject_firewall_import": {
+    "ok": true,
+    "output": "# Variante construite : l'utilisateur a ouvert des ports à la main dans\n# default.nix. nix-firewall-mngt supprime ces lignes en injectant son import ;\n# le Control Center doit les signaler (risque de double définition).\n{ lib, config, pkgs, pkgs-unstable, ... }:\n\n{\n  imports = [\n    ./firewall.nix\n  ];\n\n  environment.systemPackages = [ pkgs.htop ];\nnetworking.firewall.allowedUDPPorts = [ 5353 ];\n# Add your custom configuration here ↓\n}\n",
+    "output_parses": true,
+    "unchanged": false
+  },
+  "input": "tests/corpus/customConfig-default/networking-firewall-in-default.nix"
+}

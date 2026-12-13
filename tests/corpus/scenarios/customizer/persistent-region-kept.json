@@ -1,0 +1,4 @@
+{ "description": "Région persistante existante (nom de machine, comptes) recopiée quand l'application ne porte aucun choix avancé",
+  "customized": "customized/glf-customizer-0.3-persistent-hostname-accounts.nix",
+  "state": "customizer-state/v1-advanced-accounts-hostname.nix",
+  "args": ["--profile", "standard", "--desktop", "plasma"] }

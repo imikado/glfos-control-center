@@ -1,0 +1,9 @@
+{
+  "description": "Deux partages distants (client CIFS) : identifiants, uid/gid, automount systemd et délais",
+  "remote_shares": [
+    { "path": "/media/nas-photos", "remote_path": "//nas.example/photos", "label": "Photos du NAS",
+      "options": ["credentials=/etc/samba/credentials/nas", "uid=1000", "gid=100", "x-systemd.automount", "noauto", "x-systemd.idle-timeout=60", "x-systemd.device-timeout=5s", "x-systemd.mount-timeout=5s"] },
+    { "path": "/media/partage public", "remote_path": "//192.0.2.10/Public Docs", "label": "Public", "show_on_desktop": true,
+      "options": ["guest", "uid=1000"] }
+  ]
+}

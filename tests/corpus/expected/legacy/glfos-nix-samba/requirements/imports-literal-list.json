@@ -1,0 +1,79 @@
+{
+  "has_samba_imports": false,
+  "input": "tests/corpus/customConfig-default/imports-literal-list.nix",
+  "local_only": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n  services.samba.enable = true;\n}\n",
+        "path": "/etc/nixos/customConfig/samba-server.nix"
+      },
+      {
+        "backup": true,
+        "content": "# Variante construite : l'attrset renvoyé a déjà une liste littérale\n# `imports` (modules de l'utilisateur). Cas « ajout en tête de la liste ».\n{ lib, config, pkgs, pkgs-unstable, ... }:\n\n{\n  imports = [\n    ./gaming-extra.nix # mes réglages de jeu\n    ./dev.nix\n./samba-server.nix\n  ];\n\n  environment.systemPackages = [ pkgs.htop ];\n\n  # Add your custom configuration here ↓\n}\n\n",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [
+      "./samba-server.nix"
+    ],
+    "need_fix_all_imports": false
+  },
+  "remote_and_local": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{}",
+        "path": "/etc/nixos/customConfig/samba.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n\n  environment.systemPackages = [ pkgs.cifs-utils ];\n\n  # lib.getBin: cifs-utils est multi-output, mount.cifs vit dans `bin`.\n  security.wrappers.\"mount.cifs\" = {\n    setuid = true;\n    owner = \"root\";\n    group = \"root\";\n    source = \"${lib.getBin pkgs.cifs-utils}/bin/mount.cifs\";\n  };\n}\n",
+        "path": "/etc/nixos/customConfig/samba_setup.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n  services.samba.enable = true;\n}\n",
+        "path": "/etc/nixos/customConfig/samba-server.nix"
+      },
+      {
+        "backup": true,
+        "content": "# Variante construite : l'attrset renvoyé a déjà une liste littérale\n# `imports` (modules de l'utilisateur). Cas « ajout en tête de la liste ».\n{ lib, config, pkgs, pkgs-unstable, ... }:\n\n{\n  imports = [\n    ./gaming-extra.nix # mes réglages de jeu\n    ./dev.nix\n./samba.nix\n./samba_setup.nix\n./samba-server.nix\n  ];\n\n  environment.systemPackages = [ pkgs.htop ];\n\n  # Add your custom configuration here ↓\n}\n\n",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [
+      "./samba.nix",
+      "./samba_setup.nix",
+      "./samba-server.nix"
+    ],
+    "need_fix_all_imports": false
+  },
+  "remote_only": {
+    "fix_requirements": [
+      {
+        "backup": false,
+        "content": "{}",
+        "path": "/etc/nixos/customConfig/samba.nix"
+      },
+      {
+        "backup": false,
+        "content": "{ pkgs, lib, ... }:\n{\n\n  environment.systemPackages = [ pkgs.cifs-utils ];\n\n  # lib.getBin: cifs-utils est multi-output, mount.cifs vit dans `bin`.\n  security.wrappers.\"mount.cifs\" = {\n    setuid = true;\n    owner = \"root\";\n    group = \"root\";\n    source = \"${lib.getBin pkgs.cifs-utils}/bin/mount.cifs\";\n  };\n}\n",
+        "path": "/etc/nixos/customConfig/samba_setup.nix"
+      },
+      {
+        "backup": true,
+        "content": "# Variante construite : l'attrset renvoyé a déjà une liste littérale\n# `imports` (modules de l'utilisateur). Cas « ajout en tête de la liste ».\n{ lib, config, pkgs, pkgs-unstable, ... }:\n\n{\n  imports = [\n    ./gaming-extra.nix # mes réglages de jeu\n    ./dev.nix\n./samba.nix\n./samba_setup.nix\n  ];\n\n  environment.systemPackages = [ pkgs.htop ];\n\n  # Add your custom configuration here ↓\n}\n\n",
+        "path": "/etc/nixos/customConfig/default.nix"
+      }
+    ],
+    "is_requirements_valid": false,
+    "missing_imports": [
+      "./samba.nix",
+      "./samba_setup.nix"
+    ],
+    "need_fix_all_imports": false
+  }
+}

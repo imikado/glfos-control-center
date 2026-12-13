@@ -1,0 +1,67 @@
+{
+  "local_shares": [
+    {
+      "comment": "Accès invité",
+      "dedicated_user": "",
+      "force_user": "glfuser",
+      "guest_ok": true,
+      "has_dedicated_user": false,
+      "name": "Public",
+      "nixcontent": {
+        "browseable": "yes",
+        "comment": "Accès invité",
+        "force user": "glfuser",
+        "guest ok": "yes",
+        "guest only": "yes",
+        "path": "/srv/public",
+        "read only": "yes"
+      },
+      "path": "/srv/public",
+      "read_only": true,
+      "valid_users": []
+    },
+    {
+      "comment": "",
+      "dedicated_user": "",
+      "force_user": "",
+      "guest_ok": false,
+      "has_dedicated_user": false,
+      "name": "Famille",
+      "nixcontent": {
+        "browseable": "yes",
+        "guest ok": "no",
+        "path": "/home/glfuser/Partage",
+        "read only": "no",
+        "valid users": "glfuser alice"
+      },
+      "path": "/home/glfuser/Partage",
+      "read_only": false,
+      "valid_users": [
+        "glfuser",
+        "alice"
+      ]
+    },
+    {
+      "comment": "",
+      "dedicated_user": "jeux-share",
+      "force_user": "glfuser",
+      "guest_ok": false,
+      "has_dedicated_user": true,
+      "name": "Jeux",
+      "nixcontent": {
+        "browseable": "yes",
+        "force user": "glfuser",
+        "guest ok": "no",
+        "path": "/srv/jeux",
+        "read only": "no",
+        "valid users": "jeux-share"
+      },
+      "path": "/srv/jeux",
+      "read_only": false,
+      "valid_users": []
+    }
+  ],
+  "samba_server_nix": "{\n  lib,\n  config,\n  pkgs,\n  ...\n}:\n{\n  services.samba = {\n    enable = true;\n    openFirewall = true;\n    settings = {\n      global = {\n        workgroup = \"WORKGROUP\";\n        \"server string\" = \"nix-samba\";\n        security = \"user\";\n        \"map to guest\" = \"Bad User\";\n      };\n      Public = {\n        path = \"/srv/public\";\n        browseable = \"yes\";\n        \"read only\" = \"yes\";\n        \"guest ok\" = \"yes\";\n        comment = \"Accès invité\";\n        \"guest only\" = \"yes\";\n        \"force user\" = \"glfuser\";\n      };\n      Famille = {\n        path = \"/home/glfuser/Partage\";\n        browseable = \"yes\";\n        \"read only\" = \"no\";\n        \"guest ok\" = \"no\";\n        \"valid users\" = \"glfuser alice\";\n      };\n      Jeux = {\n        path = \"/srv/jeux\";\n        browseable = \"yes\";\n        \"read only\" = \"no\";\n        \"guest ok\" = \"no\";\n        \"force user\" = \"glfuser\";\n        \"valid users\" = \"jeux-share\";\n      };\n    };\n  };\n  users.groups = {\n    nix-samba-share = { };\n  };\n  users.users = {\n    jeux-share = {\n      isSystemUser = true;\n      group = \"nix-samba-share\";\n      description = \"Samba account for share Jeux (nix-samba)\";\n    };\n  };\n  systemd.services.nix-samba-pending-passwords = {\n    description = \"Set pending Samba passwords (nix-samba)\";\n    wantedBy = [ \"multi-user.target\" ];\n    before = [ \"samba-smbd.service\" ];\n    unitConfig.ConditionDirectoryNotEmpty = \"/var/lib/nix-samba/pending-passwords\";\n    serviceConfig.Type = \"oneshot\";\n    script = ''\n      for f in /var/lib/nix-samba/pending-passwords/*; do\n        [ -f \"$f\" ] || continue\n        user=$(basename \"$f\")\n        if id -u \"$user\" >/dev/null 2>&1 && /run/current-system/sw/bin/smbpasswd -s -a \"$user\" < \"$f\" >/dev/null; then\n          rm -f \"$f\"\n        fi\n      done\n    '';\n  };\n}\n",
+  "samba_server_nix_parses": true,
+  "scenario": "tests/corpus/scenarios/samba/local-shares.json"
+}

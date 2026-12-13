@@ -1,0 +1,9 @@
+{
+  "description": "Montage en notation pointée et montage par étiquette : la recherche de « }; » de nix-disk découpe mal le fichier",
+  "hardware_configuration": "hardware-configuration/dotted-style-trap.nix",
+  "disks": [
+    { "path": "/dev/sdd", "size": 1, "partitions": [
+      { "path": "/dev/sdd1", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f41", "mount_points": ["/media/nouveau"], "fs_type": "ext4", "size": 1, "label": null }
+    ] }
+  ]
+}

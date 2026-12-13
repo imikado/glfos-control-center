@@ -1,0 +1,2 @@
+{ "description": "Surcharge d'une application inconnue du catalogue : refus (code 2)",
+  "args": ["--profile", "mini", "--desktop", "gnome", "--set", "nope.apps.evil.enable=true"] }

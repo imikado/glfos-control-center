@@ -1,0 +1,33 @@
+{
+  "input": "tests/corpus/customizer-state/v1-escaped-values-unknown-app.nix",
+  "parse_versioned_state": {
+    "ok": true,
+    "rendered": "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"streamers\";\n  desktop = \"gnome\";\n  overrides = {\n    \"future-group.apps.unknown-app.enable\" = true;\n    \"media.enable\" = false;\n  };\n  advanced = {\n    \"mode\" = true;\n    \"hostname\" = \"a\\\"b\\${c}\";\n  };\n}\n",
+    "rendered_is_identical": true,
+    "state": {
+      "accounts": {
+        "extra_groups": {},
+        "managed": {},
+        "untracked": {}
+      },
+      "advanced": {
+        "mode": true,
+        "values": {
+          "hostname": "a\"b${c}"
+        }
+      },
+      "advanced_block": [
+        "  advanced = {",
+        "    \"mode\" = true;",
+        "    \"hostname\" = \"a\\\"b\\${c}\";",
+        "  };"
+      ],
+      "desktop": "gnome",
+      "overrides": {
+        "future-group.apps.unknown-app.enable": true,
+        "media.enable": false
+      },
+      "profile": "streamers"
+    }
+  }
+}

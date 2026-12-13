@@ -1,0 +1,10 @@
+{
+  "description": "Noms avec deux-points, accents, guillemets ; interface contenant un guillemet (aucun échappement à l'écriture)",
+  "enabled": true,
+  "rules": [
+    { "name": "Serveur: web", "protocol": "tcp", "ports": "8443" },
+    { "name": "Écran déporté", "protocol": "tcp", "ports": "5900" },
+    { "name": "Nom \"cité\"", "protocol": "udp", "ports": "9999" }
+  ],
+  "trusted_interfaces": ["eth0", "bad\"iface"]
+}

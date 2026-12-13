@@ -1,0 +1,9 @@
+{
+  "description": "Racine chiffrée LUKS ; ajout d'un montage",
+  "hardware_configuration": "hardware-configuration/luks-root.nix",
+  "disks": [
+    { "path": "/dev/sdb", "size": 1, "partitions": [
+      { "path": "/dev/sdb1", "uuid_path": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000f51", "mount_points": ["/media/jeux"], "fs_type": "btrfs", "size": 1, "label": "jeux" }
+    ] }
+  ]
+}

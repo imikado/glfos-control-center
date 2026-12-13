@@ -1,0 +1,108 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "path": "/dev/sda",
+      "type": "disk",
+      "size": 500107862016,
+      "fstype": "ext4",
+      "fsver": "1.0",
+      "label": "data",
+      "uuid": "00000000-0000-4000-8000-000000000000",
+      "partuuid": null,
+      "partlabel": null,
+      "mountpoints": [],
+      "model": "TOSHIBA MQ01ACF050",
+      "serial": "SERIAL-ANON-0",
+      "rm": false,
+      "ro": false,
+      "pkname": null,
+      "tran": "sata"
+    },
+    {
+      "name": "zram0",
+      "path": "/dev/zram0",
+      "type": "disk",
+      "size": 16720592896,
+      "fstype": "swap",
+      "fsver": "1",
+      "label": "zram0",
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "partuuid": null,
+      "partlabel": null,
+      "mountpoints": [
+        "[SWAP]"
+      ],
+      "model": null,
+      "serial": null,
+      "rm": false,
+      "ro": false,
+      "pkname": null,
+      "tran": null
+    },
+    {
+      "name": "nvme0n1",
+      "path": "/dev/nvme0n1",
+      "type": "disk",
+      "size": 256060514304,
+      "fstype": null,
+      "fsver": null,
+      "label": null,
+      "uuid": null,
+      "partuuid": null,
+      "partlabel": null,
+      "mountpoints": [],
+      "model": "Micron 2200S NVMe 256GB",
+      "serial": "SERIAL-ANON-2",
+      "rm": false,
+      "ro": false,
+      "pkname": null,
+      "tran": "nvme",
+      "children": [
+        {
+          "name": "nvme0n1p1",
+          "path": "/dev/nvme0n1p1",
+          "type": "part",
+          "size": 1073741824,
+          "fstype": "vfat",
+          "fsver": "FAT32",
+          "label": null,
+          "uuid": "00000000-0000-4000-8000-000000000003",
+          "partuuid": "11111111-1111-4111-8111-111111111113",
+          "partlabel": "ESP",
+          "mountpoints": [
+            "/boot"
+          ],
+          "model": null,
+          "serial": null,
+          "rm": false,
+          "ro": false,
+          "pkname": "nvme0n1",
+          "tran": "nvme"
+        },
+        {
+          "name": "nvme0n1p2",
+          "path": "/dev/nvme0n1p2",
+          "type": "part",
+          "size": 254985371648,
+          "fstype": "ext4",
+          "fsver": "1.0",
+          "label": null,
+          "uuid": "00000000-0000-4000-8000-000000000004",
+          "partuuid": "11111111-1111-4111-8111-111111111114",
+          "partlabel": "root",
+          "mountpoints": [
+            "/nix/store",
+            "/"
+          ],
+          "model": null,
+          "serial": null,
+          "rm": false,
+          "ro": false,
+          "pkname": "nvme0n1",
+          "tran": "nvme"
+        }
+      ]
+    }
+  ]
+}

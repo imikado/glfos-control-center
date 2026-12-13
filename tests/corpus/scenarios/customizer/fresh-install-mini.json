@@ -1,0 +1,2 @@
+{ "description": "Installation fraîche : ni customized.nix ni état ; profil mini, GNOME",
+  "args": ["--profile", "mini", "--desktop", "gnome"] }

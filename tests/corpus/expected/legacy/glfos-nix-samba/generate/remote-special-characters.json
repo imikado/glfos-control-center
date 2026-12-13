@@ -1,0 +1,21 @@
+{
+  "remote_shares": [
+    {
+      "fs_type": "cifs",
+      "label": "Libellé \"cité\"",
+      "options": [
+        "_netdev",
+        "file_mode=0775",
+        "dir_mode=0775",
+        "nofail",
+        "x-gvfs-hide"
+      ],
+      "path": "/media/a\"b",
+      "remote_path": "//nas.example/${x}\\share",
+      "show_on_desktop": false
+    }
+  ],
+  "samba_nix": "{\n  lib,\n  config,\n  pkgs,\n  ...\n}:\n{\n\nfileSystems.\"/media/a\"b\"={\n  device = \"//nas.example/\\${x}\\\\share\";\n  fsType = \"cifs\";\n  options = [\n    \"_netdev\"\n    \"file_mode=0775\"\n    \"dir_mode=0775\"\n    \"nofail\"\n    \"x-gvfs-hide\"\n  ];\n};\n}\n",
+  "samba_nix_parses": false,
+  "scenario": "tests/corpus/scenarios/samba/remote-special-characters.json"
+}

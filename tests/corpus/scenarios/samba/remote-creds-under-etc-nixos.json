@@ -1,0 +1,7 @@
+{
+  "description": "Fichier d'identifiants sous /etc/nixos (fuite dans le store, refusé par le Control Center)",
+  "remote_shares": [
+    { "path": "/media/nas", "remote_path": "//nas.example/data", "label": "NAS",
+      "options": ["credentials=/etc/nixos/smb-credentials", "uid=1000", "gid=100"] }
+  ]
+}

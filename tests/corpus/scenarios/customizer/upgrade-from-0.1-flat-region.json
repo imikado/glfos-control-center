@@ -1,0 +1,3 @@
+{ "description": "customized.nix 0.1 (région plate, en-tête sans options) : conversion de la région et ajout de `options` à l'en-tête",
+  "customized": "customized/glf-customizer-0.1-flat-region.nix",
+  "args": ["--profile", "standard", "--desktop", "gnome", "--set", "gaming.enable=true"] }

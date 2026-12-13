@@ -1,0 +1,1 @@
+{ "description": "Tous les presets de l'application, plus docker0 en interface de confiance", "enabled": true, "use_all_presets": true, "rules": [], "trusted_interfaces": ["docker0"] }

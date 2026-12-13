@@ -1,0 +1,9 @@
+{
+  "description": "TCP+UDP sur ports multiples et sur port unique : fusion à la relecture",
+  "enabled": true,
+  "rules": [
+    { "name": "Multi both", "protocol": "both", "ports": "5000,5001" },
+    { "name": "Unique both", "protocol": "both", "ports": "6000" }
+  ],
+  "trusted_interfaces": []
+}

@@ -1,0 +1,5 @@
+{ "description": "Système réel : customized.nix 0.3 et état avec mode avancé ; réapplication avec les mêmes choix avancés",
+  "customized": "customized/glf-customizer-0.3-real-advanced.nix",
+  "state": "customizer-state/v1-real-advanced.nix",
+  "advanced": "customizer-catalog/advanced-without-accounts.json",
+  "args": ["--profile", "mini", "--desktop", "gnome", "--set", "communication.enable=true", "--advanced-mode", "true", "--advanced", "plymouth-theme=rising"] }

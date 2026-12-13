@@ -1,0 +1,17 @@
+# Crate jetable du harnais de caractérisation : elle est recopiée dans le
+# dossier temporaire avec les sources de l'ancienne application (src/models,
+# src/utils), jamais compilée dans le dépôt ni dans le dossier d'origine.
+[package]
+name = "legacy-harness-nix-firewall-mngt"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# Mêmes versions que nix-firewall-mngt (son Cargo.lock sert de point de départ).
+regex = "1.10"
+anyhow = "1.0"
+# Sérialisation des résultats en JSON (ordre des clés trié : sortie stable).
+serde_json = "1"
+
+[workspace]

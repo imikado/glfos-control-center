@@ -1,0 +1,2 @@
+{ "description": "Profil inconnu du catalogue : refus (code 2)",
+  "args": ["--profile", "gamer-ultra", "--desktop", "gnome"] }

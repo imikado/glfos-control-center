@@ -1,0 +1,41 @@
+{
+  "input": "tests/corpus/customizer-state/v1-advanced-accounts-hostname.nix",
+  "parse_versioned_state": {
+    "ok": true,
+    "rendered": "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"standard\";\n  desktop = \"plasma\";\n  overrides = {\n    \"communication.apps.discord.enable\" = false;\n    \"gaming.enable\" = true;\n  };\n  advanced = {\n    \"mode\" = false;\n    \"accounts\" = \"alice,bob\";\n    \"groups.alice\" = \"video,wheel\";\n    \"groups.glfuser\" = \"docker\";\n    \"hostname\" = \"glf-laptop\";\n    \"plymouth-theme\" = \"rising\";\n  };\n}\n",
+    "rendered_is_identical": false,
+    "state": {
+      "accounts": {
+        "extra_groups": {},
+        "managed": {},
+        "untracked": {}
+      },
+      "advanced": {
+        "mode": false,
+        "values": {
+          "accounts": "alice,bob",
+          "groups.alice": "video,wheel",
+          "groups.glfuser": "docker",
+          "hostname": "glf-laptop",
+          "plymouth-theme": "rising"
+        }
+      },
+      "advanced_block": [
+        "  advanced = {",
+        "    \"mode\" = false;",
+        "    \"accounts\" = \"alice,bob\";",
+        "    \"groups.alice\" = \"video,wheel\";",
+        "    \"groups.glfuser\" = \"docker\";",
+        "    \"hostname\" = \"glf-laptop\";",
+        "    \"plymouth-theme\" = \"rising\";",
+        "  };"
+      ],
+      "desktop": "plasma",
+      "overrides": {
+        "communication.apps.discord.enable": false,
+        "gaming.enable": true
+      },
+      "profile": "standard"
+    }
+  }
+}

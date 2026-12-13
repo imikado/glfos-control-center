@@ -1,0 +1,456 @@
+{
+  "desktops": {
+    "gnome": {
+      "label": "GNOME"
+    },
+    "plasma": {
+      "label": "KDE Plasma"
+    }
+  },
+  "groups": {
+    "audiovisual-production": {
+      "apps": {
+        "blender": {
+          "label": "Blender (3D modelling and animation)"
+        },
+        "calf": {
+          "label": "Calf Studio Gear (audio plugins)"
+        },
+        "davinci-resolve": {
+          "label": "DaVinci Resolve / Studio (video editing, edition depends on profile)"
+        },
+        "kdenlive": {
+          "label": "Kdenlive (video editor)"
+        },
+        "reaper": {
+          "label": "REAPER (digital audio workstation)"
+        },
+        "tenacity": {
+          "label": "Tenacity (audio editor)"
+        }
+      },
+      "description": "Video editing, color grading and audio production.",
+      "label": "Audiovisual production"
+    },
+    "communication": {
+      "apps": {
+        "discord": {
+          "label": "Discord (voice and text chat)"
+        },
+        "element": {
+          "label": "Element (Matrix messaging)"
+        }
+      },
+      "description": "Messaging and communication clients.",
+      "label": "Communication"
+    },
+    "gaming": {
+      "apps": {
+        "faugus": {
+          "label": "Faugus Launcher (Windows games via Proton)",
+          "section": "platforms"
+        },
+        "gamescope": {
+          "default": false,
+          "label": "Console mode (Steam Deck-like)",
+          "section": "platforms"
+        },
+        "heroic": {
+          "label": "Heroic Games Launcher (Epic, GOG and Amazon games)",
+          "section": "platforms"
+        },
+        "lutris": {
+          "label": "Lutris (game manager)",
+          "section": "platforms"
+        },
+        "openrgb": {
+          "label": "OpenRGB (application for RGB lighting control)",
+          "section": "openrgb"
+        },
+        "openrgb-e131": {
+          "label": "E1.31 Receiver (OpenRGB plugin: network lighting control via E1.31)",
+          "openrgbPlugin": "e131",
+          "section": "openrgb"
+        },
+        "openrgb-effects": {
+          "label": "Effects (OpenRGB plugin: synchronized RGB effects)",
+          "openrgbPlugin": "effects",
+          "section": "openrgb"
+        },
+        "openrgb-hardwaresync": {
+          "label": "Hardware Sync (OpenRGB plugin: system stats as RGB colors)",
+          "openrgbPlugin": "hardwaresync",
+          "section": "openrgb"
+        },
+        "openrgb-httphook": {
+          "label": "HTTP Hook (OpenRGB plugin: lighting control via HTTP requests)",
+          "openrgbPlugin": "httphook",
+          "section": "openrgb"
+        },
+        "openrgb-pixelscreen": {
+          "label": "Pixel Screen (OpenRGB plugin: text and pixel art on LED matrices)",
+          "openrgbPlugin": "pixelscreen",
+          "section": "openrgb"
+        },
+        "openrgb-razerextras": {
+          "label": "Razer Extras (OpenRGB plugin: extra device controls, requires OpenRazer)",
+          "openrgbPlugin": "razerextras",
+          "section": "openrgb"
+        },
+        "openrgb-scheduler": {
+          "label": "Scheduler (OpenRGB plugin: scheduled lighting changes)",
+          "openrgbPlugin": "scheduler",
+          "section": "openrgb"
+        },
+        "openrgb-skin": {
+          "label": "Skin (OpenRGB plugin: OpenRGB interface themes)",
+          "openrgbPlugin": "skin",
+          "section": "openrgb"
+        },
+        "openrgb-visualmap": {
+          "label": "Visual Map (OpenRGB plugin: RGB device layout)",
+          "openrgbPlugin": "visualmap",
+          "section": "openrgb"
+        },
+        "openrgb-wallpaperengine": {
+          "label": "Wallpaper Engine (OpenRGB plugin: wallpaper RGB sync)",
+          "openrgbPlugin": "wallpaperengine",
+          "section": "openrgb"
+        },
+        "overlay-goverlay": {
+          "label": "GOverlay + vkBasalt + vkSumi (game overlay configuration)",
+          "section": "overlays"
+        },
+        "overlay-mangohud": {
+          "label": "MangoHud (in-game performance statistics)",
+          "section": "overlays"
+        },
+        "peripherals-input-remapper": {
+          "label": "Input Remapper (gamepad/keyboard remapping)",
+          "section": "peripherals"
+        },
+        "peripherals-openrazer": {
+          "label": "OpenRazer (Razer peripheral drivers)",
+          "section": "peripherals"
+        },
+        "peripherals-opentabletdriver": {
+          "label": "OpenTabletDriver (drawing tablet drivers)",
+          "section": "peripherals"
+        },
+        "peripherals-piper": {
+          "label": "Piper (ratbag-compatible mouse configuration)",
+          "section": "peripherals"
+        },
+        "peripherals-solaar": {
+          "label": "Solaar (Logitech peripheral management)",
+          "section": "peripherals"
+        },
+        "scx": {
+          "default": false,
+          "label": "GLF-scx (CPU scheduler for games)",
+          "section": "performance"
+        },
+        "steam": {
+          "label": "Steam (Valve game platform)",
+          "section": "platforms"
+        },
+        "wheels-fanatec": {
+          "label": "Fanatec (racing wheel drivers)",
+          "section": "wheels"
+        },
+        "wheels-logitech": {
+          "label": "Logitech (racing wheel drivers, new-lg4ff)",
+          "section": "wheels"
+        },
+        "wheels-logitech-rpm-indicator": {
+          "label": "Logitech RPM Indicator (engine RPM lights)",
+          "section": "wheels"
+        },
+        "wheels-oversteer": {
+          "label": "Oversteer (racing wheel configuration)",
+          "section": "wheels"
+        },
+        "wheels-thrustmaster": {
+          "label": "Thrustmaster (racing wheel drivers, hid-tmff2)",
+          "section": "wheels"
+        },
+        "wine": {
+          "label": "Wine / Winetricks (Windows compatibility)",
+          "section": "platforms"
+        }
+      },
+      "description": "Game platforms, compatibility layers and peripherals.",
+      "label": "Gaming",
+      "sections": [
+        {
+          "id": "platforms",
+          "label": "Platforms and compatibility"
+        },
+        {
+          "id": "overlays",
+          "label": "Overlays"
+        },
+        {
+          "id": "performance",
+          "label": "Performance"
+        },
+        {
+          "id": "wheels",
+          "label": "Racing wheels"
+        },
+        {
+          "id": "peripherals",
+          "label": "Peripherals"
+        },
+        {
+          "id": "openrgb",
+          "label": "RGB lighting"
+        }
+      ]
+    },
+    "graphic-arts": {
+      "apps": {
+        "gimp": {
+          "label": "GIMP (image editor)"
+        },
+        "shotwell": {
+          "label": "Shotwell (photo manager)"
+        }
+      },
+      "description": "Graphic creation and photo management.",
+      "label": "Graphic arts"
+    },
+    "internet": {
+      "apps": {
+        "firefox": {
+          "label": "Firefox (web browser)"
+        },
+        "freetube": {
+          "label": "FreeTube (privacy-friendly YouTube client)"
+        },
+        "thunderbird": {
+          "label": "Thunderbird (email client)"
+        },
+        "transmission": {
+          "label": "Transmission (BitTorrent client)"
+        }
+      },
+      "description": "Web browsing and downloads.",
+      "label": "Internet"
+    },
+    "office": {
+      "apps": {
+        "dictionaries-english": {
+          "label": "English",
+          "section": "dictionaries"
+        },
+        "dictionaries-french": {
+          "label": "French",
+          "section": "dictionaries"
+        },
+        "dictionaries-german": {
+          "label": "German",
+          "section": "dictionaries"
+        },
+        "dictionaries-italian": {
+          "label": "Italian",
+          "section": "dictionaries"
+        },
+        "dictionaries-portuguese": {
+          "label": "Portuguese",
+          "section": "dictionaries"
+        },
+        "dictionaries-spanish": {
+          "label": "Spanish",
+          "section": "dictionaries"
+        },
+        "libreoffice": {
+          "label": "LibreOffice (office suite)"
+        }
+      },
+      "description": "Office suite and extended dictionaries.",
+      "label": "Office",
+      "sections": [
+        {
+          "id": "dictionaries",
+          "label": "Dictionaries"
+        }
+      ]
+    },
+    "printing": {
+      "apps": {
+        "impression": {
+          "label": "Generic (printer support, CUPS / IPP / Gutenprint)",
+          "section": "printers"
+        },
+        "impression-brother": {
+          "label": "Brother (printer drivers)",
+          "section": "printers"
+        },
+        "impression-canon": {
+          "label": "Canon (printer drivers)",
+          "section": "printers"
+        },
+        "impression-epson": {
+          "label": "Epson (recent printer drivers, ESC/P-R 2)",
+          "section": "printers"
+        },
+        "impression-epson-legacy": {
+          "default": false,
+          "label": "Epson (legacy printer drivers, ESC/P-R)",
+          "section": "printers"
+        },
+        "impression-hp": {
+          "label": "HP (printer drivers)",
+          "section": "printers"
+        },
+        "impression-samsung": {
+          "label": "Samsung (SPL printer drivers)",
+          "section": "printers"
+        },
+        "numerisation": {
+          "label": "Generic (scanner support, SANE / AirScan)",
+          "section": "scanners"
+        },
+        "numerisation-brother-brscan4": {
+          "default": false,
+          "label": "Brother (legacy scanner drivers, brscan4)",
+          "section": "scanners"
+        },
+        "numerisation-brother-brscan5": {
+          "default": false,
+          "label": "Brother (legacy scanner drivers, brscan5)",
+          "section": "scanners"
+        },
+        "numerisation-epson-legacy": {
+          "default": false,
+          "label": "Epson (legacy scanner drivers, iscan / epkowa)",
+          "section": "scanners"
+        },
+        "numerisation-hp": {
+          "label": "HP (scanner drivers, HPLIP)",
+          "section": "scanners"
+        }
+      },
+      "description": "Printers and scanners (CUPS, SANE).",
+      "label": "Printing",
+      "sections": [
+        {
+          "id": "printers",
+          "label": "Printers"
+        },
+        {
+          "id": "scanners",
+          "label": "Scanners"
+        }
+      ]
+    },
+    "streaming": {
+      "apps": {
+        "obs-studio": {
+          "label": "OBS Studio (capture and live streaming)"
+        },
+        "streamcontroller": {
+          "label": "StreamController (stream control surfaces)"
+        },
+        "streamdeck-ui": {
+          "label": "Stream Deck UI (Elgato Stream Deck control)"
+        }
+      },
+      "description": "Live broadcasting and stream control.",
+      "label": "Streaming"
+    },
+    "system-tools": {
+      "apps": {
+        "btop": {
+          "label": "btop (system monitor)"
+        },
+        "gearlever": {
+          "label": "Gear Lever (AppImage manager)",
+          "section": "appimages"
+        },
+        "gearlever-auto-update": {
+          "default": false,
+          "label": "Automatic updates (Gear Lever option: daily AppImage updates)",
+          "section": "appimages"
+        }
+      },
+      "description": "System diagnostic, monitoring and AppImage management tools.",
+      "label": "System tools",
+      "sections": [
+        {
+          "id": "appimages",
+          "label": "AppImages"
+        }
+      ]
+    }
+  },
+  "profileAppOverrides": {
+    "mini": {
+      "internet": {
+        "freetube": false,
+        "thunderbird": false,
+        "transmission": false
+      }
+    },
+    "standard": {
+      "internet": {
+        "freetube": false
+      }
+    },
+    "streamers": {
+      "communication": {
+        "discord": false,
+        "element": false
+      },
+      "internet": {
+        "freetube": false
+      }
+    }
+  },
+  "profiles": {
+    "mini": [
+      "internet"
+    ],
+    "standard": [
+      "gaming",
+      "internet",
+      "office",
+      "communication",
+      "system-tools",
+      "graphic-arts",
+      "printing"
+    ],
+    "streamers": [
+      "internet",
+      "office",
+      "communication",
+      "system-tools",
+      "graphic-arts",
+      "streaming",
+      "printing"
+    ],
+    "studio": [
+      "gaming",
+      "internet",
+      "office",
+      "communication",
+      "system-tools",
+      "graphic-arts",
+      "audiovisual-production",
+      "streaming",
+      "printing"
+    ],
+    "studio-pro": [
+      "gaming",
+      "internet",
+      "office",
+      "communication",
+      "system-tools",
+      "graphic-arts",
+      "audiovisual-production",
+      "streaming",
+      "printing"
+    ]
+  }
+}

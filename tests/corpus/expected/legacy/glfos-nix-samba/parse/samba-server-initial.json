@@ -1,0 +1,14 @@
+{
+  "backup_copy_intercepted": false,
+  "dedicated_users": [],
+  "input": "tests/corpus/samba/samba-server-initial.nix",
+  "parse_config_file": {
+    "services": {
+      "samba": {
+        "enable": true
+      }
+    }
+  },
+  "remote_shares": [],
+  "server_settings": {}
+}

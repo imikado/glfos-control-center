@@ -1,0 +1,1 @@
+{ "description": "Pare-feu désactivé avec une règle", "enabled": false, "rules": [ { "name": "SSH", "protocol": "tcp", "ports": "22" } ], "trusted_interfaces": [] }

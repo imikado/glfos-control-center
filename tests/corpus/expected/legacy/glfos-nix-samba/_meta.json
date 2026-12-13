@@ -1,0 +1,7 @@
+{
+  "application": "glfos-nix-samba",
+  "version": "1.4.0",
+  "commit": "1b93d8086d241257a0f44db7dec548ac01dba40a",
+  "working_tree_modified": false,
+  "harness": "tools/legacy-harness/glfos-nix-samba"
+}
