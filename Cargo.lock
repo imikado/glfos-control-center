@@ -1899,6 +1899,11 @@ dependencies = [
 [[package]]
 name = "xtask"
 version = "0.1.0"
+dependencies = [
+ "glfos-panel-api",
+ "glfos-registry",
+ "serde_json",
+]
 
 [[package]]
 name = "zbus"

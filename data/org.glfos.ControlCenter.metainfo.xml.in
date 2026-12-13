@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.glfos.ControlCenter</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>GLF OS Control Center</name>
+  <summary>All the settings of GLF OS in one place</summary>
+  <description>
+    <p>The GLF OS Control Center gathers the settings of GLF OS in a single window: customization, users, firewall, network shares, disks and CPU scheduler.</p>
+    <p>Changes are collected, shown in a summary, then applied together with a single system rebuild.</p>
+  </description>
+  <launchable type="desktop-id">org.glfos.ControlCenter.desktop</launchable>
+  <developer id="org.glfos">
+    <name>GLF Team</name>
+  </developer>
+  <url type="homepage">https://framagit.org/gaming-linux-fr/glf-os/glf-os</url>
+  <url type="bugtracker">https://framagit.org/gaming-linux-fr/glf-os/glfos-control-center/-/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-12"/>
+  </releases>
+</component>
