@@ -1,4 +1,0 @@
-//! A RENOMMER en `contract.rs` quand `glfos_panel_scheduler::{descriptor, backend}` existe (IMPL-11).
-//! Le panneau Processeur n'a pas de `.nix` : la suite vérifie surtout le descripteur,
-//! `Degraded` sur lecture en erreur et l'absence de contribution.
-glfos_panel_testkit::contract_suite!(glfos_panel_scheduler, |suite| suite);
