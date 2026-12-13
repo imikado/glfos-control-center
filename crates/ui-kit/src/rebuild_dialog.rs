@@ -350,7 +350,22 @@ impl RebuildDialog {
             Event::Warning { message, .. } => {
                 self.append_log(&format!("{}: {message}", gettext("Warning")));
             }
-            Event::Result { .. } => {}
+            Event::Result {
+                status,
+                reason,
+                message,
+                ..
+            } => {
+                // Le message du helper (en anglais) reste visible dans le journal.
+                let mut line = format!("==> result: {status:?}");
+                if let Some(reason) = reason {
+                    line.push_str(&format!(" ({reason})"));
+                }
+                if let Some(message) = message {
+                    line.push_str(&format!(": {message}"));
+                }
+                self.append_log(&line);
+            }
         }
     }
 
