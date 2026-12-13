@@ -127,7 +127,7 @@ def run_as(user, args, stdin_text, bg=False):
     machine.succeed("rm -f /tmp/helper-out /tmp/helper-err; touch /tmp/helper-out /tmp/helper-err; chmod 666 /tmp/helper-out /tmp/helper-err")
     cmd = f"su -s /bin/sh {user} -c '/run/wrappers/bin/pkexec {HELPER} {args} < /tmp/helper-in > /tmp/helper-out 2> /tmp/helper-err'"
     if bg:
-        put("/tmp/bg.sh", cmd + "\necho $? > /tmp/helper-rc\n")
+        put("/tmp/bg.sh", "export PATH=/run/wrappers/bin:/run/current-system/sw/bin\n" + cmd + "\necho $? > /tmp/helper-rc\n")
         machine.succeed("rm -f /tmp/helper-rc; systemd-run --unit=helper-bg --collect sh /tmp/bg.sh")
         return None
     status, _ = machine.execute(cmd)
