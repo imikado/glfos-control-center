@@ -1,0 +1,13 @@
+//! A RENOMMER en `parity.rs` quand le domaine du pare-feu existe (IMPL-10).
+//! Caractérisation sur tests/corpus/firewall/*.nix (11 fichiers) contre
+//! tests/corpus/expected/legacy/nix-firewall-mngt/{parse,generate}/*.json et presets.json :
+//! - règles, noms `# nfm:`, fusion TCP+UDP (`both`), ports multiples, plages ;
+//! - reconnaissance de chaque preset (presets.json), `hand-written-presets-no-nfm.nix` ;
+//! - fichiers modifiés à la main (dotted-unusual-formatting, enable-trap-other-service,
+//!   nfm-both-incomplete, empty-module) : `Degraded` ou lecture fidèle, jamais une liste vide silencieuse ;
+//! - nom avec « : » et accents (nfm-name-with-colon-and-accents) ;
+//! - génération : ports triés et dédoublonnés, règles désactivées non écrites, caractères spéciaux,
+//!   comparaison sémantique (mêmes ports ouverts) + snapshots insta + `nix-instantiate --parse` ;
+//! - validation 1-65535 (0, 65536, plage inversée), doublons ;
+//! - migration des `# nfm:` vers settings.json : aucune règle perdue, idempotente ;
+//! - propriété : aller-retour settings.json ; nom hostile jamais écrit en Nix invalide.
