@@ -23,8 +23,39 @@
         default = glfos-control-center;
       });
 
-      checks = forAllSystems (pkgs: {
-        package = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      # Tests système de TEST-20 (nix/tests) : `package-contents` (rapide) dans les
+      # checks ; les VM nixosTest, lentes, dans `legacyPackages.<system>.nightly`
+      # (CI de nuit : `nix build .#legacyPackages.x86_64-linux.nightly.vm-apply`).
+      checks = forAllSystems (
+        pkgs:
+        let
+          system = pkgs.stdenv.hostPlatform.system;
+          package = self.packages.${system}.default;
+        in
+        {
+          inherit package;
+        }
+        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          inherit ((import ./nix/tests { inherit pkgs package; })) package-contents;
+        }
+      );
+
+      legacyPackages = nixpkgs.lib.genAttrs [ "x86_64-linux" ] (system: {
+        nightly =
+          let
+            all = import ./nix/tests {
+              pkgs = nixpkgs.legacyPackages.${system};
+              package = self.packages.${system}.default;
+            };
+          in
+          {
+            inherit (all)
+              vm-apply
+              vm-migration
+              vm-interrupted
+              vm-update-running
+              ;
+          };
       });
 
       devShells = forAllSystems (pkgs: {
