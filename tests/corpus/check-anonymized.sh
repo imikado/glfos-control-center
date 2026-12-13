@@ -22,6 +22,13 @@
 #
 # Motifs personnels supplémentaires : un fichier hors dépôt, une expression
 # régulière étendue par ligne, désigné par GLFOS_CC_PERSONAL_PATTERNS.
+#
+# Mots interdits connus par leur seule empreinte (le mot lui-même ne doit
+# apparaître dans aucun fichier du dépôt, ce script compris) : chaque mot
+# `[A-Za-z0-9-]+` d'un fichier, mis en minuscules, est comparé à la liste
+# FORBIDDEN_SHA256 (`<longueur>:<sha256>`), complétée par la variable
+# facultative GLFOS_CC_FORBIDDEN_SHA256 (même format, séparés par des espaces).
+# Ajouter un nom : printf '%s' "<nom en minuscules>" | sha256sum
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,6 +38,30 @@ KNOWN_PERSONAL=(
     '(^|[^a-z0-9])mika([^a-z0-9]|$)'
     '/home/mika'
 )
+
+# Mots interdits par empreinte : nom d'hôte réel du système d'origine.
+FORBIDDEN_SHA256=(
+    '14:adcae2299e2a5f8c308533d3f1dba0fb4eb1ac95c887bccd38ce2f4dcc6e7cf4'
+)
+
+# Mots d'un fichier dont l'empreinte est interdite (seuls les mots d'une
+# longueur présente dans la liste sont hachés).
+forbidden_words() {
+    local f="$1" entry len sum word
+    local -a entries=("${FORBIDDEN_SHA256[@]}")
+    # Découpage volontaire de la variable sur les espaces.
+    # shellcheck disable=SC2206
+    [ -n "${GLFOS_CC_FORBIDDEN_SHA256:-}" ] && entries+=(${GLFOS_CC_FORBIDDEN_SHA256})
+    for entry in "${entries[@]}"; do
+        len="${entry%%:*}"
+        sum="${entry#*:}"
+        while IFS= read -r word; do
+            if [ "$(printf '%s' "$word" | sha256sum | cut -d' ' -f1)" = "$sum" ]; then
+                printf '%s\n' "$word"
+            fi
+        done < <(grep -oE '[A-Za-z0-9-]+' "$f" | tr 'A-Z' 'a-z' | awk -v n="$len" 'length($0) == n' | sort -u)
+    done
+}
 
 # Valeurs factices autorisées.
 FAKE_HASH='$ANONYMIZED$NOT-A-REAL-HASH'
@@ -91,6 +122,15 @@ check_file() {
     hits="$(grep -nE '"serial"[[:space:]]*:[[:space:]]*"' "$f" | grep -vE '"SERIAL-ANON-[0-9]+"' || true)"
     [ -n "$hits" ] && report "$f" "numéro de série" "$hits"
 
+    # Mots interdits connus par empreinte : seules les lignes sont signalées,
+    # jamais le mot.
+    local w lines
+    while IFS= read -r w; do
+        [ -z "$w" ] && continue
+        lines="$(grep -niF -- "$w" "$f" | cut -d: -f1 | tr '\n' ' ')"
+        report "$f" "mot interdit (empreinte)" "lignes : $lines"
+    done < <(forbidden_words "$f")
+
     # Motifs personnels connus.
     local p
     for p in "${KNOWN_PERSONAL[@]}"; do
@@ -140,6 +180,11 @@ self_test() {
         'users.users.mika = {'
         '"x": "networking.hostName = lib.mkForce \\"real-pc\\";"'
     )
+    # Mot interdit par empreinte, fourni par la variable facultative.
+    bad+=('description = "machine Secret-Host-Xyz";')
+    local secret_sum
+    secret_sum="$(printf '%s' 'secret-host-xyz' | sha256sum | cut -d' ' -f1)"
+    export GLFOS_CC_FORBIDDEN_SHA256="15:$secret_sum ${GLFOS_CC_FORBIDDEN_SHA256:-}"
     local i=0 line
     for line in "${bad[@]}"; do
         mkdir -p "$tmp/bad$i"

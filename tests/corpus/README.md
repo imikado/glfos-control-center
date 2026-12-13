@@ -30,9 +30,12 @@ fichier, faire une demande à TEST-00 (`requests/REQ-<ID>-…`).
   échoue sur une empreinte crypt (yescrypt, SHA-512…), un mot de passe non factice, un
   UUID non factice, une IP ou une MAC hors plages de documentation, un nom
   d'hôte non autorisé, un numéro de série, ou un motif personnel connu.
-  `check-anonymized.sh --self-test` vérifie le script lui-même (11 cas
+  `check-anonymized.sh --self-test` vérifie le script lui-même (12 cas
   fautifs, un cas propre). Des motifs personnels supplémentaires peuvent
-  être fournis hors dépôt par `GLFOS_CC_PERSONAL_PATTERNS=<fichier>`.
+  être fournis hors dépôt par `GLFOS_CC_PERSONAL_PATTERNS=<fichier>`. Le nom
+  d'hôte réel du système d'origine n'est connu du script que par son
+  empreinte SHA-256 (`FORBIDDEN_SHA256`, complétée par
+  `GLFOS_CC_FORBIDDEN_SHA256`) : il n'apparaît dans aucun fichier du dépôt.
 - Tous les `.nix` du corpus passent `nix-instantiate --parse` (vérifié à la
   constitution du corpus). Les sorties **générées** par les anciennes
   applications qui ne le passent pas sont signalées dans `expected/`
@@ -79,7 +82,7 @@ pour un cas difficile.
 | Fichier | Origine | Ce qu'il illustre |
 |---|---|---|
 | `glfos-schema2-main.nix` | réel | `# GLF-FLAKE-SCHEMA: 2`, `nixosConfigurations."GLF-OS"` entre guillemets, canal `main`, `customized.nix` câblé |
-| `glfos-schema2-testing.nix` | réel modifié | canal `testing` (`glf.url` et `glf-channels.url`) |
+| `glfos-schema2-testing.nix` | réel modifié | canal `testing` : `glf.url` en `?ref=testing`, `glf-channels.url` = `channels-glfos/testing-channels.git?ref=main` (URL de glf-customizer et glf-update 1.5.0) |
 | `glfos-schema2-develop-unsupported.nix` | réel modifié | canal non pris en charge (`develop`) |
 | `glfos-schema2-without-customized.nix` | réel modifié | `customized.nix` pas encore câblé dans `modules` |
 | `glfos-schema3-unknown.nix` | réel modifié | schéma inconnu : le Control Center ne doit pas écrire |
