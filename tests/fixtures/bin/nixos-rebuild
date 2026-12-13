@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Faux nixos-rebuild (TEST-02) : n'évalue ni ne construit rien.
+# Journal des appels : FAKE_NIXOS_REBUILD_LOG ou $GLFOS_CC_ROOT/fake-nixos-rebuild.calls.
+# Code : ligne consommée de FAKE_NIXOS_REBUILD_CODES_FILE, sinon
+# FAKE_NIXOS_REBUILD_CODE, sinon 0. Configuration aussi dans
+# <dossier du script>/fake-nixos-rebuild.env.
+set -u
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+conf=${FAKE_NIXOS_REBUILD_CONF:-$here/fake-nixos-rebuild.env}
+# shellcheck disable=SC1090
+[ -f "$conf" ] && . "$conf"
+root=${GLFOS_CC_ROOT:-}
+log=${FAKE_NIXOS_REBUILD_LOG:-${root:+$root/fake-nixos-rebuild.calls}}
+[ -n "$log" ] && printf '%s\n' "$*" >> "$log"
+case "${1:-}" in
+  switch|boot|test|build|dry-build|dry-activate) ;;
+  *) echo "nixos-rebuild: unknown action ${1:-}" >&2; exit 1 ;;
+esac
+code=${FAKE_NIXOS_REBUILD_CODE:-0}
+f=${FAKE_NIXOS_REBUILD_CODES_FILE:-}
+if [ -n "$f" ] && [ -s "$f" ]; then code=$(head -n1 -- "$f"); sed -i 1d -- "$f"; fi
+echo "building the system configuration..."
+[ -n "${FAKE_NIXOS_REBUILD_SLEEP:-}" ] && sleep "$FAKE_NIXOS_REBUILD_SLEEP"
+[ "$code" = 0 ] || echo "error: fake nixos-rebuild failure" >&2
+exit "$code"

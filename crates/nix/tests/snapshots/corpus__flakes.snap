@@ -1,0 +1,25 @@
+---
+source: crates/nix/tests/corpus.rs
+expression: report
+---
+custom-attr-name: schema=2 supported=true configuration=glf-host channel=Some("main") customized=true
+  → Main: unchanged
+  → Testing: rewritten
+glfos-schema2-develop-unsupported: schema=2 supported=true configuration=GLF-OS channel=Some("develop") customized=true
+  → Main: rewritten
+  → Testing: rewritten
+glfos-schema2-main: schema=2 supported=true configuration=GLF-OS channel=Some("main") customized=true
+  → Main: unchanged
+  → Testing: rewritten
+glfos-schema2-testing: schema=2 supported=true configuration=GLF-OS channel=Some("testing") customized=true
+  → Main: rewritten
+  → Testing: unchanged
+glfos-schema2-without-customized: schema=2 supported=true configuration=GLF-OS channel=Some("main") customized=false
+  → Main: unchanged
+  → Testing: rewritten
+glfos-schema3-unknown: schema=3 supported=false configuration=GLF-OS channel=Some("main") customized=true
+  → Main: refused (unsupported GLF-FLAKE-SCHEMA 3: an update of GLF OS Control Center is required)
+  → Testing: refused (unsupported GLF-FLAKE-SCHEMA 3: an update of GLF OS Control Center is required)
+legacy-no-schema-unquoted-attr: schema=1 supported=false configuration=GLF-OS channel=None customized=false
+  → Main: refused (unsupported GLF-FLAKE-SCHEMA 1: an update of GLF OS Control Center is required)
+  → Testing: refused (unsupported GLF-FLAKE-SCHEMA 1: an update of GLF OS Control Center is required)

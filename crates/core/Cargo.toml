@@ -17,5 +17,11 @@ thiserror.workspace = true
 secrecy.workspace = true
 zeroize.workspace = true
 
+[dev-dependencies]
+# Tests boîte noire de TEST-02 (crates/core/tests/, spec §8.2) : plan fusionné
+# indépendant de l'ordre des panneaux, bacs à sable. MIT ou Apache-2.0.
+proptest = "1"
+tempfile = "3"
+
 [lints]
 workspace = true

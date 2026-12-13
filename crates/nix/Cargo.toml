@@ -23,5 +23,11 @@ serde_json.workspace = true
 sha2.workspace = true
 thiserror.workspace = true
 
+[dev-dependencies]
+# Tests boîte noire de TEST-02 (crates/nix/tests/, spec §8.2) : propriétés
+# (échappement, idempotence) et snapshots du corpus. MIT ou Apache-2.0.
+proptest = "1"
+insta = "1"
+
 [lints]
 workspace = true

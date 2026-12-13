@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# Faux glf-update 1.5.0 pour les tests du GLF OS Control Center (TEST-02).
+# Reproduit l'ordre et les codes du vrai (/run/current-system/sw/bin/glf-update) :
+#   --capabilities → « apply-config=1 », code 0 ;
+#   arguments invalides → code 2 ;
+#   --apply-config --staged DIR : dossier refusé (_validate_staged_directory) → 2,
+#   puis verrou (vrai flock non bloquant) déjà tenu → 75,
+#   puis installation des fichiers préparés et « reconstruction » scriptée.
+# Ne touche à rien hors du bac à sable : toutes les écritures sont sous
+# $GLFOS_CC_ROOT (obligatoire, sauf pour --capabilities). Voir README.md.
+set -u
+
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+# Configuration par fichier, pour un appelant qui vide l'environnement (pkexec,
+# helper) : variables FAKE_* et GLFOS_CC_ROOT au format shell.
+conf=${FAKE_GLF_UPDATE_CONF:-$here/fake-glf-update.env}
+# shellcheck disable=SC1090
+[ -f "$conf" ] && . "$conf"
+
+root=${GLFOS_CC_ROOT:-}
+log=${FAKE_GLF_UPDATE_LOG:-${root:+$root/fake-glf-update.calls}}
+record() { [ -n "$log" ] && printf '%s\n' "$*" >> "$log"; return 0; }
+
+usage_error() { printf 'glf-update: %s\n' "$1" >&2; exit 2; }
+
+apply_config=0
+staged=""
+switch=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --capabilities)
+      printf '%s\n' "${FAKE_GLF_UPDATE_CAPABILITIES:-apply-config=1}"
+      exit 0 ;;
+    --version) printf 'glf-update 1.5.0 (fake)\n'; exit 0 ;;
+    --apply-config) apply_config=1 ;;
+    --staged)
+      [ $# -ge 2 ] || usage_error "missing value for --staged"
+      staged=$2; shift ;;
+    --switch) switch=1 ;;
+    --debug|--no-timeout) ;;
+    *) usage_error "unknown argument: $1" ;;
+  esac
+  shift
+done
+[ -n "$root" ] || { echo "fake glf-update: GLFOS_CC_ROOT is required" >&2; exit 90; }
+if [ "$apply_config" -eq 1 ] && [ -z "$staged" ]; then usage_error "missing value for --staged"; fi
+if [ "$apply_config" -eq 0 ] && [ -n "$staged" ]; then usage_error "incompatible arguments: --staged"; fi
+
+record "args apply_config=$apply_config switch=$switch staged=$staged"
+
+staged_root=${FAKE_GLF_UPDATE_STAGED_ROOT:-$root/run/glf-customizer}
+owner_uid=${FAKE_GLF_UPDATE_OWNER_UID:-$(id -u)}
+etc=$root/etc/nixos
+lock=${FAKE_GLF_UPDATE_LOCK:-$root/run/lock/glf-update.lock}
+state=$root/var/lib/glfos/last-rebuild-status
+
+# Copie fidèle de _staged_files_valid / _validate_staged_directory (1.5.0),
+# le propriétaire root étant remplacé par $owner_uid.
+staged_files_valid() (
+  shopt -s nullglob dotglob
+  [ -f "$1/customized.nix" ] || return 1
+  [ -f "$1/glf-customizer-state.nix" ] || return 1
+  for entry in "$1"/*; do
+    case "${entry##*/}" in
+      customized.nix|glf-customizer-state.nix|flake.nix) ;;
+      *) return 1 ;;
+    esac
+    [ -f "$entry" ] || return 1
+    [ ! -L "$entry" ] || return 1
+    [ "$(stat -c %u -- "$entry")" = "$owner_uid" ] || return 1
+  done
+)
+validate_staged_directory() {
+  local directory=$1 root_mode
+  [ "${directory%/*}" = "$staged_root" ] || return 1
+  [ "$(readlink -f -- "$directory")" = "$directory" ] || return 1
+  [ -d "$staged_root" ] || return 1
+  [ ! -L "$staged_root" ] || return 1
+  [ "$(stat -c %u -- "$staged_root")" = "$owner_uid" ] || return 1
+  root_mode=$(stat -c %a -- "$staged_root")
+  if (( 8#$root_mode & 8#022 )); then return 1; fi
+  [ -d "$directory" ] || return 1
+  [ ! -L "$directory" ] || return 1
+  [ "$(stat -c %u:%a -- "$directory")" = "$owner_uid:700" ] || return 1
+  staged_files_valid "$directory"
+}
+
+if [ "$apply_config" -eq 1 ]; then
+  if ! validate_staged_directory "$staged"; then
+    echo "ERROR: Invalid staged configuration directory: $staged"
+    record "result 2 staged-refused"
+    exit 2
+  fi
+  record "staged $(cd "$staged" && ls -A | tr '\n' ' ')"
+fi
+
+# Verrou : vrai flock non bloquant, comme `exec 9>"$LOCK_FILE"; flock --nonblock 9`.
+mkdir -p -- "$(dirname -- "$lock")"
+exec 9>"$lock"
+if ! flock --nonblock 9; then
+  echo "WARNING: Another glf-update process is already running."
+  record "result 75 locked"
+  exit 75
+fi
+
+# Transaction interrompue (plantage précédent) : restaurée, puis code 76 en
+# --apply-config, comme _recover_transaction + _handle_recovered_apply_config.
+recovered=0
+for backup in "$etc"/.*.fake-backup; do
+  [ -e "$backup" ] || continue
+  name=${backup##*/.}; name=${name%.fake-backup}
+  mv -Tf -- "$backup" "$etc/$name"
+  recovered=1
+done
+if [ "$recovered" -eq 1 ]; then
+  record "recovered"
+  if [ "$apply_config" -eq 1 ]; then
+    echo "WARNING: An interrupted installation was resumed; the requested configuration was not applied. Run it again."
+    rm -rf -- "$staged"
+    record "result 76 recovered"
+    exit 76
+  fi
+fi
+
+# Le vrai ne supprime le dossier préparé qu'au code 76 : le helper s'en charge.
+# Code scripté : une ligne par appel dans FAKE_GLF_UPDATE_CODES_FILE (consommée),
+# sinon FAKE_GLF_UPDATE_CODE, sinon 0. Valeurs spéciales : crash (SIGKILL),
+# cut (sortie fermée en cours de route, puis code 0), hang (attente sans fin).
+code=${FAKE_GLF_UPDATE_CODE:-0}
+codes_file=${FAKE_GLF_UPDATE_CODES_FILE:-}
+if [ -n "$codes_file" ] && [ -s "$codes_file" ]; then
+  code=$(head -n1 -- "$codes_file")
+  sed -i 1d -- "$codes_file"
+fi
+record "code $code"
+
+if [ -n "${FAKE_GLF_UPDATE_SLEEP:-}" ]; then sleep "$FAKE_GLF_UPDATE_SLEEP"; fi
+
+if [ "$code" = 76 ]; then
+  echo "WARNING: An interrupted installation was resumed; the requested configuration was not applied. Run it again."
+  [ "$apply_config" -eq 1 ] && rm -rf -- "$staged"
+  exit 76
+fi
+
+# Installation (mktemp + mv -T, 0644) des fichiers préparés, comme le vrai.
+installed=""
+if [ "$apply_config" -eq 1 ]; then
+  echo "INFO: Installing the configuration prepared in $staged..."
+  for name in flake.nix customized.nix glf-customizer-state.nix; do
+    [ -f "$staged/$name" ] || continue
+    if [ -e "$etc/$name" ]; then cp -p -- "$etc/$name" "$etc/.$name.fake-backup"; fi
+    tmp=$(mktemp "$etc/.$name.glf-update.XXXXXX")
+    cp -- "$staged/$name" "$tmp" && chmod 0644 "$tmp" && mv -Tf -- "$tmp" "$etc/$name"
+    installed="$installed $name"
+  done
+fi
+
+action=boot; [ "$switch" -eq 1 ] && action=switch
+echo "building the system configuration..."
+echo "warning: fake glf-update, nothing is built ($action)" >&2
+
+case "$code" in
+  crash)
+    record "result crash"
+    kill -KILL $$ ;;
+  cut)
+    exec 1>&- 2>&-
+    sleep 0.2
+    record "result 0 cut-output" ;;
+  hang)
+    # Même pid (exec), verrou gardé (fd 9 hérité) : le test peut le tuer.
+    record "pid $$"
+    exec sleep 100000 ;;
+esac
+
+mkdir -p -- "$(dirname -- "$state")"
+if [ "$code" = 0 ] || [ "$code" = cut ]; then
+  for name in $installed; do rm -f -- "$etc/.$name.fake-backup"; done
+  printf 'ok|%s||none\n' "$(date -Is)" > "$state"
+  [ "$code" = cut ] || echo "Done ($action)."
+  record "result 0"
+  exit 0
+fi
+
+# Échec : restauration de ses propres fichiers, comme la transaction du vrai.
+for name in $installed; do
+  if [ -e "$etc/.$name.fake-backup" ]; then
+    mv -Tf -- "$etc/.$name.fake-backup" "$etc/$name"
+  else
+    rm -f -- "$etc/$name"
+  fi
+done
+printf 'failed|%s|fake-failure|none\n' "$(date -Is)" > "$state"
+echo "ERROR: The rebuild failed; the previous configuration was restored."
+record "result $code"
+exit "$code"

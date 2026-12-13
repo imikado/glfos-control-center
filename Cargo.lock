@@ -725,9 +725,11 @@ name = "glfos-core"
 version = "0.1.0"
 dependencies = [
  "glfos-panel-api",
+ "proptest",
  "secrecy",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror",
  "zeroize",
 ]
@@ -745,6 +747,8 @@ version = "0.1.0"
 dependencies = [
  "glfos-core",
  "glfos-panel-api",
+ "insta",
+ "proptest",
  "rnix",
  "rowan",
  "serde",

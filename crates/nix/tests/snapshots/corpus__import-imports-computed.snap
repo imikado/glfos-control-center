@@ -1,0 +1,5 @@
+---
+source: crates/nix/tests/corpus.rs
+expression: "format!(\"REFUSED: {err}\")"
+---
+REFUSED: `imports` is computed (`[ ./dev.nix ] ++ lib.optional (builtins.pathExists extra) ex`), it cannot be edited automatically

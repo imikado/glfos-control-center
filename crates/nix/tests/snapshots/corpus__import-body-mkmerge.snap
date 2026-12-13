@@ -1,0 +1,5 @@
+---
+source: crates/nix/tests/corpus.rs
+expression: "format!(\"REFUSED: {err}\")"
+---
+REFUSED: the module does not return a literal attribute set (found `lib.mkMerge [ { environment.systemPackages = [ pkgs.htop ]; `)
