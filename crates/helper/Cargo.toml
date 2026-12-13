@@ -9,20 +9,38 @@ authors.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+# Bibliothèque : la séquence d'application, testable sans être root (tests
+# internes, et tests boîte noire de TEST-02 dans `tests/`).
+[lib]
+name = "glfos_helper"
+path = "src/lib.rs"
+
 [[bin]]
 name = "glfos-control-center-helper"
 path = "src/main.rs"
 
 [features]
 # Binaire de test : accepte les surcharges GLFOS_CC_* (racine, faux
-# glf-update…). Jamais activée dans le paquet livré (§8.3).
+# glf-update…). Jamais activée dans le paquet livré (§8.3) : une compilation
+# en mode release avec cette feature échoue (`compile_error!`).
 testing = []
 
 [dependencies]
 glfos-core.workspace = true
+glfos-nix.workspace = true
 glfos-panel-api.workspace = true
-# Sans la feature `gtk` : le helper ne doit jamais dépendre de GTK (§4.2, §4.7).
+# Registre sans GTK : le helper ne doit jamais dépendre de GTK (§4.2, §4.7).
 glfos-registry.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Appels système sûrs (openat + O_NOFOLLOW, fchmod, fchown, flock, getuid),
+# sans `unsafe` dans le dépôt (lint `unsafe_code = "deny"`). Même version que
+# glfos-system (IMPL-02). Licence Apache-2.0 / MIT.
+rustix = { version = "1.1", features = ["fs", "process"] }
+
+[dev-dependencies]
+# Bacs à sable des tests internes. Licence Apache-2.0 / MIT.
+tempfile = "3"
 
 [lints]
 workspace = true

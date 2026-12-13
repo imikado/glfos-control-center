@@ -600,8 +600,13 @@ name = "glfos-control-center-helper"
 version = "0.1.0"
 dependencies = [
  "glfos-core",
+ "glfos-nix",
  "glfos-panel-api",
  "glfos-registry",
+ "rustix",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

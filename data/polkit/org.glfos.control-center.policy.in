@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<!--
+  Single polkit action of GLF OS Control Center (specification §5.2).
+  @helper@ is replaced at build time by the absolute path of
+  $out/libexec/glfos-control-center-helper (package.nix). The helper reads
+  its plan on stdin and revalidates everything as root: adding a panel or an
+  action never changes this file.
+-->
+<policyconfig>
+  <vendor>GLF-OS</vendor>
+  <vendor_url>https://framagit.org/gaming-linux-fr/glf-os/glf-os</vendor_url>
+  <icon_name>org.glfos.ControlCenter</icon_name>
+
+  <action id="org.glfos.control-center.apply">
+    <description>Apply system settings</description>
+    <message>Authentication is required to apply the changes made in the GLF OS Control Center</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@helper@</annotate>
+  </action>
+</policyconfig>
