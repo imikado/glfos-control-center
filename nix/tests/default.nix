@@ -30,4 +30,5 @@ in
   vm-interrupted = vm "interrupted" ./interrupted.py;
   vm-update-running = vm "update-running" ./update-running.py;
   package-contents = import ./package-contents.nix { inherit pkgs cc; };
+  package-icon-theme = import ./package-icon-theme.nix { inherit pkgs cc; };
 }
