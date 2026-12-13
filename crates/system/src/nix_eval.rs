@@ -280,8 +280,12 @@ mod tests {
         })
     }
 
-    /// Nix réel s'il est installé (machine de développement) ; les tests qui
-    /// en dépendent sont sautés sinon (bac à sable de `nix build`).
+    /// Nix réel s'il est installé ET utilisable (machine de développement,
+    /// `nix develop`) ; les tests qui en dépendent sont sautés sinon.
+    /// Dans le bac à sable de `nix build`, le binaire existe (chemin fixé à la
+    /// compilation) mais ne peut pas créer /nix/var/nix/profiles ni écrire
+    /// dans le store (BUG-INTEG-00-001) : on sonde donc par une évaluation
+    /// triviale, et on saute explicitement si elle échoue.
     fn real_nix(cache: &Path) -> Option<NixCli> {
         let tools = Tools::from_build();
         let nix = which("nix").unwrap_or(tools.nix.clone());
@@ -290,16 +294,21 @@ mod tests {
             eprintln!("nix absent : test sauté");
             return None;
         }
-        Some(
-            NixCli::with_tools(Tools {
-                nix,
-                nix_instantiate,
-                nixfmt: tools.nixfmt,
-            })
-            // Aucun cache écrit dans le $HOME de l'utilisateur.
-            .env("XDG_CACHE_HOME", cache)
-            .env("NIX_CONFIG", "warn-dirty = false"),
-        )
+        let cli = NixCli::with_tools(Tools {
+            nix,
+            nix_instantiate,
+            nixfmt: tools.nixfmt,
+        })
+        // Aucun cache écrit dans le $HOME de l'utilisateur.
+        .env("XDG_CACHE_HOME", cache)
+        .env("NIX_CONFIG", "warn-dirty = false");
+        // Sonde : le seul critère de saut est l'échec de cette évaluation
+        // triviale ; les assertions des tests restent intactes.
+        if let Err(err) = cli.eval_json("1").and(cli.parse_check("{ }")) {
+            eprintln!("nix inutilisable (bac à sable de build ?) : test sauté ({err:?})");
+            return None;
+        }
+        Some(cli)
     }
 
     #[test]
