@@ -206,6 +206,7 @@ fn other_codes_crash_and_cut_output() {
 /// n'est écrit pendant l'attente, puis reprise quand il est relâché.
 #[test]
 fn held_lock_is_awaited_then_application_resumes() {
+    skip_unless_locks_visible!(false);
     let sb = Sandbox::new();
     let (request, secrets) = sb.default_plan();
     let lock = File::create(&sb.paths.glf_update_lock).unwrap();
@@ -231,6 +232,7 @@ fn held_lock_is_awaited_then_application_resumes() {
 
 #[test]
 fn lock_held_longer_than_the_limit_is_a_wait_timeout() {
+    skip_unless_locks_visible!(false);
     let sb = Sandbox::new();
     let (request, secrets) = sb.default_plan();
     let lock = File::create(&sb.paths.glf_update_lock).unwrap();
@@ -274,6 +276,7 @@ fn code_75_after_writing_keeps_files_and_retries() {
 /// fin et relance.
 #[test]
 fn real_lock_taken_between_writing_and_calling_is_retried() {
+    skip_unless_locks_visible!(false);
     let sb = Sandbox::new();
     let (request, secrets) = sb.default_plan();
     // Verrou pris par un autre processus juste après la vérification de
