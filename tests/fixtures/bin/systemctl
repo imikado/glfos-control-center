@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Faux systemctl (TEST-02) : réponses scriptées (show, is-active…).
+# N'accède à aucun périphérique ni service réel.
+# Journal des appels : FAKE_SYSTEMCTL_LOG ou $GLFOS_CC_ROOT/fake-systemctl.calls.
+# Code : ligne consommée de FAKE_SYSTEMCTL_CODES_FILE, sinon FAKE_SYSTEMCTL_CODE, sinon 0.
+# Sortie standard : contenu du fichier FAKE_SYSTEMCTL_OUTPUT s'il est donné.
+# Configuration aussi dans <dossier du script>/fake-systemctl.env.
+set -u
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+conf=${FAKE_SYSTEMCTL_CONF:-$here/fake-systemctl.env}
+# shellcheck disable=SC1090
+[ -f "$conf" ] && . "$conf"
+root=${GLFOS_CC_ROOT:-}
+log=${FAKE_SYSTEMCTL_LOG:-${root:+$root/fake-systemctl.calls}}
+[ -n "$log" ] && printf '%s\n' "$*" >> "$log"
+code=${FAKE_SYSTEMCTL_CODE:-0}
+f=${FAKE_SYSTEMCTL_CODES_FILE:-}
+if [ -n "$f" ] && [ -s "$f" ]; then code=$(head -n1 -- "$f"); sed -i 1d -- "$f"; fi
+out=${FAKE_SYSTEMCTL_OUTPUT:-}
+[ -n "$out" ] && cat -- "$out"
+[ "$code" = 0 ] || echo "systemctl: fake failure (code $code)" >&2
+exit "$code"

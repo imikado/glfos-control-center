@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Faux pkexec pour les tests du GLF OS Control Center (TEST-02).
+#   pkexec [--disable-internal-agent] <programme absolu> [arguments…]
+# FAKE_PKEXEC_CODE=126 : authentification refusée/annulée (rien n'est lancé) ;
+# FAKE_PKEXEC_CODE=127 : dialogue fermé (rien n'est lancé) ;
+# sinon le programme est exécuté (exec), entrée standard comprise.
+# FAKE_PKEXEC_LOG=<fichier> : la ligne de commande y est ajoutée (contrôle :
+# aucun secret en argument). FAKE_PKEXEC_CLEAR_ENV=1 : environnement vidé comme
+# le vrai pkexec, sauf GLFOS_CC_* et FAKE_* (bac à sable des tests).
+# Configuration aussi lisible dans <dossier du script>/fake-pkexec.env.
+set -u
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+conf=${FAKE_PKEXEC_CONF:-$here/fake-pkexec.env}
+# shellcheck disable=SC1090
+[ -f "$conf" ] && . "$conf"
+
+[ -n "${FAKE_PKEXEC_LOG:-}" ] && printf '%s\n' "$*" >> "$FAKE_PKEXEC_LOG"
+
+[ "${1:-}" = "--disable-internal-agent" ] && shift
+case "${FAKE_PKEXEC_CODE:-}" in
+  126|127)
+    # Le vrai pkexec ne lit pas l'entrée standard dans ce cas.
+    echo "Error executing command as another user: Not authorized" >&2
+    exit "$FAKE_PKEXEC_CODE" ;;
+esac
+if [ $# -eq 0 ]; then echo "pkexec: missing program" >&2; exit 127; fi
+case "$1" in
+  /*) ;;
+  *) echo "pkexec: program must be an absolute path: $1" >&2; exit 127 ;;
+esac
+if [ ! -x "$1" ]; then echo "pkexec: cannot run program $1" >&2; exit 127; fi
+
+if [ "${FAKE_PKEXEC_CLEAR_ENV:-0}" = 1 ]; then
+  keep=()
+  while IFS='=' read -r name _; do
+    case "$name" in GLFOS_CC_*|FAKE_*) keep+=("$name=${!name}") ;; esac
+  done < <(env)
+  exec env -i PATH="${FAKE_PKEXEC_PATH:-$PATH}" "${keep[@]}" "$@"
+fi
+exec "$@"
