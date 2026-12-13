@@ -28,7 +28,7 @@ with subtest("recover restore puts /etc/nixos back as it was"):
     assert code == 0, (code, evs, read("/tmp/helper-err"))
     assert not exists(STATE + "/journal.json")
     assert not exists(f"{ETC}/customConfig/GLF-Apps/demo/demo.nix")
-    assert snapshot() == original, "files differ from the state before the cut"
+    assert_same(original, "files differ from the state before the cut")
 
 with subtest("glf-update, killed too, first resumes its own transaction (code 6), then it works"):
     code, evs = run("apply", make_plan("Recovered"))

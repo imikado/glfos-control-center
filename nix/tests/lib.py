@@ -174,3 +174,13 @@ def wait_until(command, timeout=120):
         print("helper stderr:", machine.execute("cat /tmp/helper-err")[1])
         print("helper rc:", machine.execute("cat /tmp/helper-rc")[1])
         raise
+
+
+def assert_same(before, what):
+    """Compare deux snapshots et montre la différence."""
+    import difflib
+
+    now = snapshot()
+    if now != before:
+        diff = "\n".join(difflib.unified_diff(before.splitlines(), now.splitlines(), "before", "now", lineterm=""))
+        raise AssertionError(f"{what}:\n{diff}\n" + machine.execute(f"ls -laR {ETC} {STATE}")[1])
