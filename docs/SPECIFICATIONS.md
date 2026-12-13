@@ -203,9 +203,10 @@ glfos-control-center/
 │   │   │                           #   PrivilegedExecutor, SystemUsers, DesktopEnv, Clock…
 │   │   └── usecase/                #   assemblage du plan d'application, validation globale
 │   ├── panel-api/                  # glfos-panel-api : le « SDK » des panneaux (§4.3)
-│   │                               #   traits PanelDescriptor, PanelBackend, PanelView,
+│   │                               #   traits PanelDescriptor, PanelBackend,
 │   │                               #   PrivilegedHandler, Migration ; aucune dépendance GTK
-│   │                               #   hors du module `view` (feature `gtk`)
+│   │   └── view/                   # glfos-panel-view : partie GTK du contrat
+│   │                               #   (PanelView, ViewContext), crate séparée
 │   ├── panel-testkit/              # doublures des ports, harnais de fixtures, snapshots Nix
 │   ├── nix/                        # glfos-nix : lecture/génération Nix, insertion d'import
 │   ├── system/                     # glfos-system : adaptateurs système partagés
@@ -213,7 +214,9 @@ glfos-control-center/
 │   ├── ui-kit/                     # glfos-ui-kit : widgets communs GTK/Adw
 │   │                               #   (dialogue de reconstruction, barre d'attente, résumé,
 │   │                               #   lignes de formulaire validées, toasts, erreurs)
-│   ├── registry/                   # liste des panneaux compilés (§4.7), seul point d'inscription
+│   ├── registry/                   # glfos-registry : liste des panneaux compilés (§4.7),
+│   │   │                           #   seul point d'inscription ; registres sans GTK
+│   │   └── views/                  # glfos-registry-views : registre des vues GTK, crate séparée
 │   ├── helper/                     # glfos-control-center-helper : binaire privilégié, sans GTK
 │   └── app/                        # glfos-control-center : binaire GTK, racine de composition
 ├── panels/                         # UN DOSSIER PAR PANNEAU, puis un module par fonctionnalité (§4.8)
@@ -247,11 +250,11 @@ glfos-control-center/
 └── docs/                           # dont ADDING_A_PANEL.md
 ```
 
-**Deux crates par panneau, `core` et `ui`**, et non une crate avec une feature `gtk` : Cargo unifie les features dans un même build, et le helper root se retrouverait lié à GTK dès que l'application et lui sont compilés ensemble. Avec deux crates, le helper ne dépend que des `core`, et c'est vérifiable (§4.7).
+**Deux crates par panneau, `core` et `ui`**, et non une crate avec une feature `gtk` : Cargo unifie les features dans un même build, et le helper root se retrouverait lié à GTK dès que l'application et lui sont compilés ensemble. Avec deux crates, le helper ne dépend que des `core`, et c'est vérifiable (§4.7). La même règle vaut pour le socle : la partie GTK du contrat (`glfos-panel-view`) et le registre des vues (`glfos-registry-views`) sont des crates séparées de `glfos-panel-api` et de `glfos-registry`, et non des features `gtk` (constaté : avec une feature, le helper construit avec le workspace était lié à libgtk-4 et libadwaita).
 
 ### 4.3 Contrat d'un panneau (`panel-api`)
 
-Le contrat est découpé selon les couches, pour que chaque partie soit utilisable là où elle sert : l'UI dans l'application, le métier dans les tests et dans le helper.
+Le contrat est découpé selon les couches, pour que chaque partie soit utilisable là où elle sert : l'UI dans l'application, le métier dans les tests et dans le helper. La partie GTK (`PanelView`, `ViewContext`) est dans la crate `glfos-panel-view` ; tout le reste est dans `glfos-panel-api`, sans GTK (§4.2).
 
 ```rust
 /// Métadonnées statiques : barre latérale, recherche, .desktop, liste blanche du helper.
@@ -263,6 +266,9 @@ pub struct PanelDescriptor {
     pub order: u16,                          // position dans le groupe
     pub keywords: &'static [&'static str],   // msgids gettext
     pub managed_files: &'static [&'static str], // fichiers sous GLF-Apps/<id>/ (§4.6)
+    pub legacy_files: &'static [&'static str],  // anciens fichiers (relatifs à /etc/nixos) que les
+                                             // migrations du panneau peuvent supprimer ou modifier :
+                                             // liste blanche « migration » du helper (§4.6, §5.2)
     pub data_version: u32,                   // version du format des fichiers générés
 }
 
@@ -277,6 +283,9 @@ pub trait PanelBackend {
     fn load_job(&self) -> LoadJob;            // Box<dyn FnOnce() -> Result<Loaded, PanelError> + Send>
     /// Intègre le résultat sur le thread GTK : état courant, disponibilité, prérequis.
     fn on_loaded(&mut self, loaded: Loaded) -> Result<(), PanelError>;
+    /// Reçoit l'erreur de la tâche de chargement : le panneau passe en `Degraded`,
+    /// jamais dans un état vide. Méthode requise, sans implémentation par défaut.
+    fn on_load_failed(&mut self, error: PanelError);
 
     fn availability(&self) -> Availability;  // Available | Hidden(raison) | Degraded(Vec<Issue>)
     fn health(&self) -> Vec<Issue>;          // prérequis manquants, calculés au chargement
@@ -291,6 +300,7 @@ pub trait PanelBackend {
 }
 
 /// Interface GTK du panneau (crate `ui`), construite à la première ouverture.
+/// Définie dans la crate séparée `glfos-panel-view` (§4.2), pas dans `glfos-panel-api`.
 pub trait PanelView {
     fn build(&self, ctx: &ViewContext) -> gtk::Widget; // ctx : backend partagé, toasts, navigation
     fn refresh(&self);                                  // après on_loaded()
@@ -313,7 +323,7 @@ pub trait PrivilegedAction {
 
 - La fenêtre principale ne connaît que ces traits : aucun code propre à un panneau dans `crates/app`.
 - Le backend est partagé entre la vue et la fenêtre par un `Rc<RefCell<…>>` dans `ViewContext` ; la vue n'appelle que les cas d'usage du backend, jamais les adaptateurs.
-- Le chargement est toujours asynchrone : la fenêtre lance `load_job()` sur un thread de travail (`gio::spawn_blocking`), affiche un état « chargement » dans le panneau, puis appelle `on_loaded()`. Le rechargement après application passe par le même chemin. Le thread GTK n'est jamais bloqué (§7).
+- Le chargement est toujours asynchrone : la fenêtre lance `load_job()` sur un thread de travail (`gio::spawn_blocking`), affiche un état « chargement » dans le panneau, puis appelle `on_loaded()`, ou `on_load_failed()` si la tâche a échoué. Le rechargement après application passe par le même chemin. Le thread GTK n'est jamais bloqué (§7).
 - Une erreur de lecture **n'est jamais remplacée par un état vide** (contrairement à nix-samba aujourd'hui, §2.5) : le panneau passe en `Degraded`, affiche l'erreur et refuse de produire une contribution tant que la lecture n'a pas réussi.
 - Un panneau sans actions root (cas le plus courant) n'implémente pas `PrivilegedHandler`.
 - Un panneau à réglages immédiats (Processeur) ne renvoie jamais de `Contribution` en attente et applique ses changements via ses propres ports (D-Bus, ou action `Immediate` du helper).
@@ -333,6 +343,11 @@ pub struct Contribution {
     pub actions: Vec<serde_json::Value>,
     /// Mode de reconstruction minimal requis.
     pub rebuild: RebuildMode,             // None | Switch | Boot
+    /// Secrets saisis dans le panneau et référencés par ses actions (par
+    /// identifiant). Jamais sérialisés dans le plan : ils le suivent sur
+    /// l'entrée standard du helper (§5.2, docs/protocol/secrets.md).
+    /// Effacés de la mémoire après usage, absents de Debug et des journaux.
+    pub secrets: Vec<Secret>,
 }
 ```
 
@@ -572,7 +587,7 @@ Objectif : **ajouter un panneau ne touche ni à la fenêtre principale, ni au he
 Un seul point d'inscription, explicite et lisible, plutôt qu'un enregistrement automatique à l'édition de liens (`inventory`, `linkme`), plus magique et plus difficile à déboguer :
 
 ```rust
-// crates/registry/src/lib.rs
+// crates/registry/src/panels.rs
 glfos_panels! {
     // id               crate core                     crate ui
     customization => glfos_panel_customization, glfos_panel_customization_ui;
@@ -587,9 +602,11 @@ glfos_panels! {
 
 La macro produit deux registres :
 - `registry::backends()` et `registry::handlers()`, **sans GTK**, utilisés par le helper ;
-- `registry::views()` (feature `gtk`), utilisé par l'application.
+- `views()`, dans la crate séparée `glfos-registry-views` (GTK, §4.2), utilisé par l'application.
 
-Chaque panneau est aussi une feature Cargo de `registry`, activée par défaut. Une variante de GLF OS peut ainsi exclure un panneau à la compilation. À l'exécution, `availability()` masque un panneau dont le service est absent (ex. Processeur sans `scx_loader`).
+La liste unique est `crates/registry/src/panels.rs`, incluse par les deux crates. Chaque ligne y est conditionnée par la feature du panneau (`#[cfg(feature = "<id>")]`). Le croquis ci-dessus omet cet attribut.
+
+Chaque panneau est aussi une feature Cargo de `registry` et de `registry-views`, activée par défaut. Une variante de GLF OS peut ainsi exclure un panneau à la compilation. À l'exécution, `availability()` masque un panneau dont le service est absent (ex. Processeur sans `scx_loader`).
 
 #### Ce qui découle automatiquement du registre
 
@@ -597,7 +614,7 @@ Chaque panneau est aussi une feature Cargo de `registry`, activée par défaut. 
 |---|---|---|
 | Entrée de la barre latérale, groupe, ordre, recherche | `PanelDescriptor` | Lu par `crates/app` au démarrage |
 | `customConfig/GLF-Apps/default.nix` | `managed_files` de tous les panneaux | Régénéré à chaque application ; un nouveau panneau y apparaît sans autre changement |
-| Liste blanche des fichiers du helper | `managed_files` | Calculée par le helper à partir du même registre |
+| Liste blanche des fichiers du helper | `managed_files` (et `legacy_files`, pour la migration seulement) | Calculée par le helper à partir du même registre |
 | Actions root acceptées | `registry::handlers()` | Distribution par `panel_id`, validation par le handler |
 | Fichier `.desktop` par panneau, `--panel <id>` | `PanelDescriptor` + `panels/<id>/data/` | Généré au build (`cargo xtask desktop`) |
 | Chaînes à traduire | sources de `panels/*/` | `po/POTFILES` généré (`cargo xtask i18n`) |
@@ -609,11 +626,13 @@ Chaque panneau est aussi une feature Cargo de `registry`, activée par défaut. 
 
 ```
 panels/<id>/
-├── core/   (Cargo.toml, descriptor, lib.rs d'assemblage, une première fonctionnalité `main/` avec domain/ et infrastructure/, nix/, test de fumée)
-├── ui/     (page d'accueil du panneau + page de la fonctionnalité `main/`, branchées sur le backend)
+├── core/   (Cargo.toml, descriptor, lib.rs d'assemblage, une première fonctionnalité `global/` avec domain/ et infrastructure/, nix/, test de fumée)
+├── ui/     (page d'accueil du panneau + page de la fonctionnalité `global/`, branchées sur le backend)
 ├── data/   (icône provisoire, mots-clés)
 └── README.md
 ```
+
+La première fonctionnalité s'appelle `global/` et non `main/` : un module `main` déclenche le lint rustc `special_module_name`, et Cargo prendrait `ui/src/main.rs` pour un binaire. Le panneau la renomme ou la découpe ensuite selon §4.8.
 
 …et ajoute la ligne correspondante dans `crates/registry` et les dépendances du workspace. Il reste à écrire :
 1. les fonctionnalités, une par module (§4.8) : entités et cas d'usage dans `core/src/<fonctionnalité>/domain/` ;
@@ -626,9 +645,9 @@ Le guide `docs/ADDING_A_PANEL.md` décrit ces étapes et sert de liste de vérif
 #### Garde-fous d'architecture (CI)
 
 `cargo xtask check-architecture` lit `cargo metadata` et échoue si :
-- une crate `panels/*/core`, `core`, `panel-api` (sans feature `gtk`), `nix` ou `helper` dépend de `gtk4`/`libadwaita`, directement ou non ;
+- une crate `panels/*/core`, `core`, `panel-api`, `registry`, `nix` ou `helper` dépend de `gtk4`/`libadwaita`, directement ou non (sont des crates GTK : `panel-view`, `registry-views`, `ui-kit`, `app` et les crates `ui`) ;
 - un panneau dépend d'un autre panneau (les besoins communs remontent dans `crates/`) ;
-- une crate `ui` est utilisée par autre chose que `registry` ;
+- une crate `ui` est utilisée par autre chose que `registry-views` ;
 - une fonctionnalité d'un panneau importe les internes d'une autre fonctionnalité au lieu de passer par `shared/` (§4.8) ;
 - le domaine d'une fonctionnalité (`src/<fonctionnalité>/domain/`) importe `std::process`, `std::fs` ou un adaptateur (vérification par `clippy::disallowed_methods`/`disallowed_types` configurés par crate).
 
