@@ -34,6 +34,20 @@ fn symbolic_names() -> BTreeSet<String> {
             rust_files(&p.path().join("ui/src"), &mut files);
         }
     }
+    // Icônes livrées par les panneaux (`panels/*/data/icons/<nom>.svg`, installées
+    // par `package.nix`) : elles n'ont pas à exister dans Adwaita.
+    let shipped = |name: &str| {
+        std::fs::read_dir(root.join("panels"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .any(|p| {
+                p.path()
+                    .join("data/icons")
+                    .join(format!("{name}.svg"))
+                    .is_file()
+            })
+    };
     let mut names = BTreeSet::new();
     for f in files {
         let text = std::fs::read_to_string(&f).unwrap_or_default();
@@ -45,6 +59,7 @@ fn symbolic_names() -> BTreeSet<String> {
             .to_owned();
         for part in text.split('"').skip(1).step_by(2) {
             if part.ends_with("-symbolic")
+                && !shipped(part)
                 && part.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
             {
                 names.insert(part.to_string());
