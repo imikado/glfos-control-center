@@ -103,22 +103,19 @@ pub fn pre_evaluate(
     let configuration = ctx
         .editor
         .flake_configuration(&String::from_utf8_lossy(&flake));
-    let dir = if dry_run {
-        std::env::temp_dir().join(format!("glfos-cc-preeval-{}", std::process::id()))
-    } else {
-        ctx.ports
-            .fs
-            .create_dir_all(&ctx.ports.paths.run_dir, 0o755)
-            .map_err(|e| Outcome::internal(e.to_string()))?;
-        ctx.ports
-            .paths
-            .run_dir
-            .join(format!("preeval-{}", std::process::id()))
+    // Dossier de travail créé de façon sûre (BUG-INTEG-00-002) : nom aléatoire,
+    // création exclusive en 0700, sous un dossier de root, propriétaire vérifié.
+    let work = match private_workdir(ctx, "preeval-") {
+        Ok(work) => work,
+        Err(e) if dry_run => {
+            log.log(&format!("dry run: pre-evaluation skipped ({e})"));
+            return Ok(());
+        }
+        Err(e) => return Err(Outcome::internal(e)),
     };
-    let _ = ctx.host.remove_tree(&dir);
+    let dir = work.path().join("etc-nixos");
     let result = (|| {
-        ctx.host
-            .copy_tree(&ctx.ports.paths.etc_nixos, &dir)
+        glfos_system::fs::copy_tree(&ctx.ports.paths.etc_nixos, &dir, &|_| false)
             .map_err(|e| Outcome::internal(format!("copy of /etc/nixos: {e}")))?;
         for change in &prepared.changes {
             let target = dir.join(change.path.as_str());
@@ -126,6 +123,8 @@ pub fn pre_evaluate(
             match &change.after {
                 Some(content) => {
                     if let Some(parent) = target.parent() {
+                        // La copie garde les droits de l'original (`GLF-Apps/` en 0555).
+                        make_writable(&dir, parent);
                         std::fs::create_dir_all(parent).map_err(io)?;
                     }
                     // La copie peut être en lecture seule (`GLF-Apps/` en 0444).
@@ -146,8 +145,86 @@ pub fn pre_evaluate(
             .map(|drv| log.log(&format!("evaluation succeeded: {drv}")))
             .map_err(|e| failed(e.to_string()))
     })();
-    let _ = ctx.host.remove_tree(&dir);
+    // Le dossier de travail est supprimé à la chute de `work` (après avoir
+    // rouvert les dossiers copiés en lecture seule).
+    make_tree_writable(work.path());
+    drop(work);
     result
+}
+
+/// Ajoute `u+rwx` aux dossiers de `root` à `leaf` (ancêtres de `leaf` inclus,
+/// liens non suivis) : la copie garde les droits de l'original.
+fn make_writable(root: &Path, leaf: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    let Ok(relative) = leaf.strip_prefix(root) else {
+        return;
+    };
+    let mut current = root.to_owned();
+    let chmod = |path: &Path| {
+        if let Ok(meta) = std::fs::symlink_metadata(path) {
+            if meta.is_dir() {
+                let _ = std::fs::set_permissions(
+                    path,
+                    std::fs::Permissions::from_mode(meta.permissions().mode() | 0o700),
+                );
+            }
+        }
+    };
+    chmod(&current);
+    for part in relative.components() {
+        current.push(part);
+        chmod(&current);
+    }
+}
+
+/// Rend tout dossier de l'arborescence accessible en écriture (liens non suivis).
+fn make_tree_writable(dir: &Path) {
+    make_writable(dir, dir);
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        if entry.file_type().is_ok_and(|t| t.is_dir()) {
+            make_tree_writable(&entry.path());
+        }
+    }
+}
+
+/// Crée un dossier de travail **privé** pour le helper root : nom aléatoire,
+/// création exclusive en `0700` (jamais un chemin prévisible, jamais `/tmp` ni
+/// `TMPDIR`), sous `run_dir` (`/run/glfos-control-center`). Le dossier parent
+/// et le dossier créé doivent appartenir à l'utilisateur du helper, ne pas être
+/// des liens symboliques, et ne pas être accessibles aux autres.
+pub fn private_workdir(ctx: &Context, prefix: &str) -> Result<tempfile::TempDir, String> {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    let uid = ctx.host.uid();
+    let parent = &ctx.ports.paths.run_dir;
+    ctx.ports
+        .fs
+        .create_dir_all(parent, 0o755)
+        .map_err(|e| format!("{}: {e}", parent.display()))?;
+    let check = |path: &Path, forbidden_mode: u32| -> Result<(), String> {
+        let meta =
+            std::fs::symlink_metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        if !meta.is_dir() || meta.uid() != uid || meta.permissions().mode() & forbidden_mode != 0 {
+            return Err(format!(
+                "{}: not a private directory owned by the helper user",
+                path.display()
+            ));
+        }
+        Ok(())
+    };
+    // Parent : pas d'écriture pour le groupe ni les autres.
+    check(parent, 0o022)?;
+    let dir = tempfile::Builder::new()
+        .prefix(prefix)
+        .rand_bytes(16)
+        // Droits explicites (sinon 0777 moins l'umask).
+        .permissions(std::fs::Permissions::from_mode(0o700))
+        .tempdir_in(parent)
+        .map_err(|e| format!("{}: {e}", parent.display()))?;
+    check(dir.path(), 0o077)?;
+    Ok(dir)
 }
 
 fn unix_secs(t: std::time::SystemTime) -> Option<u64> {

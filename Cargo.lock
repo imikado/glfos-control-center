@@ -714,6 +714,7 @@ dependencies = [
  "glfos-nix",
  "glfos-panel-api",
  "glfos-registry",
+ "glfos-system",
  "rustix",
  "serde",
  "serde_json",
