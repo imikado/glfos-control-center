@@ -138,6 +138,7 @@ fn explicit_unlock_is_seen_as_free() {
 
 #[test]
 fn lock_held_by_the_fake_glf_update_is_detected_without_taking_it() {
+    skip_unless_locks_visible!(true);
     let env = Env::new();
     let bin = env.paths.root.join("bin");
     let fake = install_fake(&bin, "glf-update");

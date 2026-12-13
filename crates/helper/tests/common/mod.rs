@@ -508,3 +508,70 @@ pub fn write_exec_bytes(path: &Path, content: &[u8]) {
     child.stdin.take().unwrap().write_all(content).unwrap();
     assert!(child.wait().unwrap().success(), "{}", path.display());
 }
+
+/// Vrai si un `flock` pris ici (ou, avec `external`, par un processus fils
+/// `flock(1)`) apparaît dans `/proc/locks` avec le bon périphérique et le bon
+/// inode. Ce n'est pas le cas dans le bac à sable de `nix build`
+/// (BUG-INTEG-00-003) : les tests de verrou se sautent alors, avec un message,
+/// au lieu d'échouer. Les assertions des tests restent intactes.
+pub fn proc_locks_show_flock(external: bool) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let dir = tempfile::Builder::new()
+        .prefix("glfos-cc-probe-")
+        .tempdir()
+        .expect("temporary directory");
+    let path = dir.path().join("probe.lock");
+    let file = std::fs::File::create(&path).unwrap();
+    let meta = file.metadata().unwrap();
+    let needle = format!(
+        "{:02x}:{:02x}:{}",
+        rustix::fs::major(meta.dev()),
+        rustix::fs::minor(meta.dev()),
+        meta.ino()
+    );
+    let mut holder = None;
+    if external {
+        holder = std::process::Command::new("bash")
+            .args([
+                "-c",
+                "exec 9>\"$1\"; flock --nonblock 9 && sleep 5",
+                "probe",
+            ])
+            .arg(&path)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .ok();
+    } else {
+        rustix::fs::flock(&file, rustix::fs::FlockOperation::NonBlockingLockExclusive).unwrap();
+    }
+    let start = std::time::Instant::now();
+    let mut seen = false;
+    while start.elapsed() < std::time::Duration::from_secs(2) {
+        let locks = std::fs::read_to_string("/proc/locks").unwrap_or_default();
+        if locks.lines().any(|l| l.contains(&needle)) {
+            seen = true;
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    if let Some(mut child) = holder {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+    seen
+}
+
+/// Saute le test (retour anticipé) si les verrous ne sont pas visibles dans
+/// `/proc/locks`.
+#[macro_export]
+macro_rules! skip_unless_locks_visible {
+    ($external:expr) => {
+        if !$crate::common::proc_locks_show_flock($external) {
+            eprintln!(
+                "/proc/locks ne montre pas les verrous (bac à sable de build ?) : test sauté"
+            );
+            return;
+        }
+    };
+}
