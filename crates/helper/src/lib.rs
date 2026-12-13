@@ -12,7 +12,6 @@
 //! | [`root`] | `RootSystem` des actions des panneaux |
 //! | [`outcome`] | codes de sortie, événement `result`, relais vers journald |
 //! | [`host`] | verrous, droits, processus, journald |
-//! | [`strict_fs`], [`interim`] | adaptateurs provisoires (voir [`interim`]) |
 //!
 //! Sécurité (§8.1) : entrée limitée en taille et revalidée en entier, aucun
 //! lien suivi, écritures atomiques, aucun shell, programmes par chemin
@@ -27,21 +26,16 @@ compile_error!(
 
 pub mod context;
 pub mod host;
-pub mod interim;
-pub mod nix_editor;
 pub mod outcome;
 pub mod rebuild;
 pub mod revalidate;
 pub mod root;
 pub mod run;
-pub mod strict_fs;
 pub mod transaction;
 
 use std::ffi::OsString;
 use std::io::Write;
-use std::sync::Arc;
 
-use glfos_core::contract::Ports;
 use glfos_core::SystemPaths;
 use glfos_panel_api::{Event, EventSink};
 
@@ -79,18 +73,12 @@ pub fn compose(env: impl Fn(&str) -> Option<OsString>) -> Context {
     let paths = if TESTING {
         SystemPaths::from_env(&env)
     } else {
-        SystemPaths::system()
+        glfos_system::paths::for_helper(false)
     };
     let host = host::SysHost {
         journal_socket: paths.resolve(std::path::Path::new("/run/systemd/journal/socket")),
     };
-    let mut ports = Ports::unimplemented(paths.clone());
-    ports.fs = Arc::new(strict_fs::StrictFs);
-    ports.nix = Arc::new(interim::CliNix::new(host.clone()));
-    ports.updates = Arc::new(interim::ProcLocksMonitor {
-        lock: paths.glf_update_lock.clone(),
-        proc_locks: paths.proc_locks.clone(),
-    });
+    let ports = glfos_system::helper_ports(paths.clone());
     let mut settings = Settings::default();
     if TESTING {
         if env(ENV_PREEVAL).is_some_and(|v| v == "skip") {
@@ -102,7 +90,7 @@ pub fn compose(env: impl Fn(&str) -> Option<OsString>) -> Context {
     }
     Context {
         ports,
-        editor: Box::new(nix_editor::GlfosNixEditor),
+        editor: Box::new(glfos_nix::editor::GlfosNixEditor),
         host: Box::new(host),
         descriptors: glfos_registry::descriptors(),
         handlers: glfos_registry::handlers(),

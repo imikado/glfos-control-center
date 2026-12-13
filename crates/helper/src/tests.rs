@@ -16,9 +16,9 @@ use glfos_registry::cores::glfos_panel_demo as demo;
 
 use crate::context::{Context, PreEvaluation, Settings};
 use crate::host::SysHost;
-use crate::nix_editor::GlfosNixEditor;
 use crate::run::{execute, Cli, Command, RecoverMode};
-use crate::strict_fs::StrictFs;
+use glfos_nix::editor::GlfosNixEditor;
+use glfos_system::fs::LocalFileSystem;
 
 // ---------------------------------------------------------------- doublures
 
@@ -180,7 +180,7 @@ impl Sandbox {
 
     fn ports(&self) -> Ports {
         let mut ports = Ports::unimplemented(self.paths.clone());
-        ports.fs = Arc::new(StrictFs);
+        ports.fs = Arc::new(LocalFileSystem::strict());
         ports.nix = Arc::new(FakeNix::default());
         ports.updates = Arc::new(FakeUpdates::default());
         ports
