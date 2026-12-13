@@ -2,9 +2,8 @@
 //! `docs/protocol/events.md`, `docs/protocol/exit-codes.md`), et relais des
 //! événements vers journald.
 
-use glfos_core::entity::HelperExit;
+use glfos_core::entity::{HelperExit, WarningRecord};
 use glfos_panel_api::{Event, EventSink, LogStream, ResultStatus};
-use serde::Serialize;
 
 use crate::host::Host;
 
@@ -115,18 +114,6 @@ impl Outcome {
             message: self.message.clone(),
         }
     }
-}
-
-/// Avertissement émis pendant l'exécution (repris dans `last-apply.json`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct WarningRecord {
-    /// Code stable.
-    pub code: String,
-    /// Message.
-    pub message: String,
-    /// Panneau concerné.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub panel: Option<String>,
 }
 
 /// Relaie les événements vers la sortie (`sink`) et journald, et garde les

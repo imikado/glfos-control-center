@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "20261213-120000-4242",
+  "state": "half_written",
+  "started": 1781351900,
+  "rebuild": "switch",
+  "fallback": false,
+  "panels": [],
+  "backup_dir": "/var/lib/glfos-control-center/backups/20261213-120000-4242",
+  "files": [],
+  "created_dirs": []
+}

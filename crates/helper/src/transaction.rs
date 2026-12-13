@@ -21,8 +21,8 @@
 use std::path::{Path, PathBuf};
 
 use glfos_core::contract::{FileKind, PortError};
+use glfos_core::entity::{DirMode, Journal, JournalFile, JournalState, JOURNAL_VERSION};
 use glfos_panel_api::{EventSink, NixosPath, RebuildMode, GLF_APPS_DIR};
-use serde::{Deserialize, Serialize};
 
 use crate::context::Context;
 use crate::revalidate::FileChange;
@@ -35,75 +35,6 @@ pub const GLF_APPS_DIR_MODE: u32 = 0o555;
 const OTHER_DIR_MODE: u32 = 0o755;
 /// Droits d'un nouveau fichier hors de `GLF-Apps/`.
 const OTHER_FILE_MODE: u32 = 0o644;
-/// Version du format du journal.
-pub const JOURNAL_VERSION: u32 = 1;
-
-/// État de la transaction enregistré dans le journal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum JournalState {
-    /// Écriture en cours : les fichiers sont peut-être à moitié écrits.
-    Writing,
-    /// Fichiers écrits, reconstruction lancée ou à lancer.
-    Written,
-}
-
-/// Fichier de la transaction.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct JournalFile {
-    /// Chemin relatif à `/etc/nixos`.
-    pub path: NixosPath,
-    /// Le fichier existait avant (copie dans le dossier de sauvegarde).
-    pub existed: bool,
-    /// Ses droits d'origine.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub mode: Option<u32>,
-    /// Nom de la copie dans le dossier de sauvegarde.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub backup: Option<String>,
-}
-
-/// Droits d'origine d'un dossier rendu temporairement inscriptible.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct DirMode {
-    /// Dossier (chemin réel).
-    pub path: PathBuf,
-    /// Droits d'origine.
-    pub mode: u32,
-}
-
-/// Journal du helper (`journal.json`). Ne contient que des chemins et des
-/// métadonnées : jamais de contenu ni de secret.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Journal {
-    /// Version du format.
-    pub version: u32,
-    /// Identifiant de l'application (aussi nom du dossier de sauvegarde).
-    pub id: String,
-    /// État.
-    pub state: JournalState,
-    /// Début (secondes Unix).
-    pub started: u64,
-    /// Mode de reconstruction demandé.
-    pub rebuild: RebuildMode,
-    /// Repli `nixos-rebuild` (fichiers de glf-update compris dans la transaction).
-    pub fallback: bool,
-    /// Panneaux du plan.
-    pub panels: Vec<String>,
-    /// Génération active au début (`/run/current-system`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub system_before: Option<PathBuf>,
-    /// Dossier de sauvegarde.
-    pub backup_dir: PathBuf,
-    /// Fichiers touchés.
-    pub files: Vec<JournalFile>,
-    /// Dossiers créés (à retirer en cas de restauration), du plus haut au plus profond.
-    pub created_dirs: Vec<PathBuf>,
-}
-
 fn port(e: PortError) -> String {
     e.to_string()
 }

@@ -11,19 +11,19 @@
 use std::time::UNIX_EPOCH;
 
 use glfos_core::entity::{decode_helper_input, HelperCommand, HelperExit, ProtocolError};
-use glfos_panel_api::{EventSink, Phase, RebuildMode, ResultStatus, SecretStore, WaitReason};
-use serde::Serialize;
+use glfos_panel_api::{EventSink, Phase, RebuildMode, SecretStore, WaitReason};
 
 use crate::context::Context;
 use crate::host::LockGuard;
-use crate::outcome::{reason, warning, Outcome, Reporter, WarningRecord};
+use crate::outcome::{reason, warning, Outcome, Reporter};
 use crate::rebuild::{
     choose_path, final_content, glf_update_args, lock_glf_update, pre_evaluate, run_glf_update,
     run_nixos_rebuild, staged_files, wait_for_glf_update, RebuildPath, RebuildResult,
 };
 use crate::revalidate::{recheck, revalidate, FileChange, Prepared};
 use crate::root::ActionRoot;
-use crate::transaction::{self, Journal, JournalState};
+use crate::transaction;
+use glfos_core::entity::{Journal, JournalState, LastApply, WarningRecord, LAST_APPLY_VERSION};
 
 /// Choix de l'utilisateur pour une application interrompue (§5.8).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,24 +86,6 @@ pub fn max_input_bytes(ctx: &Context) -> usize {
     l.max_plan_bytes + 1 + l.max_secrets * (l.max_secret_bytes * 6 + 128)
 }
 
-/// `last-apply.json` (§5.8) : lu par l'interface au lancement suivant. Aucun
-/// secret, aucun contenu de fichier.
-#[derive(Debug, Serialize)]
-struct LastApply<'a> {
-    version: u32,
-    command: &'a str,
-    finished: u64,
-    status: ResultStatus,
-    reboot_required: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    reason: Option<&'a str>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    message: Option<&'a str>,
-    exit_code: i32,
-    panels: &'a [String],
-    warnings: &'a [WarningRecord],
-}
-
 fn command_name(command: Command) -> &'static str {
     match command {
         Command::Request(c) => c.as_str(),
@@ -121,8 +103,8 @@ fn write_last_apply(
 ) -> Result<(), String> {
     transaction::ensure_state_dirs(ctx)?;
     let record = LastApply {
-        version: 1,
-        command: command_name(command),
+        version: LAST_APPLY_VERSION,
+        command: command_name(command).to_owned(),
         finished: ctx
             .ports
             .clock
@@ -131,11 +113,11 @@ fn write_last_apply(
             .map_or(0, |d| d.as_secs()),
         status: outcome.status,
         reboot_required: outcome.reboot_required,
-        reason: outcome.reason,
-        message: outcome.message.as_deref(),
+        reason: outcome.reason.map(str::to_owned),
+        message: outcome.message.clone(),
         exit_code: outcome.exit.code(),
-        panels,
-        warnings,
+        panels: panels.to_vec(),
+        warnings: warnings.to_vec(),
     };
     let bytes = serde_json::to_vec_pretty(&record).map_err(|e| e.to_string())?;
     ctx.ports

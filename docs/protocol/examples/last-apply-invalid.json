@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "command": "apply",
+  "finished_at": 1781352000,
+  "status": "success",
+  "reboot_required": false,
+  "exit_code": 0,
+  "panels": ["demo"],
+  "warnings": []
+}
