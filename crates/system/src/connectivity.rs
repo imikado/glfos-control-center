@@ -109,10 +109,9 @@ mod tests {
 
     #[test]
     fn closed_port_is_offline() {
-        let port = {
-            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-            listener.local_addr().unwrap().port()
-        };
+        // Port réservé (tcpmux, < 1024) : aucun test ne peut l'obtenir via un
+        // bind éphémère, et personne n'y écoute : refus de connexion certain.
+        let port = 1;
         let checker = ConnectivityChecker::new("127.0.0.1", port, Duration::from_secs(2));
         assert!(matches!(checker.check(), Connectivity::Offline(_)));
     }

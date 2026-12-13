@@ -363,19 +363,16 @@ mod tests {
     /// Faux `nix` : enregistre ses arguments et renvoie `output` (la vraie
     /// pré-évaluation copierait le flake dans le store : réservée à la VM).
     fn fake_nix(dir: &Path, output: &str, code: i32) -> NixCli {
-        use std::os::unix::fs::PermissionsExt;
         let sh = which("sh").unwrap();
         let nix = dir.join("nix");
-        std::fs::write(
+        crate::test_util::write_exec_script(
             &nix,
-            format!(
+            &format!(
                 "#!{}\nfor a in \"$@\"; do echo \"$a\"; done > {}/args.txt\nprintf '%s' '{output}'\nexit {code}\n",
                 sh.display(),
                 dir.display()
             ),
-        )
-        .unwrap();
-        std::fs::set_permissions(&nix, std::fs::Permissions::from_mode(0o755)).unwrap();
+        );
         NixCli::with_tools(Tools {
             nix,
             nix_instantiate: "/nonexistent".into(),
