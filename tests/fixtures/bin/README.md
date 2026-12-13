@@ -43,7 +43,7 @@ Le dossier préparé n'est supprimé qu'au code `76`, comme le vrai.
 | Variable | Effet |
 |---|---|
 | `GLFOS_CC_ROOT` | racine du bac à sable (**obligatoire** sauf pour `--capabilities`) |
-| `FAKE_GLF_UPDATE_CODE` | `0`, `1`, `2`, `75`, `76`, n'importe quel code, ou `crash` (SIGKILL après installation, sans restauration), `cut` (stdout/stderr fermés en cours de route, puis code 0), `hang` (ne se termine pas) |
+| `FAKE_GLF_UPDATE_CODE` | `0`, `1`, `2`, `75`, `76`, n'importe quel code, ou `crash` (SIGKILL après installation, sans restauration), `cut` (stdout/stderr fermés en cours de route, puis code 0), `hang` (ne se termine pas ; écrit `pid N` dans le journal des appels, puis `exec sleep` en gardant le verrou) |
 | `FAKE_GLF_UPDATE_CODES_FILE` | un code par ligne, une ligne consommée par appel (prioritaire) : `75` puis `0` pour « occupé puis succès » |
 | `FAKE_GLF_UPDATE_SLEEP` | secondes d'attente **verrou tenu** (simule une mise à jour en cours) |
 | `FAKE_GLF_UPDATE_LOCK` | autre fichier verrou |

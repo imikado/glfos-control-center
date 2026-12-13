@@ -168,7 +168,9 @@ case "$code" in
     sleep 0.2
     record "result 0 cut-output" ;;
   hang)
-    sleep 100000 ;;
+    # Même pid (exec), verrou gardé (fd 9 hérité) : le test peut le tuer.
+    record "pid $$"
+    exec sleep 100000 ;;
 esac
 
 mkdir -p -- "$(dirname -- "$state")"
