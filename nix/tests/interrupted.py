@@ -33,6 +33,8 @@ with subtest("recover restore puts /etc/nixos back as it was"):
     assert_same(original, "files differ from the state before the cut")
 
 with subtest("glf-update, killed too, first resumes its own transaction (code 6), then it works"):
+    # BUG-TEST-20-003 : le cache SQLite de nix de root peut être corrompu par la coupure.
+    machine.succeed("rm -rf /root/.cache/nix")
     code, evs = run("apply", make_plan("Recovered"))
     assert code == 6 and result(evs)["reason"] == "retry_needed", (code, evs)
     assert snapshot() == original
