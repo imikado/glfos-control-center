@@ -866,6 +866,7 @@ dependencies = [
  "glfos-panel-api",
  "glfos-panel-firewall",
  "glfos-panel-view",
+ "glfos-ui-kit",
  "gtk4",
  "libadwaita",
 ]

@@ -147,7 +147,7 @@ mod tests {
     #[test]
     fn recognition_is_by_ports_not_by_name() {
         let ssh = Rule::new("Remote login", Protocol::Tcp, PortSpec::Single(22));
-        assert_eq!(recognize(&[ssh.clone()]), ["ssh"]);
+        assert_eq!(recognize(std::slice::from_ref(&ssh)), ["ssh"]);
         let mut off = ssh;
         off.enabled = false;
         assert!(recognize(&[off]).is_empty());
@@ -155,14 +155,14 @@ mod tests {
         // HTTP / HTTPS : les deux ports, en règles séparées.
         let http = Rule::new("a", Protocol::Tcp, PortSpec::Single(80));
         let https = Rule::new("b", Protocol::Tcp, PortSpec::Single(443));
-        assert!(recognize(&[http.clone()]).is_empty());
+        assert!(recognize(std::slice::from_ref(&http)).is_empty());
         assert_eq!(recognize(&[http, https]), ["http-https"]);
     }
 
     #[test]
     fn both_presets_need_tcp_and_udp() {
         let tcp = Rule::new("t", Protocol::Tcp, PortSpec::Range(1714, 1764));
-        assert!(recognize(&[tcp.clone()]).is_empty());
+        assert!(recognize(std::slice::from_ref(&tcp)).is_empty());
         let udp = Rule::new("u", Protocol::Udp, PortSpec::Range(1714, 1764));
         assert_eq!(recognize(&[tcp, udp]), ["kde-connect"]);
         let both = Rule::new("big", Protocol::Both, PortSpec::Range(1000, 2000));

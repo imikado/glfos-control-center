@@ -492,47 +492,39 @@ mod tests {
 }
 
 #[cfg(test)]
-mod corpus_tests {
+mod rewrite_tests {
     use super::*;
     use crate::nix::{render, Model};
 
-    /// Les `firewall.nix` réels et construits du corpus (TEST-00) se lisent ;
-    /// seul `enable-trap-other-service` est refusé (attribut étranger).
+    /// Formats vus dans le corpus (nix-firewall-mngt, écrits à la main) : la
+    /// lecture suivie de la réécriture ouvre les mêmes ports, et la
+    /// réécriture est stable. Le corpus complet est couvert par `core/tests/`
+    /// (équipe Tests).
     #[test]
-    fn corpus_files_read_and_rewrite_stably() {
-        let dir =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tests/corpus/firewall");
-        let Ok(entries) = std::fs::read_dir(&dir) else {
-            return;
-        };
-        let mut seen = 0;
-        for entry in entries.flatten() {
-            let path = entry.path();
-            let name = path.file_stem().unwrap().to_string_lossy().into_owned();
-            let text = std::fs::read_to_string(&path).unwrap();
-            let parsed = parse(&text).unwrap_or_else(|e| panic!("{name}: {e}"));
-            if name == "enable-trap-other-service" {
-                assert_eq!(parsed.foreign, ["services.openssh.enable"]);
-                continue;
-            }
-            assert!(parsed.foreign.is_empty(), "{name}: {:?}", parsed.foreign);
+    fn legacy_formats_read_and_rewrite_stably() {
+        let samples = [
+            "# nfm:rule:SSH:tcp:22\n# nfm:rule:Valheim:both:2456-2458\n{ lib, config, pkgs, ... }:\n\n{\n  networking.firewall = {\n    enable = true;\n    allowedTCPPorts = [ 22 3000 ];\n    allowedUDPPorts = [  ];\n    allowedTCPPortRanges = [\n      { from = 2456; to = 2458; }\n    ];\n    allowedUDPPortRanges = [\n      { from = 2456; to = 2458; }\n    ];\n    trustedInterfaces = [ \"virbr0\" ];\n  };\n}\n",
+            "{ lib, config, pkgs, ... }:\n{\n  networking.firewall.enable = true;\n  networking.firewall.allowedTCPPorts = [\n    22    # ssh\n    53317 # localsend\n  ];\n  networking.firewall.allowedUDPPortRanges = [ { from = 60000; to = 61000; } ];\n  networking.firewall.trustedInterfaces = [\n    \"virbr0\"\n    \"br0\"\n  ];\n}\n",
+            "{ ... }:\n{ networking.firewall = { enable = false; allowedTCPPorts = [ 80 443 8080 ]; allowedUDPPorts = [ 53 ]; }; }\n",
+            "{ ... }: { }\n",
+        ];
+        for source in samples {
+            let parsed = parse(source).unwrap();
+            assert!(parsed.foreign.is_empty(), "{source}");
             let model = Model {
                 enable: parsed.effective.enable,
                 rules: rebuild_rules(&parsed.effective, &parsed.names),
                 trusted: parsed.effective.trusted.clone(),
             };
-            // Mêmes ports ouverts après réécriture, puis relecture stable.
             let rewritten = render(&model.effective());
             let again = parse(&rewritten).unwrap();
-            assert_eq!(again.effective, parsed.effective.canonical(), "{name}");
+            assert_eq!(again.effective, parsed.effective.canonical(), "{source}");
             let model2 = Model {
                 enable: again.effective.enable,
-                rules: model.rules.clone(),
+                rules: rebuild_rules(&again.effective, &parsed.names),
                 trusted: again.effective.trusted.clone(),
             };
-            assert_eq!(render(&model2.effective()), rewritten, "{name}");
-            seen += 1;
+            assert_eq!(render(&model2.effective()), rewritten, "{source}");
         }
-        assert!(seen >= 10, "corpus lu : {seen}");
     }
 }

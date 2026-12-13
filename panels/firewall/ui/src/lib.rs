@@ -1,10 +1,9 @@
 //! Panneau « Firewall » (`firewall`) : pages GTK (`PanelView`, §4.3).
 //!
-//! Généré par `cargo xtask new-panel`. La page d'accueil ne fait que
-//! **disposer** les pages des fonctionnalités (§4.8) ; chaque fonctionnalité
-//! a son module, du même nom que dans la crate `core`.
+//! La page d'accueil ne fait que **disposer** les pages des fonctionnalités
+//! (§4.8) ; chaque fonctionnalité a son module, du même nom que dans la crate
+//! `core`.
 
-mod global;
 mod interfaces;
 mod presets;
 mod rules;
@@ -18,20 +17,29 @@ use glfos_panel_api::{Availability, PanelBackend};
 use glfos_panel_firewall::Backend;
 use glfos_panel_view::{PanelView, ViewContext};
 
+/// Rafraîchit toutes les pages du panneau (une page qui en modifie une autre,
+/// par exemple les presets qui ajoutent des règles).
+pub(crate) type RefreshAll = Rc<dyn Fn()>;
+
 /// Page d'une fonctionnalité, disposée par la page d'accueil.
-trait FeatureGroup {
-    /// Groupe de lignes de la fonctionnalité.
-    fn widget(&self) -> adw::PreferencesGroup;
+pub(crate) trait FeatureGroup {
+    /// Groupes de lignes de la fonctionnalité, dans l'ordre d'affichage.
+    fn widgets(&self) -> Vec<adw::PreferencesGroup>;
     /// Met à jour les widgets d'après le backend.
     fn refresh(&self);
 }
 
+type Groups = Rc<RefCell<Vec<Box<dyn FeatureGroup>>>>;
+
 /// Pages de toutes les fonctionnalités, dans l'ordre d'affichage.
-fn groups(backend: &Rc<RefCell<Backend>>, ctx: &ViewContext) -> Vec<Box<dyn FeatureGroup>> {
+fn groups(
+    backend: &Rc<RefCell<Backend>>,
+    ctx: &ViewContext,
+    refresh_all: &RefreshAll,
+) -> Vec<Box<dyn FeatureGroup>> {
     vec![
-        global::group(backend, ctx),
-        rules::group(backend, ctx),
-        presets::group(backend, ctx),
+        rules::group(backend, ctx, refresh_all),
+        presets::group(backend, ctx, refresh_all),
         interfaces::group(backend, ctx),
         // xtask:groups (cargo xtask new-feature)
     ]
@@ -42,7 +50,7 @@ pub fn view(backend: Rc<RefCell<Backend>>) -> Box<dyn PanelView> {
     Box::new(HomeView {
         backend,
         status: RefCell::new(None),
-        groups: RefCell::new(Vec::new()),
+        groups: Rc::new(RefCell::new(Vec::new())),
     })
 }
 
@@ -50,22 +58,33 @@ pub fn view(backend: Rc<RefCell<Backend>>) -> Box<dyn PanelView> {
 struct HomeView {
     backend: Rc<RefCell<Backend>>,
     status: RefCell<Option<adw::Banner>>,
-    groups: RefCell<Vec<Box<dyn FeatureGroup>>>,
+    groups: Groups,
 }
 
 impl PanelView for HomeView {
     fn build(&self, ctx: &ViewContext) -> gtk::Widget {
         let status = adw::Banner::new("");
         let page = adw::PreferencesPage::new();
-        let groups = groups(&self.backend, ctx);
-        for group in &groups {
-            page.add(&group.widget());
+        let weak = Rc::downgrade(&self.groups);
+        let refresh_all: RefreshAll = Rc::new(move || {
+            if let Some(groups) = weak.upgrade() {
+                for group in groups.borrow().iter() {
+                    group.refresh();
+                }
+            }
+        });
+        let built = groups(&self.backend, ctx, &refresh_all);
+        for group in &built {
+            for widget in group.widgets() {
+                page.add(&widget);
+            }
         }
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content.append(&status);
         content.append(&page);
+        page.set_vexpand(true);
         *self.status.borrow_mut() = Some(status);
-        *self.groups.borrow_mut() = groups;
+        *self.groups.borrow_mut() = built;
         self.refresh();
         content.upcast()
     }

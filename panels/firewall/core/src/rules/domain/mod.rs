@@ -113,8 +113,8 @@ mod tests {
         let a = rule("A", Protocol::Tcp, PortSpec::Single(22));
         let b = rule("B", Protocol::Tcp, PortSpec::Single(22));
         let c = rule("C", Protocol::Udp, PortSpec::Single(22));
-        assert!(validate_against(&b, &[a.clone()]).is_err());
-        assert!(validate_against(&c, &[a.clone()]).is_ok());
+        assert!(validate_against(&b, std::slice::from_ref(&a)).is_err());
+        assert!(validate_against(&c, std::slice::from_ref(&a)).is_ok());
         let settings = RulesSettings {
             enable: true,
             items: vec![a, b, c],
