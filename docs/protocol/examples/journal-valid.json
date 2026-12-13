@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "20261213-120000-4242",
+  "state": "written",
+  "started": 1781351900,
+  "rebuild": "switch",
+  "fallback": false,
+  "panels": ["demo"],
+  "system_before": "/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nixos-system-glf-26.05",
+  "backup_dir": "/var/lib/glfos-control-center/backups/20261213-120000-4242",
+  "files": [
+    {
+      "path": "customConfig/GLF-Apps/demo.nix",
+      "existed": false
+    },
+    {
+      "path": "customConfig/default.nix",
+      "existed": true,
+      "mode": 420,
+      "backup": "0001"
+    }
+  ],
+  "created_dirs": ["/etc/nixos/customConfig/GLF-Apps"]
+}

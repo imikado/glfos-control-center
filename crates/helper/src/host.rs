@@ -6,20 +6,107 @@
 
 use std::any::Any;
 use std::ffi::OsString;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::os::fd::OwnedFd;
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::UnixDatagram;
-use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
-use std::sync::mpsc;
-use std::time::{Duration, Instant};
+use std::path::{Component, Path, PathBuf};
+use std::time::Duration;
 
 use glfos_core::contract::PortError;
 use glfos_panel_api::{CommandOutput, LogStream};
-use rustix::fs::{FlockOperation, Mode, OFlags};
+use glfos_system::command::{self, CommandSpec, OutputStream};
+use rustix::fs::{FlockOperation, Mode, OFlags, CWD};
 use rustix::io::Errno;
 
-use crate::strict_fs::{errno, io_error, open_nofollow, open_parent};
+// ----- ouvertures sans lien symbolique (verrous, droits, dossiers privés)
+
+/// Message des erreurs dues à un lien symbolique.
+const SYMLINK_REFUSED: &str = "symbolic link refused";
+
+const DIR_FLAGS: OFlags = OFlags::RDONLY
+    .union(OFlags::DIRECTORY)
+    .union(OFlags::NOFOLLOW)
+    .union(OFlags::CLOEXEC);
+
+fn errno(path: &Path, e: Errno) -> PortError {
+    let message = if e == Errno::LOOP || e == Errno::NOTDIR {
+        format!("{SYMLINK_REFUSED} or not a directory ({e})")
+    } else {
+        e.to_string()
+    };
+    PortError::Io {
+        path: path.to_owned(),
+        message,
+    }
+}
+
+fn io_error(path: &Path, e: std::io::Error) -> PortError {
+    PortError::Io {
+        path: path.to_owned(),
+        message: e.to_string(),
+    }
+}
+
+/// Composants normaux d'un chemin absolu ; refuse `..` et les chemins relatifs.
+fn components(path: &Path) -> Result<Vec<&std::ffi::OsStr>, PortError> {
+    if !path.is_absolute() {
+        return Err(PortError::Other(format!(
+            "{}: absolute path expected",
+            path.display()
+        )));
+    }
+    let mut out = Vec::new();
+    for c in path.components() {
+        match c {
+            Component::RootDir | Component::CurDir => {}
+            Component::Normal(part) => out.push(part),
+            _ => {
+                return Err(PortError::Other(format!(
+                    "{}: '..' refused",
+                    path.display()
+                )))
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// Dossier parent ouvert sans suivre de lien, et nom du dernier composant.
+/// `Ok(None)` si un dossier intermédiaire n'existe pas.
+fn open_parent(path: &Path) -> Result<Option<(OwnedFd, PathBuf)>, PortError> {
+    let parts = components(path)?;
+    let Some((name, dirs)) = parts.split_last() else {
+        return Err(PortError::Other("the root directory is not a file".into()));
+    };
+    let mut dir =
+        rustix::fs::openat(CWD, "/", DIR_FLAGS, Mode::empty()).map_err(|e| errno(path, e))?;
+    for part in dirs {
+        dir = match rustix::fs::openat(&dir, *part, DIR_FLAGS, Mode::empty()) {
+            Ok(fd) => fd,
+            Err(Errno::NOENT) => return Ok(None),
+            Err(e) => return Err(errno(path, e)),
+        };
+    }
+    Ok(Some((dir, PathBuf::from(name))))
+}
+
+/// Ouvre un fichier ou un dossier existant sans suivre de lien (`None` s'il
+/// n'existe pas).
+fn open_nofollow(path: &Path, flags: OFlags) -> Result<Option<OwnedFd>, PortError> {
+    let Some((parent, name)) = open_parent(path)? else {
+        return Ok(None);
+    };
+    match rustix::fs::openat(
+        &parent,
+        &name,
+        flags | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::empty(),
+    ) {
+        Ok(fd) => Ok(Some(fd)),
+        Err(Errno::NOENT) => Ok(None),
+        Err(e) => Err(errno(path, e)),
+    }
+}
 
 /// Verrou tenu tant que la valeur vit.
 pub struct LockGuard(#[allow(dead_code)] Box<dyn Any>);
@@ -60,9 +147,6 @@ pub trait Host {
 
     /// Supprime une arborescence (sans suivre de lien) ; pas d'erreur si absente.
     fn remove_tree(&self, path: &Path) -> Result<(), PortError>;
-
-    /// Copie l'arborescence `src` dans `dst` (créé), liens copiés tels quels.
-    fn copy_tree(&self, src: &Path, dst: &Path) -> Result<(), PortError>;
 
     /// Lance `program` (chemin absolu) et relaie chaque ligne de sa sortie,
     /// sans délai (reconstruction). Renvoie le code de sortie (`None` : signal).
@@ -111,40 +195,6 @@ fn open_fd(path: &Path) -> Result<std::os::fd::OwnedFd, PortError> {
     open_nofollow(path, OFlags::RDONLY)?.ok_or_else(|| PortError::Io {
         path: path.to_owned(),
         message: "no such file or directory".into(),
-    })
-}
-
-fn spawn_error(program: &Path, e: std::io::Error) -> PortError {
-    if e.kind() == std::io::ErrorKind::NotFound {
-        PortError::Unavailable(program.display().to_string())
-    } else {
-        io_error(program, e)
-    }
-}
-
-/// Relaie les lignes de `reader` sur `tx`.
-fn forward<R: Read + Send + 'static>(
-    reader: R,
-    stream: LogStream,
-    tx: mpsc::Sender<(LogStream, Vec<u8>)>,
-) -> std::thread::JoinHandle<()> {
-    std::thread::spawn(move || {
-        let mut reader = BufReader::new(reader);
-        let mut line = Vec::new();
-        loop {
-            line.clear();
-            match reader.read_until(b'\n', &mut line) {
-                Ok(0) | Err(_) => break,
-                Ok(_) => {
-                    while line.last().is_some_and(|b| *b == b'\n' || *b == b'\r') {
-                        line.pop();
-                    }
-                    if tx.send((stream, line.clone())).is_err() {
-                        break;
-                    }
-                }
-            }
-        }
     })
 }
 
@@ -219,64 +269,21 @@ impl Host for SysHost {
         }
     }
 
-    fn copy_tree(&self, src: &Path, dst: &Path) -> Result<(), PortError> {
-        let meta = std::fs::symlink_metadata(src).map_err(|e| io_error(src, e))?;
-        if meta.file_type().is_symlink() {
-            let target = std::fs::read_link(src).map_err(|e| io_error(src, e))?;
-            return std::os::unix::fs::symlink(target, dst).map_err(|e| io_error(dst, e));
-        }
-        if meta.is_dir() {
-            std::fs::create_dir(dst).map_err(|e| io_error(dst, e))?;
-            let mut entries: Vec<_> = std::fs::read_dir(src)
-                .map_err(|e| io_error(src, e))?
-                .collect::<Result<_, _>>()
-                .map_err(|e| io_error(src, e))?;
-            entries.sort_by_key(|e| e.file_name());
-            for entry in entries {
-                self.copy_tree(&entry.path(), &dst.join(entry.file_name()))?;
-            }
-            let mode = meta.permissions().mode() | 0o700;
-            return std::fs::set_permissions(dst, std::fs::Permissions::from_mode(mode))
-                .map_err(|e| io_error(dst, e));
-        }
-        if meta.is_file() {
-            std::fs::copy(src, dst).map_err(|e| io_error(dst, e))?;
-            let mode = meta.permissions().mode() | 0o600;
-            return std::fs::set_permissions(dst, std::fs::Permissions::from_mode(mode))
-                .map_err(|e| io_error(dst, e));
-        }
-        Ok(())
-    }
-
     fn run_streaming(
         &self,
         program: &Path,
         args: &[OsString],
         on_line: &mut dyn FnMut(LogStream, &str),
     ) -> Result<Option<i32>, PortError> {
-        let mut child = Command::new(program)
-            .args(args)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .map_err(|e| spawn_error(program, e))?;
-        let (tx, rx) = mpsc::channel();
-        let mut readers = Vec::new();
-        if let Some(out) = child.stdout.take() {
-            readers.push(forward(out, LogStream::Stdout, tx.clone()));
-        }
-        if let Some(err) = child.stderr.take() {
-            readers.push(forward(err, LogStream::Stderr, tx.clone()));
-        }
-        drop(tx);
-        for (stream, line) in rx {
-            on_line(stream, &String::from_utf8_lossy(&line));
-        }
-        for reader in readers {
-            let _ = reader.join();
-        }
-        let status = child.wait().map_err(|e| io_error(program, e))?;
+        // Sans délai : une reconstruction peut durer longtemps (§5.8).
+        let spec = CommandSpec::new(program).args(args).timeout(None);
+        let status = command::run_streaming(spec, &mut |stream, line| {
+            let stream = match stream {
+                OutputStream::Stdout => LogStream::Stdout,
+                OutputStream::Stderr => LogStream::Stderr,
+            };
+            on_line(stream, line);
+        })?;
         Ok(status.code())
     }
 
@@ -287,57 +294,16 @@ impl Host for SysHost {
         stdin: Option<&[u8]>,
         timeout: Duration,
     ) -> Result<CommandOutput, PortError> {
-        let mut child = Command::new(program)
-            .args(args)
-            .stdin(if stdin.is_some() {
-                Stdio::piped()
-            } else {
-                Stdio::null()
-            })
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .map_err(|e| spawn_error(program, e))?;
-        if let (Some(input), Some(mut pipe)) = (stdin, child.stdin.take()) {
-            // Erreur ignorée : un programme qui ne lit pas son entrée est
-            // jugé sur son code de sortie.
-            let _ = pipe.write_all(input);
+        let mut spec = CommandSpec::new(program).args(args).timeout(Some(timeout));
+        if let Some(input) = stdin {
+            spec = spec.stdin_bytes(input);
         }
-        let (tx, rx) = mpsc::channel();
-        let mut readers = Vec::new();
-        if let Some(out) = child.stdout.take() {
-            readers.push(forward(out, LogStream::Stdout, tx.clone()));
-        }
-        if let Some(err) = child.stderr.take() {
-            readers.push(forward(err, LogStream::Stderr, tx.clone()));
-        }
-        drop(tx);
-        let deadline = Instant::now() + timeout;
-        let mut output = CommandOutput::default();
-        loop {
-            match rx.recv_timeout(Duration::from_millis(50)) {
-                Ok((stream, mut line)) => {
-                    line.push(b'\n');
-                    match stream {
-                        LogStream::Stderr => output.stderr.extend(line),
-                        _ => output.stdout.extend(line),
-                    }
-                }
-                Err(mpsc::RecvTimeoutError::Disconnected) => break,
-                Err(mpsc::RecvTimeoutError::Timeout) => {}
-            }
-            if Instant::now() > deadline {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(PortError::Timeout(program.display().to_string()));
-            }
-        }
-        for reader in readers {
-            let _ = reader.join();
-        }
-        let status = child.wait().map_err(|e| io_error(program, e))?;
-        output.status = status.code();
-        Ok(output)
+        let out = command::run(spec)?;
+        Ok(CommandOutput {
+            status: out.status.code(),
+            stdout: out.stdout,
+            stderr: out.stderr,
+        })
     }
 
     fn is_executable(&self, path: &Path) -> bool {
@@ -442,7 +408,7 @@ mod tests {
             )
             .unwrap();
         assert!(out.success());
-        assert_eq!(out.stdout, b"secret\n");
+        assert_eq!(out.stdout, b"secret");
         let slow = host().run_capture(
             sh,
             &["-c".into(), "sleep 5".into()],

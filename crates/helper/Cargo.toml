@@ -31,15 +31,17 @@ glfos-nix.workspace = true
 glfos-panel-api.workspace = true
 # Registre sans GTK : le helper ne doit jamais dépendre de GTK (§4.2, §4.7).
 glfos-registry.workspace = true
+# Adaptateurs système partagés avec l'interface (ports, copie, programmes).
+glfos-system.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 # Appels système sûrs (openat + O_NOFOLLOW, fchmod, fchown, flock, getuid),
 # sans `unsafe` dans le dépôt (lint `unsafe_code = "deny"`). Même version que
 # glfos-system (IMPL-02). Licence Apache-2.0 / MIT.
 rustix = { version = "1.1", features = ["fs", "process"] }
-
-[dev-dependencies]
-# Bacs à sable des tests internes. Licence Apache-2.0 / MIT.
+# Dossiers de travail privés du helper root : nom aléatoire, création
+# exclusive en 0700 (BUG-INTEG-00-002) ; aussi bacs à sable des tests.
+# Licence Apache-2.0 / MIT, déjà dans le graphe (glfos-system).
 tempfile = "3"
 
 [lints]

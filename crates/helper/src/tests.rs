@@ -16,9 +16,9 @@ use glfos_registry::cores::glfos_panel_demo as demo;
 
 use crate::context::{Context, PreEvaluation, Settings};
 use crate::host::SysHost;
-use crate::nix_editor::GlfosNixEditor;
 use crate::run::{execute, Cli, Command, RecoverMode};
-use crate::strict_fs::StrictFs;
+use glfos_nix::editor::GlfosNixEditor;
+use glfos_system::fs::LocalFileSystem;
 
 // ---------------------------------------------------------------- doublures
 
@@ -180,7 +180,7 @@ impl Sandbox {
 
     fn ports(&self) -> Ports {
         let mut ports = Ports::unimplemented(self.paths.clone());
-        ports.fs = Arc::new(StrictFs);
+        ports.fs = Arc::new(LocalFileSystem::strict());
         ports.nix = Arc::new(FakeNix::default());
         ports.updates = Arc::new(FakeUpdates::default());
         ports
@@ -814,5 +814,59 @@ fn shipped_build_ignores_sandbox_variables() {
     } else {
         assert!(!ctx.ports.paths.is_sandboxed());
         assert_eq!(ctx.settings.pre_evaluation, PreEvaluation::Run);
+    }
+}
+
+// ------------------------------------------------ BUG-INTEG-00-002 (sécurité)
+
+#[test]
+fn preevaluation_workdir_is_random_private_and_owned() {
+    use std::os::unix::fs::MetadataExt;
+    let sb = Sandbox::new(true);
+    let ctx = sb.ctx();
+    let a = crate::rebuild::private_workdir(&ctx, "preeval-").unwrap();
+    let b = crate::rebuild::private_workdir(&ctx, "preeval-").unwrap();
+    assert_ne!(a.path(), b.path());
+    assert_eq!(a.path().parent(), Some(sb.paths.run_dir.as_path()));
+    assert!(!a
+        .path()
+        .to_string_lossy()
+        .contains(&std::process::id().to_string()));
+    let meta = std::fs::symlink_metadata(a.path()).unwrap();
+    assert_eq!(meta.mode() & 0o7777, 0o700);
+    assert_eq!(meta.uid(), crate::host::Host::uid(&host()));
+}
+
+#[test]
+fn preevaluation_refuses_a_parent_writable_by_others() {
+    use std::os::unix::fs::PermissionsExt;
+    let sb = Sandbox::new(true);
+    let ctx = sb.ctx();
+    std::fs::create_dir_all(&sb.paths.run_dir).unwrap();
+    std::fs::set_permissions(&sb.paths.run_dir, std::fs::Permissions::from_mode(0o777)).unwrap();
+    assert!(crate::rebuild::private_workdir(&ctx, "preeval-").is_err());
+}
+
+#[test]
+fn symlinks_prepared_at_the_old_predictable_paths_are_harmless() {
+    let sb = Sandbox::new(true);
+    let decoy = sb._tmp.path().join("decoy");
+    std::fs::create_dir_all(&decoy).unwrap();
+    let pid = std::process::id();
+    std::fs::create_dir_all(&sb.paths.run_dir).unwrap();
+    let old_run = sb.paths.run_dir.join(format!("preeval-{pid}"));
+    std::os::unix::fs::symlink(&decoy, &old_run).unwrap();
+    let old_tmp = std::env::temp_dir().join(format!("glfos-cc-preeval-{pid}"));
+    let planted = std::os::unix::fs::symlink(&decoy, &old_tmp).is_ok();
+    for dry_run in [true, false] {
+        let mut ctx = sb.ctx();
+        ctx.settings.pre_evaluation = PreEvaluation::Run;
+        let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+        let (exit, events) = run(&ctx, &request, &secrets, dry_run);
+        assert_eq!(exit, HelperExit::Success, "{events:#?}");
+    }
+    assert_eq!(std::fs::read_dir(&decoy).unwrap().count(), 0);
+    if planted {
+        let _ = std::fs::remove_file(&old_tmp);
     }
 }

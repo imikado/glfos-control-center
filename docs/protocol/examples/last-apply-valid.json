@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "command": "apply",
+  "finished": 1781352000,
+  "status": "success",
+  "reboot_required": false,
+  "exit_code": 0,
+  "panels": ["demo"],
+  "warnings": [
+    {
+      "code": "action_failed",
+      "message": "write_marker failed: exit code 1",
+      "panel": "demo"
+    }
+  ]
+}

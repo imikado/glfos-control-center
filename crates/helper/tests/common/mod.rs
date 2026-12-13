@@ -17,16 +17,16 @@ use glfos_core::entity::{encode_helper_input, ApplyRequest, HelperCommand, Helpe
 use glfos_core::usecase::{self, PanelSubmission};
 use glfos_core::SystemPaths;
 use glfos_helper::host::SysHost;
-use glfos_helper::interim::ProcLocksMonitor;
-use glfos_helper::nix_editor::GlfosNixEditor;
-use glfos_helper::strict_fs::StrictFs;
 use glfos_helper::{execute, Cli, Command, Context, PreEvaluation, Settings};
+use glfos_nix::editor::GlfosNixEditor;
 use glfos_panel_api::secrecy::SecretString;
 use glfos_panel_api::{
     Contribution, Event, ExpectedFile, FileOp, NixosPath, RebuildMode, ResultStatus, Secret,
     SecretId, VecEventSink,
 };
 use glfos_registry::cores::glfos_panel_demo as demo;
+use glfos_system::fs::LocalFileSystem;
+use glfos_system::update_monitor::GlfUpdateMonitor;
 
 pub const FLAKE: &str =
     "# GLF-FLAKE-SCHEMA: 2\n{ outputs = { ... }: { nixosConfigurations.\"GLF-OS\" = { }; }; }\n";
@@ -200,12 +200,9 @@ impl Sandbox {
 
     pub fn ports(&self) -> Ports {
         let mut ports = Ports::unimplemented(self.paths.clone());
-        ports.fs = Arc::new(StrictFs);
+        ports.fs = Arc::new(LocalFileSystem::strict());
         ports.nix = Arc::new(PathNix);
-        ports.updates = Arc::new(ProcLocksMonitor {
-            lock: self.paths.glf_update_lock.clone(),
-            proc_locks: self.paths.proc_locks.clone(),
-        });
+        ports.updates = Arc::new(GlfUpdateMonitor::new(&self.paths));
         ports
     }
 
