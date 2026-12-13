@@ -372,6 +372,28 @@ fn failing_code(code: i32, exit: HelperExit, reason: &str) {
 }
 
 #[test]
+fn failed_after_rebuild_action_is_a_warning() {
+    let sb = Sandbox::new(true);
+    // Le marqueur ne peut pas être écrit : un dossier occupe son chemin.
+    let marker = sb.paths.resolve(Path::new(demo::privileged::MARKER_FILE));
+    std::fs::create_dir_all(&marker).unwrap();
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
+    // La configuration est appliquée et gardée (§5.8) ; l'échec est signalé.
+    assert_eq!(exit, HelperExit::Success, "{events:#?}");
+    assert_eq!(result(&events).0, ResultStatus::Success);
+    assert!(events.iter().any(|e| matches!(
+        e,
+        Event::Warning { code, panel, .. }
+            if code == "action_failed" && panel.as_deref() == Some("demo")
+    )));
+    assert!(sb.read("customConfig/GLF-Apps/demo/demo.nix").is_some());
+    assert!(!sb.paths.journal().exists());
+    let last = std::fs::read_to_string(sb.paths.last_apply()).unwrap();
+    assert!(last.contains("action_failed"));
+}
+
+#[test]
 fn glf_update_failure_restores_our_files() {
     failing_code(1, HelperExit::Failed, "rebuild_failed");
 }
