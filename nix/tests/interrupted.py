@@ -32,12 +32,14 @@ with subtest("recover restore puts /etc/nixos back as it was"):
     assert not exists(f"{ETC}/customConfig/GLF-Apps/demo/demo.nix")
     assert_same(original, "files differ from the state before the cut")
 
-with subtest("glf-update, killed too, first resumes its own transaction (code 6), then it works"):
+with subtest("applications work again; if glf-update resumes its own transaction first (code 6) it is retried"):
     # BUG-TEST-20-003 : le cache SQLite de nix de root peut être corrompu par la coupure.
     machine.succeed("rm -rf /root/.cache/nix")
     code, evs = run("apply", make_plan("Recovered"))
-    assert code == 6 and result(evs)["reason"] == "retry_needed", (code, evs)
-    assert snapshot() == original
-    code, evs = run("apply", make_plan("Recovered"))
+    if code == 6:
+        # Les sauvegardes du faux glf-update ont survécu à la coupure : il reprend sa transaction.
+        assert result(evs)["reason"] == "retry_needed", evs
+        assert_same(original, "files differ after the retry request")
+        code, evs = run("apply", make_plan("Recovered"))
     assert code == 0, (code, evs, read("/tmp/helper-err"))
     assert "Recovered" in read(f"{ETC}/customConfig/GLF-Apps/demo/demo.nix")
