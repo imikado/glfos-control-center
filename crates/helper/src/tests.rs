@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use glfos_core::contract::{NixEvaluator, PortError, Ports, UpdateMonitor, UpdateStatus};
 use glfos_core::entity::{encode_helper_input, ApplyRequest, HelperCommand, HelperExit};
-use glfos_core::usecase::{self, NixEditor};
+use glfos_core::usecase;
 use glfos_core::SystemPaths;
 use glfos_panel_api::secrecy::SecretString;
 use glfos_panel_api::{Event, PanelBackend, ResultStatus, Secret, VecEventSink, WaitReason};
@@ -16,6 +16,7 @@ use glfos_registry::cores::glfos_panel_demo as demo;
 
 use crate::context::{Context, PreEvaluation, Settings};
 use crate::host::SysHost;
+use crate::nix_editor::GlfosNixEditor;
 use crate::run::{execute, Cli, Command, RecoverMode};
 use crate::strict_fs::StrictFs;
 
@@ -73,52 +74,6 @@ impl UpdateMonitor for FakeUpdates {
     }
     fn status(&self) -> Result<UpdateStatus, PortError> {
         Ok(UpdateStatus::default())
-    }
-}
-
-/// Édition Nix textuelle, suffisante pour les fichiers du bac à sable.
-struct TextEditor;
-
-impl NixEditor for TextEditor {
-    fn render_index(&self, modules: &[String]) -> Result<String, String> {
-        Ok(format!(
-            "# glfos-control-center: panel=glf-apps version=1\n{{ ... }}:\n{{\n  imports = [ {} ];\n}}\n",
-            modules.join(" ")
-        ))
-    }
-    fn has_import(&self, source: &str, import: &str) -> Result<bool, String> {
-        Ok(source
-            .lines()
-            .any(|l| l.contains("imports") && l.split_whitespace().any(|w| w == import)))
-    }
-    fn add_import(&self, source: &str, import: &str) -> Result<String, String> {
-        if self.has_import(source, import)? {
-            return Ok(source.to_owned());
-        }
-        if source.contains("imports = [") {
-            return Ok(source.replacen("imports = [", &format!("imports = [ {import}"), 1));
-        }
-        let at = source.find("{\n").ok_or("no attrset")? + 2;
-        Ok(format!(
-            "{}  imports = [ {import} ];\n{}",
-            &source[..at],
-            &source[at..]
-        ))
-    }
-    fn remove_import(&self, source: &str, import: &str) -> Result<String, String> {
-        Ok(source.replace(&format!(" {import}"), ""))
-    }
-    fn replace_region(&self, _: &str, _: &str, _: &str) -> Result<String, String> {
-        Err("no region".into())
-    }
-    fn remove_block(&self, _: &str, _: &str) -> Result<String, String> {
-        Err("no block".into())
-    }
-    fn flake_configuration(&self, _: &str) -> String {
-        "GLF-OS".into()
-    }
-    fn flake_schema_supported(&self, flake: &str) -> bool {
-        flake.starts_with("# GLF-FLAKE-SCHEMA: 2")
     }
 }
 
@@ -239,7 +194,7 @@ impl Sandbox {
         };
         Context {
             ports: self.ports(),
-            editor: Box::new(TextEditor),
+            editor: Box::new(GlfosNixEditor),
             host: Box::new(host()),
             descriptors: glfos_registry::descriptors(),
             handlers: glfos_registry::handlers(),
@@ -262,7 +217,7 @@ impl Sandbox {
         let wiring = usecase::read_wiring(ports.fs.as_ref(), &self.paths, &descriptors).unwrap();
         let submissions =
             usecase::collect([backend as &dyn PanelBackend], &Default::default()).unwrap();
-        let plan = usecase::assemble(submissions, &descriptors, &wiring, &TextEditor).unwrap();
+        let plan = usecase::assemble(submissions, &descriptors, &wiring, &GlfosNixEditor).unwrap();
         usecase::validate_plan(
             &plan.plan,
             &usecase::Whitelist::new(&descriptors),

@@ -28,6 +28,7 @@ compile_error!(
 pub mod context;
 pub mod host;
 pub mod interim;
+pub mod nix_editor;
 pub mod outcome;
 pub mod rebuild;
 pub mod revalidate;
@@ -101,7 +102,7 @@ pub fn compose(env: impl Fn(&str) -> Option<OsString>) -> Context {
     }
     Context {
         ports,
-        editor: Box::new(interim::UnavailableEditor),
+        editor: Box::new(nix_editor::GlfosNixEditor),
         host: Box::new(host),
         descriptors: glfos_registry::descriptors(),
         handlers: glfos_registry::handlers(),

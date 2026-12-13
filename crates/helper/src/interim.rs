@@ -1,22 +1,17 @@
-//! Adaptateurs **provisoires** du helper, en attendant la fusion des
-//! branches `impl-01` (`glfos-nix`) et `impl-02` (`glfos-system`).
+//! Adaptateurs **provisoires** du helper, en attendant la fusion de la
+//! branche `impl-02` (`glfos-system`).
 //!
 //! | Ici | Remplacé par |
 //! |---|---|
 //! | [`CliNix`] | `glfos_system::nix_eval::NixCli` |
 //! | [`ProcLocksMonitor`] | `glfos_system::update_monitor::GlfUpdateMonitor` |
-//! | [`UnavailableEditor`] | adaptateur de `NixEditor` au-dessus de `glfos-nix` |
 //! | [`crate::strict_fs::StrictFs`] | `glfos_system::fs::LocalFileSystem::strict()` |
 //!
-//! Tant que [`UnavailableEditor`] est en place, un plan qui ajoute l'import
-//! `./GLF-Apps`, édite une région ou écrit dans `GLF-Apps/` est refusé :
-//! le helper ne fait jamais d'édition Nix approximative en root.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use glfos_core::contract::{NixEvaluator, PortError, RunningUpdate, UpdateMonitor, UpdateStatus};
-use glfos_core::usecase::NixEditor;
 
 use crate::host::{Host, SysHost};
 
@@ -168,56 +163,6 @@ impl UpdateMonitor for ProcLocksMonitor {
     }
 }
 
-/// Édition Nix indisponible tant que `glfos-nix` n'est pas fusionnée.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct UnavailableEditor;
-
-const NO_EDITOR: &str = "Nix editing is not available in this build (glfos-nix not wired yet)";
-
-impl NixEditor for UnavailableEditor {
-    fn render_index(&self, _: &[String]) -> Result<String, String> {
-        Err(NO_EDITOR.into())
-    }
-    fn has_import(&self, _: &str, _: &str) -> Result<bool, String> {
-        Err(NO_EDITOR.into())
-    }
-    fn add_import(&self, _: &str, _: &str) -> Result<String, String> {
-        Err(NO_EDITOR.into())
-    }
-    fn remove_import(&self, _: &str, _: &str) -> Result<String, String> {
-        Err(NO_EDITOR.into())
-    }
-    fn replace_region(&self, _: &str, _: &str, _: &str) -> Result<String, String> {
-        Err(NO_EDITOR.into())
-    }
-    fn remove_block(&self, _: &str, _: &str) -> Result<String, String> {
-        Err(NO_EDITOR.into())
-    }
-    fn flake_configuration(&self, flake: &str) -> String {
-        // Même règle que glf-update : première ligne qui contient
-        // `nixosConfigurations.`, nom éventuellement entre guillemets.
-        flake
-            .lines()
-            .find_map(|l| l.split("nixosConfigurations.").nth(1))
-            .map(|rest| {
-                let rest = rest.trim_start();
-                match rest.strip_prefix('"') {
-                    Some(q) => q.split('"').next().unwrap_or("").to_owned(),
-                    None => rest
-                        .split(|c: char| !(c.is_alphanumeric() || c == '-' || c == '_'))
-                        .next()
-                        .unwrap_or("")
-                        .to_owned(),
-                }
-            })
-            .filter(|n| !n.is_empty())
-            .unwrap_or_else(|| "GLF-OS".to_owned())
-    }
-    fn flake_schema_supported(&self, _: &str) -> bool {
-        false
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -253,16 +198,5 @@ mod tests {
             }
             free
         }));
-    }
-
-    #[test]
-    fn configuration_name() {
-        let e = UnavailableEditor;
-        assert_eq!(
-            e.flake_configuration("x\n  nixosConfigurations.\"GLF-OS\" = y;\n"),
-            "GLF-OS"
-        );
-        assert_eq!(e.flake_configuration("nixosConfigurations.box = y;"), "box");
-        assert_eq!(e.flake_configuration("{ }"), "GLF-OS");
     }
 }

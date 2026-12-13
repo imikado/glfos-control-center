@@ -27,6 +27,7 @@ testing = []
 
 [dependencies]
 glfos-core.workspace = true
+glfos-nix.workspace = true
 glfos-panel-api.workspace = true
 # Registre sans GTK : le helper ne doit jamais dépendre de GTK (§4.2, §4.7).
 glfos-registry.workspace = true
