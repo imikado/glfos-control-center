@@ -11,4 +11,6 @@ glfos_panels! {
     // id    crate core         crate ui
     #[cfg(feature = "demo")]
     demo => glfos_panel_demo, glfos_panel_demo_ui;
+    #[cfg(feature = "scheduler")]
+    scheduler => glfos_panel_scheduler, glfos_panel_scheduler_ui;
 }

@@ -1,0 +1,5 @@
+# Fragment du fichier .desktop du panneau `scheduler`, ajouté par
+# `cargo xtask desktop` à ce qui vient du descripteur (Name = titre,
+# Icon, Keywords = mots-clés, Exec = glfos-control-center --panel scheduler).
+# Clés traduisibles : Comment, et Keywords si vous les redéfinissez ici.
+Comment=Choose the processor scheduler of GLF OS
