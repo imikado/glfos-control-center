@@ -158,6 +158,10 @@ fn mode_card(mode: Mode) -> gtk::ToggleButton {
         .css_classes(["caption", "dim-label"])
         .build();
     let content = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    content.set_margin_top(10);
+    content.set_margin_bottom(10);
+    content.set_margin_start(12);
+    content.set_margin_end(12);
     content.append(&head);
     content.append(&subtitle);
     gtk::ToggleButton::builder()
