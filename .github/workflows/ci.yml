@@ -45,6 +45,8 @@ jobs:
         run: nix develop -c cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Tests
         run: nix develop -c cargo test --workspace --locked
+      - name: Tests du helper (binaire de test, REQ-TEST-02-002)
+        run: nix develop -c cargo test -p glfos-control-center-helper --features testing --locked
       - name: Architecture guards (spec §4.7, §4.8)
         run: nix develop -c cargo xtask check-architecture
       - name: cargo deny (advisories, licenses, sources)

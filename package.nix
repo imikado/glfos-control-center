@@ -75,6 +75,8 @@ rustPlatform.buildRustPackage {
       ./po
       # Exemples du protocole, vérifiés par les tests (checkPhase).
       ./docs/protocol
+      # Corpus et faux programmes des tests boîte noire (TEST-00, TEST-02).
+      ./tests
     ];
   };
 
@@ -95,6 +97,33 @@ rustPlatform.buildRustPackage {
   # Tous les tests du workspace, pas seulement ceux des default-members
   # (REQ-IMPL-00-002).
   cargoTestFlags = [ "--workspace" ];
+
+  # Les tests boîte noire (TEST-02) appellent `nix-instantiate --parse` du PATH ;
+  # dans le bac à sable de build, Nix n'a ni démon ni store écrit : on lui donne
+  # des dossiers d'état jetables (les tests « vrai Nix » se sautent s'il échoue).
+  # Le bac à sable de build ne montre pas les verrous dans /proc/locks : BUG-INTEG-00-003.
+  checkFlags = [
+    "--skip"
+    "lock_held_by_the_fake_glf_update_is_detected_without_taking_it"
+    "--skip"
+    "held_lock_is_awaited_then_application_resumes"
+    "--skip"
+    "lock_held_longer_than_the_limit_is_a_wait_timeout"
+    "--skip"
+    "real_lock_taken_between_writing_and_calling_is_retried"
+  ];
+  nativeCheckInputs = [
+    nix
+    util-linux # flock du faux glf-update
+  ];
+  preCheck = ''
+    export HOME=$TMPDIR/home NIX_STATE_DIR=$TMPDIR/nix-state NIX_LOG_DIR=$TMPDIR/nix-log NIX_STORE_DIR=$TMPDIR/nix-store
+    # Pas de base SQLite partagée entre tests parallèles : magasin factice.
+    export NIX_REMOTE=dummy://
+    mkdir -p "$HOME" "$NIX_STATE_DIR" "$NIX_LOG_DIR"
+    # Pas de /usr/bin/env dans le bac à sable : faux programmes sur le bash du store.
+    patchShebangs tests/fixtures/bin
+  '';
 
   nativeBuildInputs = [
     pkg-config
