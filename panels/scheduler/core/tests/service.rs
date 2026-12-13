@@ -5,6 +5,13 @@
 //! Le minuteur de 2 s (visible seulement) vit dans `ui/src/hub.rs` (GTK) : il
 //! n'est pas testable ici ; voir le statut TEST-10.
 
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::disallowed_methods
+)]
+
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -12,7 +19,7 @@ use glfos_panel_api::{Availability, PanelBackend, PanelError};
 use glfos_panel_scheduler::boot::domain::{BootRead, BootStore, StoreError};
 use glfos_panel_scheduler::change::Feedback;
 use glfos_panel_scheduler::live::domain::{
-    KernelState, LoaderState, LoaderStatus, ServiceError, SchedulerService,
+    KernelState, LoaderState, LoaderStatus, SchedulerService, ServiceError,
 };
 use glfos_panel_scheduler::shared::{BootChoice, Intent, Mode};
 use glfos_panel_scheduler::{descriptor, SchedulerBackend};
@@ -44,7 +51,10 @@ impl Loader {
         })
     }
     fn idle() -> Arc<Self> {
-        Self::new(Ok(LoaderState { sched: None, mode: None }))
+        Self::new(Ok(LoaderState {
+            sched: None,
+            mode: None,
+        }))
     }
     fn calls(&self) -> Vec<String> {
         self.inner.lock().unwrap().calls.clone()
@@ -82,7 +92,10 @@ impl SchedulerService for Loader {
             return Err(e);
         }
         i.kernel = KernelState::Supported { enabled: true };
-        i.state = Ok(LoaderState { sched: Some(s.into()), mode: Some(m) });
+        i.state = Ok(LoaderState {
+            sched: Some(s.into()),
+            mode: Some(m),
+        });
         Ok(())
     }
     fn stop(&self) -> Result<(), ServiceError> {
@@ -92,7 +105,10 @@ impl SchedulerService for Loader {
             return Err(e);
         }
         i.kernel = KernelState::Supported { enabled: false };
-        i.state = Ok(LoaderState { sched: None, mode: None });
+        i.state = Ok(LoaderState {
+            sched: None,
+            mode: None,
+        });
         Ok(())
     }
 }
@@ -141,18 +157,25 @@ impl BootStore for Store {
 }
 
 fn loaded(loader: &Arc<Loader>, store: &Arc<Store>) -> SchedulerBackend {
-    let mut b = SchedulerBackend::with_parts(loader.clone(), store.clone()).with_settle(Duration::ZERO);
+    let mut b =
+        SchedulerBackend::with_parts(loader.clone(), store.clone()).with_settle(Duration::ZERO);
     let data = b.load_job()().expect("chargement");
     b.on_loaded(data).unwrap();
     b
 }
 
 fn apply(s: &str, m: Mode) -> Intent {
-    Intent::Apply { sched: s.into(), mode: m }
+    Intent::Apply {
+        sched: s.into(),
+        mode: m,
+    }
 }
 
 fn lavd_gaming() -> LoaderState {
-    LoaderState { sched: Some("scx_lavd".into()), mode: Some(Mode::Gaming) }
+    LoaderState {
+        sched: Some("scx_lavd".into()),
+        mode: Some(Mode::Gaming),
+    }
 }
 
 #[test]
@@ -225,7 +248,13 @@ fn not_loaded_refuses_contribution() {
 #[test]
 fn live_state_wins_over_boot_choice() {
     let loader = Loader::new(Ok(lavd_gaming()));
-    let store = Store::with(Some(&BootChoice { sched: "scx_rusty".into(), mode: Mode::PowerSave }.to_toml()));
+    let store = Store::with(Some(
+        &BootChoice {
+            sched: "scx_rusty".into(),
+            mode: Mode::PowerSave,
+        }
+        .to_toml(),
+    ));
     let b = loaded(&loader, &store);
     let sel = &b.live().model().selection;
     assert_eq!((sel.sched.as_str(), sel.mode), ("scx_lavd", Mode::Gaming));
@@ -233,16 +262,28 @@ fn live_state_wins_over_boot_choice() {
 
 #[test]
 fn idle_starts_from_boot_choice() {
-    let store = Store::with(Some(&BootChoice { sched: "scx_cosmos".into(), mode: Mode::LowLatency }.to_toml()));
+    let store = Store::with(Some(
+        &BootChoice {
+            sched: "scx_cosmos".into(),
+            mode: Mode::LowLatency,
+        }
+        .to_toml(),
+    ));
     let b = loaded(&Loader::idle(), &store);
     let sel = &b.live().model().selection;
-    assert_eq!((sel.sched.as_str(), sel.mode), ("scx_cosmos", Mode::LowLatency));
+    assert_eq!(
+        (sel.sched.as_str(), sel.mode),
+        ("scx_cosmos", Mode::LowLatency)
+    );
     assert!(!b.boot().is_foreign());
 }
 
 #[test]
 fn foreign_boot_file_is_flagged_not_dropped() {
-    let b = loaded(&Loader::idle(), &Store::with(Some("default_sched = \"scx_evil\"\n")));
+    let b = loaded(
+        &Loader::idle(),
+        &Store::with(Some("default_sched = \"scx_evil\"\n")),
+    );
     assert!(b.boot().is_foreign());
     assert!(b.boot().choice().is_none());
 }
@@ -275,22 +316,40 @@ fn polling_does_not_write_anything() {
         b.apply_poll(p);
     }
     assert_eq!(*store.writes.lock().unwrap(), 0);
-    assert!(loader.calls().iter().all(|c| c == "state" || c.starts_with("modes")));
+    assert!(loader
+        .calls()
+        .iter()
+        .all(|c| c == "state" || c.starts_with("modes")));
 }
 
 #[test]
 fn modes_are_fetched_once_per_scheduler() {
     let loader = Loader::idle();
     let mut b = loaded(&loader, &Store::with(None));
-    let before = loader.calls().iter().filter(|c| c.starts_with("modes")).count();
+    let before = loader
+        .calls()
+        .iter()
+        .filter(|c| c.starts_with("modes"))
+        .count();
     for _ in 0..3 {
         let p = b.poll_job()();
         b.apply_poll(p);
     }
-    let after = loader.calls().iter().filter(|c| c.starts_with("modes")).count();
-    assert!(after - before <= 1, "modes relus à chaque relevé : {after} contre {before}");
+    let after = loader
+        .calls()
+        .iter()
+        .filter(|c| c.starts_with("modes"))
+        .count();
+    assert!(
+        after - before <= 1,
+        "modes relus à chaque relevé : {after} contre {before}"
+    );
     b.select_scheduler("scx_evil");
-    assert_eq!(b.live().model().selection.sched, "scx_lavd", "ordonnanceur hors liste refusé");
+    assert_eq!(
+        b.live().model().selection.sched,
+        "scx_lavd",
+        "ordonnanceur hors liste refusé"
+    );
     b.select_scheduler("scx_rusty");
     assert_eq!(b.live().model().selection.sched, "scx_rusty");
 }
@@ -301,7 +360,9 @@ fn switch_success_updates_state() {
     let mut b = loaded(&loader, &Store::with(None));
     let out = b.begin_change(apply("scx_lavd", Mode::Gaming))();
     assert_eq!(b.finish_change(out), Feedback::Done);
-    assert!(loader.calls().contains(&"switch scx_lavd gaming".to_string()));
+    assert!(loader
+        .calls()
+        .contains(&"switch scx_lavd gaming".to_string()));
     assert!(b.live().model().active());
 }
 
@@ -309,11 +370,21 @@ fn switch_success_updates_state() {
 fn polkit_refusal_is_denied_and_changes_nothing() {
     let loader = Loader::idle();
     loader.with(|i| i.switch_error = Some(ServiceError::Denied));
-    let store = Store::with(Some(&BootChoice { sched: "scx_lavd".into(), mode: Mode::Auto }.to_toml()));
+    let store = Store::with(Some(
+        &BootChoice {
+            sched: "scx_lavd".into(),
+            mode: Mode::Auto,
+        }
+        .to_toml(),
+    ));
     let mut b = loaded(&loader, &store);
     let out = b.begin_change(apply("scx_rusty", Mode::Gaming))();
     assert_eq!(b.finish_change(out), Feedback::Denied);
-    assert_eq!(*store.writes.lock().unwrap(), 0, "le choix de démarrage ne bouge pas après un refus");
+    assert_eq!(
+        *store.writes.lock().unwrap(),
+        0,
+        "le choix de démarrage ne bouge pas après un refus"
+    );
     assert!(!b.live().model().active());
 }
 
@@ -342,18 +413,31 @@ fn unsupported_mode_falls_back_to_auto() {
     let mut b = loaded(&loader, &Store::with(None));
     let out = b.begin_change(apply("scx_lavd", Mode::PowerSave))();
     assert_eq!(b.finish_change(out), Feedback::Done);
-    assert!(loader.calls().contains(&"switch scx_lavd auto".to_string()), "{:?}", loader.calls());
+    assert!(
+        loader.calls().contains(&"switch scx_lavd auto".to_string()),
+        "{:?}",
+        loader.calls()
+    );
 }
 
 #[test]
 fn saved_boot_choice_follows_changes_and_clears_on_stop() {
     let loader = Loader::idle();
-    let store = Store::with(Some(&BootChoice { sched: "scx_lavd".into(), mode: Mode::Gaming }.to_toml()));
+    let store = Store::with(Some(
+        &BootChoice {
+            sched: "scx_lavd".into(),
+            mode: Mode::Gaming,
+        }
+        .to_toml(),
+    ));
     let mut b = loaded(&loader, &store);
     let out = b.begin_change(apply("scx_rusty", Mode::Auto))();
     assert_eq!(b.finish_change(out), Feedback::Done);
     let saved = BootChoice::parse(&store.content().unwrap()).unwrap();
-    assert_eq!((saved.sched.as_str(), saved.mode), ("scx_rusty", Mode::Auto));
+    assert_eq!(
+        (saved.sched.as_str(), saved.mode),
+        ("scx_rusty", Mode::Auto)
+    );
     let out = b.begin_change(Intent::Stop)();
     assert_eq!(b.finish_change(out), Feedback::Done);
     assert_eq!(store.content(), None);
@@ -374,11 +458,20 @@ fn without_saved_choice_changes_never_write_the_boot_file() {
 #[test]
 fn boot_write_failure_after_successful_switch_is_reported() {
     let loader = Loader::idle();
-    let store = Store::with(Some(&BootChoice { sched: "scx_lavd".into(), mode: Mode::Gaming }.to_toml()));
+    let store = Store::with(Some(
+        &BootChoice {
+            sched: "scx_lavd".into(),
+            mode: Mode::Gaming,
+        }
+        .to_toml(),
+    ));
     *store.write_error.lock().unwrap() = Some(StoreError::Failed("disk full".into()));
     let mut b = loaded(&loader, &store);
     let out = b.begin_change(apply("scx_rusty", Mode::Auto))();
-    assert_eq!(b.finish_change(out), Feedback::BootFailed("disk full".into()));
+    assert_eq!(
+        b.finish_change(out),
+        Feedback::BootFailed("disk full".into())
+    );
 }
 
 #[test]
@@ -398,7 +491,14 @@ fn boot_set_and_clear_jobs_use_current_selection() {
     let mut b = loaded(&loader, &store);
     let out = b.boot_job(true)();
     assert_eq!(b.finish_boot(out), Feedback::Done);
-    assert_eq!(store.content().unwrap(), BootChoice { sched: "scx_lavd".into(), mode: Mode::Gaming }.to_toml());
+    assert_eq!(
+        store.content().unwrap(),
+        BootChoice {
+            sched: "scx_lavd".into(),
+            mode: Mode::Gaming
+        }
+        .to_toml()
+    );
     assert!(b.boot().choice().is_some());
     let out = b.boot_job(false)();
     assert_eq!(b.finish_boot(out), Feedback::Done);

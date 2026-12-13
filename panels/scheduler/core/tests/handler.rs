@@ -1,6 +1,13 @@
 //! Actions root `SetBootScheduler` / `ClearBootScheduler` : refus des entrées
 //! hostiles, écriture exacte du format de `glf-scx-boot`.
 
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::disallowed_methods
+)]
+
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -27,8 +34,16 @@ impl RootSystem for FakeRoot {
     fn read_file(&self, p: &Path) -> Result<Option<Vec<u8>>, ActionError> {
         Ok(self.files.borrow().get(p).map(|(c, _)| c.clone()))
     }
-    fn write_file(&self, p: &Path, c: &[u8], mode: u32, _: Option<(u32, u32)>) -> Result<(), ActionError> {
-        self.files.borrow_mut().insert(p.to_path_buf(), (c.to_vec(), mode));
+    fn write_file(
+        &self,
+        p: &Path,
+        c: &[u8],
+        mode: u32,
+        _: Option<(u32, u32)>,
+    ) -> Result<(), ActionError> {
+        self.files
+            .borrow_mut()
+            .insert(p.to_path_buf(), (c.to_vec(), mode));
         Ok(())
     }
     fn remove_file(&self, p: &Path) -> Result<(), ActionError> {
@@ -39,7 +54,12 @@ impl RootSystem for FakeRoot {
         self.dirs.borrow_mut().push(p.to_path_buf());
         Ok(())
     }
-    fn run(&self, _: &Path, _: &[OsString], _: Option<&[u8]>) -> Result<CommandOutput, ActionError> {
+    fn run(
+        &self,
+        _: &Path,
+        _: &[OsString],
+        _: Option<&[u8]>,
+    ) -> Result<CommandOutput, ActionError> {
         Err(ActionError::NotImplemented("run"))
     }
     fn resolve(&self, p: &Path) -> PathBuf {
@@ -77,7 +97,10 @@ fn set_writes_exactly_the_glf_scx_boot_format() {
             assert_eq!(String::from_utf8_lossy(content), expected);
             assert_eq!(*perm, 0o644);
             assert_eq!(files.len(), 1, "un seul fichier écrit");
-            assert_eq!(root.dirs.borrow().as_slice(), [Path::new("/var/lib/glf-scx")]);
+            assert_eq!(
+                root.dirs.borrow().as_slice(),
+                [Path::new("/var/lib/glf-scx")]
+            );
         }
     }
 }
@@ -85,8 +108,10 @@ fn set_writes_exactly_the_glf_scx_boot_format() {
 #[test]
 fn clear_removes_only_the_boot_file() {
     let root = FakeRoot::default();
-    root.write_file(Path::new(BOOT_FILE), b"x", 0o644, None).unwrap();
-    root.write_file(Path::new("/var/lib/glf-scx/other"), b"y", 0o644, None).unwrap();
+    root.write_file(Path::new(BOOT_FILE), b"x", 0o644, None)
+        .unwrap();
+    root.write_file(Path::new("/var/lib/glf-scx/other"), b"y", 0o644, None)
+        .unwrap();
     let action = parse(json!({"type": "clear_boot_scheduler"})).unwrap();
     assert_eq!(action.phase(), Phase::Immediate);
     action.run(&root, &mut VecEventSink::default()).unwrap();
@@ -97,26 +122,59 @@ fn clear_removes_only_the_boot_file() {
 
 #[test]
 fn set_then_clear_round_trip_through_the_domain() {
-    let choice = BootChoice { sched: "scx_cosmos".into(), mode: Mode::LowLatency };
+    let choice = BootChoice {
+        sched: "scx_cosmos".into(),
+        mode: Mode::LowLatency,
+    };
     let root = FakeRoot::default();
-    parse(SchedulerAction::set(&choice).to_value()).unwrap().run(&root, &mut VecEventSink::default()).unwrap();
+    parse(SchedulerAction::set(&choice).to_value())
+        .unwrap()
+        .run(&root, &mut VecEventSink::default())
+        .unwrap();
     let written = root.read_file(Path::new(BOOT_FILE)).unwrap().unwrap();
-    assert_eq!(BootChoice::parse(std::str::from_utf8(&written).unwrap()), Some(choice));
-    parse(SchedulerAction::clear().to_value()).unwrap().run(&root, &mut VecEventSink::default()).unwrap();
+    assert_eq!(
+        BootChoice::parse(std::str::from_utf8(&written).unwrap()),
+        Some(choice)
+    );
+    parse(SchedulerAction::clear().to_value())
+        .unwrap()
+        .run(&root, &mut VecEventSink::default())
+        .unwrap();
     assert!(root.read_file(Path::new(BOOT_FILE)).unwrap().is_none());
 }
 
 #[test]
 fn rejects_unknown_scheduler_and_hostile_values() {
     let hostile = [
-        "scx_evil", "SCX_LAVD", "", " scx_lavd", "scx_lavd\n", "scx_lavd\"\ndefault_mode = \"Server",
-        "../../etc/passwd", "scx_lavd\0", "$(reboot)", "scx_lavd;rm -rf /", "\u{202e}scx_lavd",
+        "scx_evil",
+        "SCX_LAVD",
+        "",
+        " scx_lavd",
+        "scx_lavd\n",
+        "scx_lavd\"\ndefault_mode = \"Server",
+        "../../etc/passwd",
+        "scx_lavd\0",
+        "$(reboot)",
+        "scx_lavd;rm -rf /",
+        "\u{202e}scx_lavd",
     ];
     for h in hostile {
-        assert!(parse(set(h, "gaming")).is_err(), "ordonnanceur {h:?} accepté");
+        assert!(
+            parse(set(h, "gaming")).is_err(),
+            "ordonnanceur {h:?} accepté"
+        );
     }
     for h in [
-        "", "Gaming", "GAMING", "turbo", "5", "gaming\n", "gaming\"\nx=\"", "auto ", "../auto", "Auto\0",
+        "",
+        "Gaming",
+        "GAMING",
+        "turbo",
+        "5",
+        "gaming\n",
+        "gaming\"\nx=\"",
+        "auto ",
+        "../auto",
+        "Auto\0",
     ] {
         assert!(parse(set("scx_lavd", h)).is_err(), "mode {h:?} accepté");
     }
@@ -155,5 +213,8 @@ fn refusal_names_the_panel_and_leaks_nothing_on_disk() {
 fn describe_is_stable_and_free_of_secrets() {
     let a = parse(set("scx_lavd", "gaming")).unwrap();
     assert!(a.describe().contains("scx_lavd"));
-    assert!(!parse(json!({"type": "clear_boot_scheduler"})).unwrap().describe().is_empty());
+    assert!(!parse(json!({"type": "clear_boot_scheduler"}))
+        .unwrap()
+        .describe()
+        .is_empty());
 }
