@@ -312,7 +312,6 @@ fn real_nix_parses_generated_modules() {
 /// (`#[^\r\n]*`). Un commentaire généré (nom de règle saisi…) qui contient
 /// un `\r` seul ne doit pas faire de la suite du texte du code Nix.
 #[test]
-#[ignore = "BUG-TEST-02-002"]
 fn carriage_return_in_a_comment_cannot_inject_code() {
     let mut set = AttrSet::new().with("enable", false);
     set.comment("enable", "rule name\r  evil = true;");

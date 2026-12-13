@@ -48,6 +48,38 @@ pub(crate) fn apply_edits(src: &str, mut edits: Vec<Edit>) -> String {
     out
 }
 
+/// Vrai pour tout caractère qui termine une ligne pour Nix ou pour un
+/// éditeur : `\n`, `\r`, NEL, séparateurs de ligne et de paragraphe
+/// Unicode, tabulation verticale et saut de page.
+pub(crate) fn is_line_break(c: char) -> bool {
+    matches!(
+        c,
+        '\n' | '\r' | '\u{0B}' | '\u{0C}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+    )
+}
+
+/// Lignes d'un texte libre destiné à un commentaire `#` : coupe sur toute
+/// fin de ligne (`\r\n` compte pour une seule) et remplace les autres
+/// caractères de contrôle par une espace.
+pub(crate) fn comment_lines(text: &str) -> Vec<String> {
+    let mut lines = vec![String::new()];
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if is_line_break(c) {
+            if c == '\r' && chars.peek() == Some(&'\n') {
+                chars.next();
+            }
+            lines.push(String::new());
+        } else if let Some(line) = lines.last_mut() {
+            line.push(if c.is_control() && c != '\t' { ' ' } else { c });
+        }
+    }
+    if lines.last().is_some_and(String::is_empty) {
+        lines.pop();
+    }
+    lines
+}
+
 /// Début de la ligne qui contient `offset`.
 pub(crate) fn line_start(src: &str, offset: usize) -> usize {
     src[..offset].rfind('\n').map_or(0, |i| i + 1)

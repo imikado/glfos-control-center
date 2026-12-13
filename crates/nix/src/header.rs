@@ -123,17 +123,35 @@ impl Header {
 impl fmt::Display for Header {
     /// Ligne lue par la machine, sans fin de ligne.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "{HEADER_PREFIX} panel={} version={}",
-            self.panel, self.version
-        )
+        // L'identifiant ne doit jamais sortir de la ligne de commentaire.
+        let panel: String = self
+            .panel
+            .chars()
+            .map(|c| {
+                if c.is_control() || crate::text::is_line_break(c) {
+                    '_'
+                } else {
+                    c
+                }
+            })
+            .collect();
+        write!(f, "{HEADER_PREFIX} panel={panel} version={}", self.version)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn panel_id_cannot_leave_the_comment_line() {
+        let text = Header::new("a\rb\u{2028}c\nd", 1).render();
+        assert_eq!(
+            text.lines().next(),
+            Some("# glfos-control-center: panel=a_b_c_d version=1")
+        );
+        assert!(!text.contains('\r') && !text.contains('\u{2028}'));
+    }
 
     #[test]
     fn same_first_line_as_the_demo_panel() {
