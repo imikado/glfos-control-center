@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use glfos_core::contract::{NixEvaluator, PortError, RunningUpdate, UpdateMonitor, UpdateStatus};
+use glfos_system::update_monitor::{lock_held_in, FileId};
 
 use crate::host::{Host, SysHost};
 
@@ -119,35 +120,22 @@ pub struct ProcLocksMonitor {
     pub proc_locks: PathBuf,
 }
 
-/// Vrai si `/proc/locks` (texte) contient un verrou sur l'inode `inode`.
-pub fn locks_mention(proc_locks: &str, inode: u64) -> bool {
-    proc_locks.lines().any(|line| {
-        line.split_whitespace()
-            .find(|f| f.matches(':').count() == 2)
-            .and_then(|f| f.rsplit(':').next())
-            .and_then(|i| i.parse::<u64>().ok())
-            == Some(inode)
-    })
+/// Vrai si `/proc/locks` (texte) contient un verrou tenu sur `file` :
+/// périphérique ET inode (BUG-TEST-02-003).
+pub fn locks_mention(proc_locks: &str, file: FileId) -> bool {
+    lock_held_in(proc_locks, file)
 }
 
 impl UpdateMonitor for ProcLocksMonitor {
     fn lock_held(&self) -> Result<bool, PortError> {
-        use std::os::unix::fs::MetadataExt;
-        let inode = match std::fs::symlink_metadata(&self.lock) {
-            Ok(m) => m.ino(),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
-            Err(e) => {
-                return Err(PortError::Io {
-                    path: self.lock.clone(),
-                    message: e.to_string(),
-                })
-            }
+        let Some(file) = FileId::of(&self.lock)? else {
+            return Ok(false);
         };
         let locks = std::fs::read_to_string(&self.proc_locks).map_err(|e| PortError::Io {
             path: self.proc_locks.clone(),
             message: e.to_string(),
         })?;
-        Ok(locks_mention(&locks, inode))
+        Ok(locks_mention(&locks, file))
     }
 
     fn status(&self) -> Result<UpdateStatus, PortError> {
@@ -170,9 +158,15 @@ mod tests {
     #[test]
     fn proc_locks_parsing() {
         let text = "1: FLOCK  ADVISORY  WRITE 4242 00:1a:9876 0 EOF\n2: POSIX  ADVISORY  READ 12 fd:01:55 0 EOF\n";
-        assert!(locks_mention(text, 9876));
-        assert!(locks_mention(text, 55));
-        assert!(!locks_mention(text, 4242));
+        let id = |major, minor, inode| FileId {
+            major,
+            minor,
+            inode,
+        };
+        assert!(locks_mention(text, id(0, 0x1a, 9876)));
+        assert!(locks_mention(text, id(0xfd, 1, 55)));
+        assert!(!locks_mention(text, id(0, 0x1a, 4242)));
+        assert!(!locks_mention(text, id(0, 0x1b, 9876)));
     }
 
     #[test]

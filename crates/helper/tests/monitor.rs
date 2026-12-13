@@ -88,7 +88,6 @@ fn blocked_waiters_lines_are_tolerated() {
 /// attendrait (jusqu'au délai, puis `wait_timeout`) un glf-update qui ne
 /// tourne pas.
 #[test]
-#[ignore = "BUG-TEST-02-003"]
 fn same_inode_on_another_device_is_not_the_lock() {
     let s = setup();
     write_locks(
