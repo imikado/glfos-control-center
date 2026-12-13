@@ -33,8 +33,10 @@ use boot::domain::{BootRead, BootStore, StoreError};
 use boot::infrastructure::{HelperBootStore, MemoryBootStore};
 use boot::{Boot, BootOutcome};
 use change::{change_job, ChangeJob, ChangeOutcome, ChangeParams, Feedback};
-use live::domain::{LivePoll, LoaderStatus, SchedulerService, ServiceError};
-use live::infrastructure::{DbusSchedulerService, DemoScenario, DemoSchedulerService, KERNEL_STATE};
+use live::domain::{KernelState, LivePoll, LoaderStatus, SchedulerService, ServiceError};
+use live::infrastructure::{
+    DbusSchedulerService, DemoScenario, DemoSchedulerService, KERNEL_STATE,
+};
 use live::{Live, PollJob};
 use privileged::SchedulerHandler;
 use shared::{BootChoice, Intent, BOOT_FILE};
@@ -305,6 +307,14 @@ impl PanelBackend for SchedulerBackend {
         let store = self.boot.store();
         Box::new(move || {
             let boot: BootRead = store.read();
+            // Lecture du fichier d'état du noyau en échec : `Degraded` (§4.3).
+            let poll = poll();
+            if let KernelState::Unreadable(message) = &poll.kernel {
+                return Err(PanelError::Read {
+                    path: KERNEL_STATE.into(),
+                    message: message.clone(),
+                });
+            }
             let boot = boot.map_err(|e| PanelError::Read {
                 path: BOOT_FILE.into(),
                 message: match e {
@@ -312,7 +322,7 @@ impl PanelBackend for SchedulerBackend {
                     StoreError::Failed(message) => message,
                 },
             })?;
-            Ok(Loaded::new(Snapshot { poll: poll(), boot }))
+            Ok(Loaded::new(Snapshot { poll, boot }))
         })
     }
 
@@ -342,17 +352,17 @@ impl PanelBackend for SchedulerBackend {
         match &self.state {
             State::NotLoaded => Availability::Available,
             State::Degraded(issues) => Availability::Degraded(issues.clone()),
-            State::Ready => match self.service_issue() {
-                Some(issue) => Availability::Degraded(vec![issue]),
-                None => Availability::Available,
-            },
+            // `scx_loader` absent ou noyau sans sched-ext : prérequis manquant
+            // (`health`), pas une erreur de lecture ; le panneau reste visible.
+            State::Ready => Availability::Available,
         }
     }
 
     fn health(&self) -> Vec<Issue> {
-        match self.availability() {
-            Availability::Degraded(issues) => issues,
-            _ => vec![],
+        match &self.state {
+            State::Degraded(issues) => issues.clone(),
+            State::Ready => self.service_issue().into_iter().collect(),
+            State::NotLoaded => vec![],
         }
     }
 
@@ -369,6 +379,7 @@ impl PanelBackend for SchedulerBackend {
         Ok(())
     }
 
+    /// Toujours vide (réglages immédiats) ; refusée en `Degraded` (§4.3).
     fn contribution(&self) -> Result<Contribution, PanelError> {
         match &self.state {
             State::NotLoaded => Err(PanelError::NotLoaded),

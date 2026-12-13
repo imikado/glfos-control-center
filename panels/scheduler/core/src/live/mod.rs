@@ -22,7 +22,6 @@ pub const SETTLE: Duration = Duration::from_millis(1500);
 /// Relevé de l'état réel : tâche de travail.
 pub type PollJob = Box<dyn FnOnce() -> LivePoll + Send>;
 
-
 /// État de la fonctionnalité.
 pub struct Live {
     service: Arc<dyn SchedulerService>,
@@ -100,7 +99,10 @@ impl Live {
 
 fn poll(service: &dyn SchedulerService, wanted: Option<String>) -> LivePoll {
     let kernel = service.kernel();
-    if kernel == domain::KernelState::Unsupported {
+    if matches!(
+        kernel,
+        domain::KernelState::Unsupported | domain::KernelState::Unreadable(_)
+    ) {
         return LivePoll {
             kernel,
             loader: Err(ServiceError::Unavailable(String::from("no sched_ext"))),

@@ -1,89 +1,107 @@
-//! Panneau « Scheduler » (`scheduler`) : pages GTK (`PanelView`, §4.3).
+//! Panneau « Processeur » (`scheduler`) : pages GTK (`PanelView`, §4.3).
 //!
-//! Généré par `cargo xtask new-panel`. La page d'accueil ne fait que
-//! **disposer** les pages des fonctionnalités (§4.8) ; chaque fonctionnalité
-//! a son module, du même nom que dans la crate `core`.
+//! Panneau à **réglages immédiats** (§3.3) : pas de modification en attente,
+//! les changements agissent au clic et l'état affiché est relu du service.
+//! La page d'accueil ne fait que **disposer** les pages des fonctionnalités
+//! (§4.8) ; chacune a son module, du même nom que dans la crate `core`.
 
 mod boot;
-mod global;
+mod hub;
+mod labels;
 mod live;
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gettextrs::gettext;
-use glfos_panel_api::{Availability, PanelBackend};
+use glfos_panel_api::PanelBackend;
 use glfos_panel_scheduler::Backend;
 use glfos_panel_view::{PanelView, ViewContext};
 
-/// Page d'une fonctionnalité, disposée par la page d'accueil.
-trait FeatureGroup {
-    /// Groupe de lignes de la fonctionnalité.
-    fn widget(&self) -> adw::PreferencesGroup;
-    /// Met à jour les widgets d'après le backend.
-    fn refresh(&self);
-}
-
-/// Pages de toutes les fonctionnalités, dans l'ordre d'affichage.
-fn groups(backend: &Rc<RefCell<Backend>>, ctx: &ViewContext) -> Vec<Box<dyn FeatureGroup>> {
-    vec![
-        global::group(backend, ctx),
-        live::group(backend, ctx),
-        boot::group(backend, ctx),
-        // xtask:groups (cargo xtask new-feature)
-    ]
-}
+use hub::{FeatureGroup, Hub};
 
 /// Convention du registre : construit la vue à partir du backend partagé.
 pub fn view(backend: Rc<RefCell<Backend>>) -> Box<dyn PanelView> {
     Box::new(HomeView {
         backend,
-        status: RefCell::new(None),
-        groups: RefCell::new(Vec::new()),
+        hub: RefCell::new(None),
     })
 }
 
 /// Page d'accueil du panneau.
 struct HomeView {
     backend: Rc<RefCell<Backend>>,
-    status: RefCell<Option<adw::Banner>>,
-    groups: RefCell<Vec<Box<dyn FeatureGroup>>>,
+    hub: RefCell<Option<Rc<Hub>>>,
+}
+
+/// Bascule entre les pages et l'explication d'un problème. Pas de page vide :
+/// le panneau reste visible et dit le problème en clair (`scx_loader` absent,
+/// noyau sans sched-ext, lecture en échec).
+struct Problems {
+    backend: Rc<RefCell<Backend>>,
+    stack: gtk::Stack,
+    status: adw::StatusPage,
+}
+
+impl FeatureGroup for Problems {
+    fn widgets(&self) -> Vec<adw::PreferencesGroup> {
+        vec![]
+    }
+
+    fn refresh(&self) {
+        let issues = self.backend.borrow().health();
+        match issues.first() {
+            Some(first) => {
+                let first = Some(first);
+                self.status.set_title(
+                    &first
+                        .map(|i| labels::issue_text(&i.message))
+                        .unwrap_or_default(),
+                );
+                let detail = first
+                    .and_then(|i| i.detail.as_deref())
+                    .map(labels::issue_text);
+                self.status.set_description(detail.as_deref());
+                self.stack.set_visible_child_name("problem");
+            }
+            None => self.stack.set_visible_child_name("main"),
+        }
+    }
 }
 
 impl PanelView for HomeView {
     fn build(&self, ctx: &ViewContext) -> gtk::Widget {
-        let status = adw::Banner::new("");
+        let hub = Hub::new(Rc::clone(&self.backend), Rc::clone(&ctx.services));
         let page = adw::PreferencesPage::new();
-        let groups = groups(&self.backend, ctx);
+        let mut groups: Vec<Rc<dyn FeatureGroup>> = vec![live::group(&hub), boot::group(&hub)];
         for group in &groups {
-            page.add(&group.widget());
+            for widget in group.widgets() {
+                page.add(&widget);
+            }
         }
-        let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content.append(&status);
-        content.append(&page);
-        *self.status.borrow_mut() = Some(status);
-        *self.groups.borrow_mut() = groups;
+
+        let status = adw::StatusPage::builder()
+            .icon_name("dialog-warning-symbolic")
+            .build();
+        let stack = gtk::Stack::new();
+        stack.add_named(&page, Some("main"));
+        stack.add_named(&status, Some("problem"));
+        groups.push(Rc::new(Problems {
+            backend: Rc::clone(&self.backend),
+            stack: stack.clone(),
+            status,
+        }));
+        hub.set_groups(groups);
+
+        hub.start_polling(&stack);
+        *self.hub.borrow_mut() = Some(hub);
         self.refresh();
-        content.upcast()
+        stack.upcast()
     }
 
     fn refresh(&self) {
-        if let Some(status) = self.status.borrow().as_ref() {
-            match self.backend.borrow().availability() {
-                Availability::Degraded(issues) => {
-                    let title = issues
-                        .first()
-                        .map(|i| gettext(&i.message))
-                        .unwrap_or_default();
-                    status.set_title(&title);
-                    status.set_revealed(true);
-                }
-                _ => status.set_revealed(false),
-            }
-        }
-        for group in self.groups.borrow().iter() {
-            group.refresh();
+        if let Some(hub) = self.hub.borrow().as_ref() {
+            hub.refresh();
         }
     }
 }

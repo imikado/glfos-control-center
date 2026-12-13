@@ -71,7 +71,9 @@ pub fn change_job(intent: Intent, params: ChangeParams) -> ChangeJob {
             let list = match known_modes {
                 Some(list) => list,
                 None => {
-                    let fetched = service.modes(sched).unwrap_or_else(|_| Mode::CARDS.to_vec());
+                    let fetched = service
+                        .modes(sched)
+                        .unwrap_or_else(|_| Mode::CARDS.to_vec());
                     modes = Some((sched.clone(), fetched.clone()));
                     fetched
                 }

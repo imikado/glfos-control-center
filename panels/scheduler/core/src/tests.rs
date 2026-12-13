@@ -40,7 +40,7 @@ impl FakeService {
 
 impl SchedulerService for FakeService {
     fn kernel(&self) -> KernelState {
-        *self.kernel.lock().unwrap()
+        self.kernel.lock().unwrap().clone()
     }
     fn state(&self) -> Result<LoaderState, ServiceError> {
         self.state.lock().unwrap().clone()
@@ -49,7 +49,10 @@ impl SchedulerService for FakeService {
         Ok(self.modes.clone())
     }
     fn switch(&self, sched: &str, mode: Mode) -> Result<(), ServiceError> {
-        self.calls.lock().unwrap().push(format!("switch {sched} {}", mode.cli_name()));
+        self.calls
+            .lock()
+            .unwrap()
+            .push(format!("switch {sched} {}", mode.cli_name()));
         if let Some(e) = self.refuse.lock().unwrap().clone() {
             return Err(e);
         }
@@ -116,10 +119,8 @@ fn never_has_pending_changes_or_contribution() {
 
 #[test]
 fn not_loaded_refuses_to_contribute() {
-    let backend = SchedulerBackend::with_parts(
-        FakeService::idle(),
-        Arc::new(MemoryBootStore::new(None)),
-    );
+    let backend =
+        SchedulerBackend::with_parts(FakeService::idle(), Arc::new(MemoryBootStore::new(None)));
     assert_eq!(backend.contribution().unwrap_err(), PanelError::NotLoaded);
 }
 
@@ -149,9 +150,8 @@ fn missing_loader_is_a_visible_explanation() {
     let service = FakeService::idle();
     *service.state.lock().unwrap() = Err(ServiceError::Unavailable("gone".into()));
     let backend = backend_with(service, None);
-    let Availability::Degraded(issues) = backend.availability() else {
-        panic!("degraded expected");
-    };
+    assert_eq!(backend.availability(), Availability::Available);
+    let issues = backend.health();
     assert_eq!(issues[0].message, "The scx_loader service isn't available");
     assert!(!backend.is_operational());
     assert!(backend.contribution().is_ok());
@@ -162,9 +162,7 @@ fn kernel_without_sched_ext_is_explained() {
     let service = FakeService::idle();
     *service.kernel.lock().unwrap() = KernelState::Unsupported;
     let backend = backend_with(service, None);
-    let Availability::Degraded(issues) = backend.availability() else {
-        panic!("degraded expected");
-    };
+    let issues = backend.health();
     assert_eq!(issues[0].message, "Your kernel can't run these schedulers");
 }
 
@@ -294,7 +292,10 @@ fn unreadable_boot_file_degrades_the_panel() {
     let error = backend.load_job()().unwrap_err();
     backend.on_load_failed(error);
     assert!(matches!(backend.availability(), Availability::Degraded(_)));
-    assert!(matches!(backend.contribution(), Err(PanelError::Degraded(_))));
+    assert!(matches!(
+        backend.contribution(),
+        Err(PanelError::Degraded(_))
+    ));
 }
 
 #[test]
@@ -316,9 +317,18 @@ fn poll_follows_changes_made_elsewhere() {
 #[test]
 fn demo_scenarios_are_chosen_from_the_environment_list() {
     assert_eq!(demo_scenario(None), DemoScenario::Working);
-    assert_eq!(demo_scenario(Some("fail,scx-missing")), DemoScenario::LoaderMissing);
-    assert_eq!(demo_scenario(Some("scx-kernel")), DemoScenario::KernelUnsupported);
-    assert_eq!(demo_scenario(Some("scx-denied")), DemoScenario::PolkitDenied);
+    assert_eq!(
+        demo_scenario(Some("fail,scx-missing")),
+        DemoScenario::LoaderMissing
+    );
+    assert_eq!(
+        demo_scenario(Some("scx-kernel")),
+        DemoScenario::KernelUnsupported
+    );
+    assert_eq!(
+        demo_scenario(Some("scx-denied")),
+        DemoScenario::PolkitDenied
+    );
 }
 
 #[test]
@@ -334,4 +344,15 @@ fn demo_backend_works_end_to_end() {
     backend.finish_change(job());
     assert!(!backend.live().model().active());
     assert!(backend.boot().choice().is_none());
+}
+
+#[test]
+fn unreadable_kernel_state_degrades_the_panel() {
+    let service = FakeService::idle();
+    *service.kernel.lock().unwrap() = KernelState::Unreadable("permission denied".into());
+    let mut backend = SchedulerBackend::with_parts(service, Arc::new(MemoryBootStore::new(None)));
+    let error = backend.load_job()().unwrap_err();
+    assert!(matches!(error, PanelError::Read { .. }));
+    backend.on_load_failed(error);
+    assert!(matches!(backend.availability(), Availability::Degraded(_)));
 }

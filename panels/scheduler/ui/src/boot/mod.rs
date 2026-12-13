@@ -1,71 +1,78 @@
-//! Page de la fonctionnalité `boot` (§4.8).
+//! Page de la fonctionnalité `boot` (§4.8) : « Turn back on at startup ».
+//! Réglage immédiat : l'action `SetBootScheduler` / `ClearBootScheduler` du
+//! helper est lancée au clic (authentification polkit), sans passer par la
+//! barre des modifications en attente.
 
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
+use std::cell::Cell;
+use std::rc::{Rc, Weak};
 
 use adw::prelude::*;
 use gettextrs::gettext;
-use glfos_panel_scheduler::Backend;
-use glfos_panel_view::ViewContext;
+use glfos_ui_kit::marks;
 
-use crate::FeatureGroup;
+use crate::hub::{FeatureGroup, Hub};
 
-/// Construit le groupe de lignes de la fonctionnalité.
-pub(crate) fn group(backend: &Rc<RefCell<Backend>>, ctx: &ViewContext) -> Box<dyn FeatureGroup> {
-    let group = adw::PreferencesGroup::builder()
-        .title(gettext("Boot"))
+/// Construit le groupe de la fonctionnalité.
+pub(crate) fn group(hub: &Rc<Hub>) -> Rc<dyn FeatureGroup> {
+    let row = adw::SwitchRow::builder()
+        .title(gettext("Turn back on at startup"))
+        .subtitle(gettext("Keeps this choice after a restart"))
         .build();
-    let enabled = adw::SwitchRow::builder()
-        .title(gettext("Enable Boot"))
-        .build();
-    group.add(&enabled);
+    row.add_suffix(&marks::immediate_tag());
+    let group = adw::PreferencesGroup::new();
+    group.add(&row);
 
-    let updating = Rc::new(Cell::new(false));
+    let page = Rc::new(BootGroup {
+        hub: Rc::downgrade(hub),
+        group,
+        row: row.clone(),
+        syncing: Cell::new(false),
+    });
     {
-        let backend = Rc::clone(backend);
-        let updating = Rc::clone(&updating);
-        let services = Rc::clone(&ctx.services);
-        enabled.connect_active_notify(move |row| {
-            if updating.get() {
+        let page = Rc::clone(&page);
+        row.connect_active_notify(move |row| {
+            if page.syncing.get() {
                 return;
             }
-            backend
-                .borrow_mut()
-                .features_mut()
-                .boot
-                .set_enabled(row.is_active());
-            services.pending_changed();
+            if let Some(hub) = page.hub.upgrade() {
+                hub.set_boot(row.is_active());
+            }
         });
     }
-    Box::new(BootGroup {
-        backend: Rc::clone(backend),
-        group,
-        enabled,
-        updating,
-    })
+    page
 }
 
 struct BootGroup {
-    backend: Rc<RefCell<Backend>>,
+    hub: Weak<Hub>,
     group: adw::PreferencesGroup,
-    enabled: adw::SwitchRow,
-    /// Vrai pendant `refresh()` : les signaux des widgets sont ignorés.
-    updating: Rc<Cell<bool>>,
+    row: adw::SwitchRow,
+    syncing: Cell<bool>,
 }
 
 impl FeatureGroup for BootGroup {
-    fn widget(&self) -> adw::PreferencesGroup {
-        self.group.clone()
+    fn widgets(&self) -> Vec<adw::PreferencesGroup> {
+        vec![self.group.clone()]
     }
 
     fn refresh(&self) {
-        let backend = self.backend.borrow();
-        let settings = backend.features().boot.settings();
-        self.updating.set(true);
-        self.enabled.set_sensitive(settings.is_some());
-        if let Some(settings) = settings {
-            self.enabled.set_active(settings.enabled);
+        let Some(hub) = self.hub.upgrade() else {
+            return;
+        };
+        let backend = hub.backend.borrow();
+        let active = backend.live().model().active();
+        self.syncing.set(true);
+        self.row.set_active(backend.boot().choice().is_some());
+        // Comme glf-scx : on n'enregistre un choix que si un ordonnanceur tourne.
+        self.row
+            .set_sensitive(backend.is_operational() && active && !hub.is_busy());
+        if backend.boot().is_foreign() {
+            self.row.set_subtitle(&gettext(
+                "Another startup configuration exists; saving a choice replaces it",
+            ));
+        } else {
+            self.row
+                .set_subtitle(&gettext("Keeps this choice after a restart"));
         }
-        self.updating.set(false);
+        self.syncing.set(false);
     }
 }

@@ -24,7 +24,7 @@ pub struct LoaderState {
 }
 
 /// Prise en charge de sched-ext par le noyau en cours.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KernelState {
     /// Pas de sched-ext (noyau trop ancien ou sans l'option).
     Unsupported,
@@ -33,6 +33,9 @@ pub enum KernelState {
         /// Un ordonnanceur sched-ext tourne, vu par le noyau.
         enabled: bool,
     },
+    /// Le fichier d'état existe mais ne peut pas être lu (droits, E/S) : jamais
+    /// confondu avec « non pris en charge » (§4.3, `Degraded`).
+    Unreadable(String),
 }
 
 /// Service `scx_loader` (D-Bus, `org.scx.Loader`) et état du noyau. La
@@ -181,8 +184,13 @@ impl LiveModel {
     /// Intègre un relevé. `boot` : choix de démarrage enregistré, qui
     /// initialise le choix de l'interface quand rien ne tourne (une fois).
     pub fn apply_poll(&mut self, poll: LivePoll, boot: Option<&BootChoice>) {
+        if let KernelState::Unreadable(message) = poll.kernel {
+            self.status = LoaderStatus::Failing(message);
+            return;
+        }
+        let unsupported = poll.kernel == KernelState::Unsupported;
         self.kernel = poll.kernel;
-        if poll.kernel == KernelState::Unsupported {
+        if unsupported {
             return;
         }
         match poll.loader {

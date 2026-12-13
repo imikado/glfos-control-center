@@ -70,7 +70,10 @@ mod tests {
     #[test]
     fn saved_choice_follows_the_change() {
         let saved = choice("scx_lavd", Mode::Gaming);
-        assert_eq!(boot_sync(Some(&saved), &Intent::Stop), Some(BootSync::Clear));
+        assert_eq!(
+            boot_sync(Some(&saved), &Intent::Stop),
+            Some(BootSync::Clear)
+        );
         let same = Intent::Apply {
             sched: "scx_lavd".into(),
             mode: Mode::Gaming,

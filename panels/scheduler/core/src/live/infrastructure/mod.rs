@@ -75,16 +75,15 @@ fn convert(error: DbusError) -> ServiceError {
     }
 }
 
-/// Lit l'état du noyau ; une erreur de lecture vaut « non pris en charge »
-/// seulement si le fichier est absent (autre erreur : on suppose pris en charge,
-/// `scx_loader` dira la vérité).
+/// Lit l'état du noyau : fichier absent = sched-ext non pris en charge ;
+/// toute autre erreur de lecture est signalée, jamais masquée.
 fn read_kernel(fs: &dyn FileSystem, path: &std::path::Path) -> KernelState {
     match fs.read(path) {
         Ok(None) => KernelState::Unsupported,
         Ok(Some(bytes)) => KernelState::Supported {
             enabled: String::from_utf8_lossy(&bytes).trim() == "enabled",
         },
-        Err(_) => KernelState::Supported { enabled: false },
+        Err(e) => KernelState::Unreadable(e.to_string()),
     }
 }
 
@@ -128,13 +127,7 @@ impl SchedulerService for DbusSchedulerService {
 
     fn switch(&self, sched: &str, mode: Mode) -> Result<(), ServiceError> {
         self.writer()?
-            .call_interactive::<_, ()>(
-                NAME,
-                PATH,
-                IFACE,
-                "SwitchScheduler",
-                &(sched, mode as u32),
-            )
+            .call_interactive::<_, ()>(NAME, PATH, IFACE, "SwitchScheduler", &(sched, mode as u32))
             .map(drop)
             .map_err(convert)
     }
@@ -219,7 +212,10 @@ impl SchedulerService for DemoSchedulerService {
 
     fn modes(&self, sched: &str) -> Result<Vec<Mode>, ServiceError> {
         let table = self.switches.lock().unwrap_or_else(PoisonError::into_inner);
-        Ok(table.get(sched).cloned().unwrap_or_else(|| Mode::ALL.to_vec()))
+        Ok(table
+            .get(sched)
+            .cloned()
+            .unwrap_or_else(|| Mode::ALL.to_vec()))
     }
 
     fn switch(&self, sched: &str, mode: Mode) -> Result<(), ServiceError> {
