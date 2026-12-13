@@ -26,7 +26,6 @@ fn sandbox_tree_is_created_under_the_root_only() {
 /// La documentation de `prepare_sandbox` annonce `/run/glf-customizer` et
 /// l'état du Control Center en `0700` (comme sur le vrai système).
 #[test]
-#[ignore = "BUG-TEST-02-001"]
 fn staging_root_and_state_dir_are_private() {
     let tmp = sandbox();
     let paths = SystemPaths::under_root(tmp.path());
