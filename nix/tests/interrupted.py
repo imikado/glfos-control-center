@@ -6,11 +6,10 @@ original = snapshot()
 
 glf_update_conf("FAKE_GLF_UPDATE_CODE=hang\n")
 run_as("alice", "apply", make_plan("Cut"), bg=True)
-machine.wait_until_succeeds("grep -q '^pid ' /var/lib/fake-glf-update.calls", timeout=120)
+wait_until("grep -q '^pid ' /var/lib/fake-glf-update.calls", timeout=120)
 # Les fichiers sont écrits, le journal est sur disque, glf-update tient son verrou.
 assert exists(STATE + "/journal.json")
 assert "Cut" in read(f"{ETC}/customConfig/GLF-Apps/demo/demo.nix")
-machine.succeed("sync")
 
 machine.crash()
 machine.start()

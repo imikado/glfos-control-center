@@ -127,7 +127,8 @@ def run_as(user, args, stdin_text, bg=False):
     machine.succeed("rm -f /tmp/helper-out /tmp/helper-err; touch /tmp/helper-out /tmp/helper-err; chmod 666 /tmp/helper-out /tmp/helper-err")
     cmd = f"su -s /bin/sh {user} -c '/run/wrappers/bin/pkexec {HELPER} {args} < /tmp/helper-in > /tmp/helper-out 2> /tmp/helper-err'"
     if bg:
-        machine.succeed(f"systemd-run --unit=helper-bg --collect sh -c \"{cmd}; echo $? > /tmp/helper-rc\"")
+        put("/tmp/bg.sh", cmd + "\necho $? > /tmp/helper-rc\n")
+        machine.succeed("rm -f /tmp/helper-rc; systemd-run --unit=helper-bg --collect sh /tmp/bg.sh")
         return None
     status, _ = machine.execute(cmd)
     return status, events()
@@ -162,3 +163,14 @@ def no_secret_leak():
     machine.succeed("rm -f /tmp/helper-in")
     machine.fail(f"grep -rIl '{SECRET}' /etc /var/lib /var/log /run 2>/dev/null")
     machine.fail(f"journalctl --no-pager | grep -q '{SECRET}'")
+
+
+def wait_until(command, timeout=120):
+    """wait_until_succeeds, avec la sortie du helper en arrière-plan en cas d'échec."""
+    try:
+        machine.wait_until_succeeds(command, timeout=timeout)
+    except Exception:
+        print("helper stdout:", machine.execute("cat /tmp/helper-out")[1])
+        print("helper stderr:", machine.execute("cat /tmp/helper-err")[1])
+        print("helper rc:", machine.execute("cat /tmp/helper-rc")[1])
+        raise
