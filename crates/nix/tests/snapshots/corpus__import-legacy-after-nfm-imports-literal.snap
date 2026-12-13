@@ -1,0 +1,23 @@
+---
+source: crates/nix/tests/corpus.rs
+expression: "format!(\"added: {}\\nremoved: {:?}\\n---\\n{out}\", up.added, up.removed)"
+---
+added: true
+removed: ["./firewall.nix"]
+---
+# Variante construite : l'attrset renvoyé a déjà une liste littérale
+# `imports` (modules de l'utilisateur). Cas « ajout en tête de la liste ».
+{ lib, config, pkgs, pkgs-unstable, ... }:
+
+{
+  imports = [
+    # Applications GLF OS (pare-feu, partages, disques…), géré par GLF OS Control Center : ne pas retirer
+    ./GLF-Apps
+    ./gaming-extra.nix # mes réglages de jeu
+    ./dev.nix
+  ];
+
+  environment.systemPackages = [ pkgs.htop ];
+
+  # Add your custom configuration here ↓
+}

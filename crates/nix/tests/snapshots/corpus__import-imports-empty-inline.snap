@@ -1,0 +1,15 @@
+---
+source: crates/nix/tests/corpus.rs
+expression: "format!(\"added: {}\\nremoved: {:?}\\n---\\n{out}\", up.added, up.removed)"
+---
+added: true
+removed: []
+---
+# Variante construite : `imports = [];` vide, sur une ligne, en fin d'attrset.
+{ pkgs, ... }:
+{
+  environment.systemPackages = [ pkgs.htop ];
+  # Applications GLF OS (pare-feu, partages, disques…), géré par GLF OS Control Center : ne pas retirer
+  imports = [ ./GLF-Apps ];
+  # Add your custom configuration here ↓
+}

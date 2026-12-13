@@ -1,0 +1,11 @@
+---
+source: crates/nix/tests/corpus.rs
+expression: report
+---
+glf-customizer-0.1-flat-region: managed=true persistent=false
+glf-customizer-0.2-real-catalog-backup: managed=true persistent=false
+glf-customizer-0.3-persistent-hostname-accounts: managed=true persistent=true
+glf-customizer-0.3-real-advanced: managed=true persistent=false
+glf-customizer-0.3.0-region-hostname-accounts: managed=true persistent=false
+hand-edited-outside-region-foreign-imports: managed=true persistent=false
+no-markers: managed=false persistent=false

@@ -1,0 +1,11 @@
+---
+source: crates/nix/tests/corpus.rs
+expression: report
+---
+btrfs-subvolumes-same-device: all=["/", "/home", "/nix", "/boot"] candidates=["/home"]
+dotted-style-trap: all=["/", "/boot", "/srv/backup", "/media/LABELED"] candidates=["/srv/backup", "/media/LABELED"]
+glfos-real-ext4-anon: all=["/", "/boot"] candidates=[]
+luks-root: all=["/", "/boot"] candidates=[]
+nix-disk-written-fs-types: all=["/", "/boot", "/media/ext4", "/media/btrfs", "/media/ntfs", "/media/ntfs3", "/media/vfat", "/media/exfat", "/media/xfs", "/media/inconnu"] candidates=["/media/ext4", "/media/btrfs", "/media/ntfs", "/media/ntfs3", "/media/vfat", "/media/exfat", "/media/xfs", "/media/inconnu"]
+nix-disk-written-multiple-mounts: all=["/", "/boot", "/media/data", "/srv/data", "/home/glfuser/Data"] candidates=["/media/data", "/srv/data", "/home/glfuser/Data"]
+separate-nix-boot-efi-home-swap: all=["/", "/boot/efi", "/nix", "/home"] candidates=["/home"]
