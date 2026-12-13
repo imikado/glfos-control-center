@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gettextrs::gettext;
-use glfos_panel_api::{Availability, PanelBackend};
+use glfos_panel_api::PanelBackend;
 use glfos_panel_demo::message::domain::validate_message;
 use glfos_panel_demo::Backend;
 use glfos_panel_view::{PanelView, ViewContext};
@@ -13,7 +13,6 @@ use glfos_panel_view::{PanelView, ViewContext};
 struct Widgets {
     enabled: adw::SwitchRow,
     message: adw::EntryRow,
-    status: adw::Banner,
 }
 
 /// Vue du panneau de démonstration.
@@ -36,7 +35,6 @@ impl DemoView {
 
 impl PanelView for DemoView {
     fn build(&self, ctx: &ViewContext) -> gtk::Widget {
-        let status = adw::Banner::new("");
         let page = adw::PreferencesPage::new();
         let group = adw::PreferencesGroup::builder()
             .title(gettext("Demo"))
@@ -85,13 +83,8 @@ impl PanelView for DemoView {
         }
 
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content.append(&status);
         content.append(&page);
-        *self.widgets.borrow_mut() = Some(Widgets {
-            enabled,
-            message,
-            status,
-        });
+        *self.widgets.borrow_mut() = Some(Widgets { enabled, message });
         self.refresh();
         content.upcast()
     }
@@ -103,17 +96,7 @@ impl PanelView for DemoView {
         };
         let backend = self.backend.borrow();
         self.updating.set(true);
-        match backend.availability() {
-            Availability::Degraded(issues) => {
-                let title = issues
-                    .first()
-                    .map(|i| i.message.clone())
-                    .unwrap_or_default();
-                w.status.set_title(&title);
-                w.status.set_revealed(true);
-            }
-            _ => w.status.set_revealed(false),
-        }
+        // Les problèmes de `Degraded` sont affichés par la fenêtre (une seule fois).
         let settings = backend.settings();
         w.enabled.set_sensitive(settings.is_some());
         w.message.set_sensitive(settings.is_some());
