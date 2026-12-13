@@ -22,6 +22,9 @@ pub struct ResultReport {
     pub message: Option<String>,
     /// Avertissements reçus (`warning`), messages en anglais.
     pub warnings: Vec<String>,
+    /// Nombre d'actions en échec (`action_failed`) : les autres avertissements
+    /// (`fallback_rebuild`…) sont informatifs et ne changent pas l'écran de fin.
+    pub failed_actions: usize,
 }
 
 impl ResultReport {
@@ -32,6 +35,9 @@ impl ResultReport {
             Event::Warning { code, message, .. } => {
                 if code != "dry_run" {
                     self.warnings.push(message.clone());
+                    if code == "action_failed" {
+                        self.failed_actions += 1;
+                    }
                 }
             }
             Event::Result {
@@ -183,7 +189,7 @@ pub fn interpret(
     match exit {
         HelperExit::Success => {
             let offer_reboot = report.reboot_required || rebuild == RebuildMode::Boot;
-            let with_warnings = !report.warnings.is_empty();
+            let with_warnings = report.failed_actions > 0;
             let message = match (offer_reboot, with_warnings) {
                 (true, false) => gettext(
                     "The changes have been applied. Restart the computer to use the new configuration.",
@@ -365,11 +371,26 @@ mod tests {
     fn warnings_are_reported() {
         let report = ResultReport {
             warnings: vec!["samba password not set".into()],
+            failed_actions: 1,
             ..ResultReport::default()
         };
         let end = interpret(&exited(HelperExit::Success), &report, RebuildMode::Switch);
         assert_eq!(end.kind, EndKind::SuccessWithWarnings);
         assert!(end.detail.unwrap().contains("samba password"));
+    }
+
+    #[test]
+    fn informative_warnings_are_not_failures() {
+        let mut report = ResultReport::default();
+        report.record(&Event::Warning {
+            code: "fallback_rebuild".into(),
+            message: "customized.nix is missing: rebuilding with nixos-rebuild".into(),
+            panel: None,
+        });
+        let end = interpret(&exited(HelperExit::Success), &report, RebuildMode::Switch);
+        assert_eq!(end.kind, EndKind::Success);
+        assert_eq!(end.message, "The changes have been applied.");
+        assert!(end.detail.unwrap().contains("nixos-rebuild"));
     }
 
     #[test]
