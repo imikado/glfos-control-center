@@ -94,8 +94,7 @@ pub struct Sandbox {
 }
 
 pub fn write_exec(path: &Path, content: &[u8]) {
-    std::fs::write(path, content).unwrap();
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    write_exec_bytes(path, content);
 }
 
 pub fn mode(path: &Path) -> u32 {
@@ -488,4 +487,27 @@ pub fn has_warning(events: &[Event], code: &str) -> bool {
     events
         .iter()
         .any(|e| matches!(e, Event::Warning { code: c, .. } if c == code))
+}
+
+/// Crée un exécutable **dans un processus fils** (`sh -c 'cat > …'`).
+///
+/// Écrit depuis le processus de test, le fichier serait ouvert en écriture
+/// quand un autre test fait un `fork` : le fils hérite du descripteur
+/// jusqu'à son `exec`, et lancer le script échoue alors par intermittence
+/// avec `ETXTBSY` (« Text file busy »). Ici, aucun descripteur du fichier
+/// n'existe jamais dans le processus de test.
+pub fn write_exec_bytes(path: &Path, content: &[u8]) {
+    use std::io::Write;
+    let sh = std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+        .map(|d| d.join("sh"))
+        .find(|p| p.is_file())
+        .unwrap_or_else(|| PathBuf::from("/bin/sh"));
+    let mut child = std::process::Command::new(sh)
+        .args(["-c", "cat > \"$1\" && chmod 0755 \"$1\"", "sh"])
+        .arg(path)
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(content).unwrap();
+    assert!(child.wait().unwrap().success(), "{}", path.display());
 }

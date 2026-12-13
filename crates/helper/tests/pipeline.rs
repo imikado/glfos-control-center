@@ -212,8 +212,9 @@ fn held_lock_is_awaited_then_application_resumes() {
     rustix::fs::flock(&lock, FlockOperation::NonBlockingLockExclusive).unwrap();
     let paths = sb.paths.clone();
     let releaser = std::thread::spawn(move || {
-        // Pendant l'attente, rien n'est encore écrit.
-        std::thread::sleep(Duration::from_millis(600));
+        // Pendant l'attente, rien n'est encore écrit. Tenu assez longtemps pour
+        // que la validation (vrai nix-instantiate) finisse avant, même chargé.
+        std::thread::sleep(Duration::from_millis(2500));
         let untouched =
             !paths.etc_nixos.join("customConfig/GLF-Apps").exists() && !paths.journal().exists();
         drop(lock);
@@ -223,7 +224,7 @@ fn held_lock_is_awaited_then_application_resumes() {
     let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
     assert!(releaser.join().unwrap(), "files written while waiting");
     assert_eq!(exit, HelperExit::Success, "{events:#?}");
-    assert!(start.elapsed() >= Duration::from_millis(500));
+    assert!(start.elapsed() >= Duration::from_millis(2400));
     assert!(has_waiting(&events, "glf_update_running"));
     assert_applied(&sb);
 }
