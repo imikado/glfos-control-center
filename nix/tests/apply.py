@@ -37,7 +37,7 @@ with subtest("successful switch: real pkexec, real pre-evaluation, fake glf-upda
     assert not exists(STATE + "/journal.json")
     assert machine.succeed("ls -A /run/glf-customizer | wc -l").strip() == "0"
     last = json.loads(read(STATE + "/last-apply.json"))
-    assert last["result"] in ("success", "Success") or "success" in json.dumps(last).lower(), last
+    assert last["status"] == "success" and last["exit_code"] == 0 and last["panels"] == ["demo"], last
     no_secret_leak()
     machine.succeed("nix-instantiate --parse " + ETC + "/customConfig/default.nix > /dev/null")
 
@@ -71,7 +71,7 @@ with subtest("failed rebuild: code 1, files restored, changes kept pending"):
     assert result(evs)["status"] == "failure", evs
     assert_untouched_since(before)
     assert not exists(STATE + "/journal.json")
-    assert "failure" in read(STATE + "/last-apply.json").lower() or "failed" in read(STATE + "/last-apply.json").lower()
+    assert json.loads(read(STATE + "/last-apply.json"))["status"] == "failure"
     glf_update_conf("FAKE_GLF_UPDATE_CODE=2\n")
     code, evs = run("apply", make_plan("Broken"))
     assert code == 1, (code, evs)
