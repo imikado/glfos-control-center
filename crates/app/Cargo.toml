@@ -14,15 +14,15 @@ name = "glfos-control-center"
 path = "src/main.rs"
 
 [features]
-default = []
-# Adaptateurs du vrai système (glfos-system, IMPL-02). Désactivée tant que
-# impl-02 n'est pas fusionnée dans main ; à passer dans `default` à ce moment-là.
+default = ["system"]
+# Adaptateurs du vrai système (glfos-system, IMPL-02).
 system = ["dep:glfos-system"]
 
 [dependencies]
 glfos-core.workspace = true
 glfos-panel-api.workspace = true
 glfos-panel-view.workspace = true
+glfos-nix.workspace = true
 glfos-registry.workspace = true
 glfos-registry-views.workspace = true
 glfos-ui-kit.workspace = true

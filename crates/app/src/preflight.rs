@@ -11,9 +11,10 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use gettextrs::gettext;
-use glfos_core::contract::{FileKind, FileSystem, UpdateMonitor, UpdateStatus};
+use glfos_core::contract::{FileSystem, UpdateMonitor, UpdateStatus};
+use glfos_core::usecase::{check_wiring, read_wiring, NixEditor};
 use glfos_core::SystemPaths;
-use glfos_panel_api::Issue;
+use glfos_panel_api::{Issue, PanelDescriptor, Severity};
 
 /// Manque de place sur un système de fichiers.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -92,49 +93,34 @@ pub fn space_message(shortages: &[SpaceShortage]) -> String {
     lines.join("\n")
 }
 
-/// Vérification minimale du branchement, d'ici le `check_wiring` des cas
-/// d'usage de `glfos-core` (IMPL-03) : pkexec et helper présents, pkexec
-/// setuid root sur un vrai système (pas dans un bac à sable de test).
+/// Contrôle du branchement par les cas d'usage de `glfos-core`
+/// (`read_wiring` puis `check_wiring`, §4.6, §5.8). Ne renvoie que les
+/// problèmes qui bloquent l'application (privilèges, import `./GLF-Apps` à
+/// ajouter à la main) ; les simples avertissements ne la bloquent pas.
 #[cfg_attr(not(feature = "system"), allow(dead_code))]
-pub fn basic_wiring(fs: &dyn FileSystem, paths: &SystemPaths) -> Vec<Issue> {
-    let mut issues = Vec::new();
-    match fs.metadata(&paths.pkexec) {
-        Ok(Some(info)) if info.kind != FileKind::Dir => {
-            let setuid_root = info.mode & 0o4000 != 0 && info.uid == 0;
-            if !paths.is_sandboxed() && !setuid_root {
-                issues.push(
-                    Issue::error(gettext(
-                        "pkexec is not installed setuid root: changes cannot be applied.",
-                    ))
-                    .with_path(paths.pkexec.clone()),
-                );
-            }
+pub fn wiring_issues(
+    fs: &dyn FileSystem,
+    paths: &SystemPaths,
+    editor: &dyn NixEditor,
+    descriptors: &[&'static PanelDescriptor],
+) -> Vec<Issue> {
+    let state = match read_wiring(fs, paths, descriptors) {
+        Ok(state) => state,
+        Err(e) => {
+            return vec![Issue::error(gettext(
+                "The system configuration cannot be read: changes cannot be applied.",
+            ))
+            .with_detail(e.to_string())]
         }
-        Ok(_) => issues.push(
-            Issue::error(gettext(
-                "pkexec is missing: changes cannot be applied (is polkit installed?).",
-            ))
-            .with_path(paths.pkexec.clone()),
-        ),
-        Err(e) => issues.push(
-            Issue::error(gettext(
-                "pkexec cannot be checked: changes cannot be applied.",
-            ))
-            .with_path(paths.pkexec.clone())
-            .with_detail(e.to_string()),
-        ),
-    }
-    match fs.metadata(&paths.helper) {
-        Ok(Some(_)) => {}
-        Ok(None) => issues.push(
-            Issue::error(gettext("The privileged helper of the Control Center is missing: changes cannot be applied."))
-                .with_path(paths.helper.clone()),
-        ),
-        Err(e) => issues.push(
-            Issue::error(gettext("The privileged helper cannot be checked: changes cannot be applied."))
-                .with_path(paths.helper.clone())
-                .with_detail(e.to_string()),
-        ),
+    };
+    let report = check_wiring(&state, editor, fs, paths);
+    let mut issues: Vec<Issue> = report
+        .issues()
+        .into_iter()
+        .filter(|i| i.severity == Severity::Error)
+        .collect();
+    for issue in &mut issues {
+        issue.message = gettext(issue.message.as_str());
     }
     issues
 }
@@ -148,18 +134,15 @@ mod tests {
     fn wiring_reports_missing_pkexec_and_helper() {
         let fs = MemoryFs::default();
         let paths = SystemPaths::under_root("/sandbox");
-        let issues = basic_wiring(&fs, &paths);
-        assert_eq!(issues.len(), 2);
-        assert_eq!(issues[0].path.as_deref(), Some(paths.pkexec.as_path()));
-        fs.write_atomic(&paths.pkexec, b"#!fake", 0o755).unwrap();
-        fs.write_atomic(&paths.helper, b"bin", 0o755).unwrap();
-        // Bac à sable : pas d'exigence setuid.
-        assert!(basic_wiring(&fs, &paths).is_empty());
-        // Vrai système : pkexec doit être setuid root (MemoryFs dit 0o644).
-        let real = SystemPaths::system();
-        fs.write_atomic(&real.pkexec, b"x", 0o755).unwrap();
-        fs.write_atomic(&real.helper, b"x", 0o755).unwrap();
-        assert_eq!(basic_wiring(&fs, &real).len(), 1);
+        let editor = glfos_nix::editor::GlfosNixEditor;
+        let issues = wiring_issues(&fs, &paths, &editor, &[]);
+        assert!(issues
+            .iter()
+            .any(|i| i.path.as_deref() == Some(paths.pkexec.as_path())));
+        assert!(issues
+            .iter()
+            .any(|i| i.path.as_deref() == Some(paths.helper.as_path())));
+        assert!(issues.iter().all(|i| i.severity == Severity::Error));
     }
 
     #[test]

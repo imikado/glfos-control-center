@@ -3,12 +3,13 @@
 //!
 //! - `--demo` : adaptateurs en mémoire ([`crate::demo`]), aucun accès au système ;
 //! - sinon : adaptateurs de `glfos-system` (`user_ports`), derrière la
-//!   feature `system` tant que `impl-02` n'est pas fusionnée dans `main`.
+//!   feature `system` (par défaut).
 //!   Sans elle, l'interface démarre mais refuse d'appliquer (bandeau).
 
 use std::sync::Arc;
 
 use glfos_core::contract::Ports;
+use glfos_core::usecase::NixEditor;
 use glfos_core::SystemPaths;
 use glfos_panel_api::Issue;
 
@@ -22,6 +23,8 @@ pub struct Composition {
     pub ports: Ports,
     /// Vérifications avant le mot de passe.
     pub preflight: Arc<dyn Preflight>,
+    /// Éditeur Nix partagé avec le helper (§4.6).
+    pub editor: Arc<dyn NixEditor>,
     /// Scénario du mode démonstration (`None` hors `--demo`).
     pub demo: Option<Scenario>,
     /// `--dry-run` transmis au helper.
@@ -44,6 +47,7 @@ pub fn compose(options: &Options) -> Composition {
         return Composition {
             ports: demo::ports(&scenario),
             preflight: Arc::new(demo::DemoPreflight::new(&scenario)),
+            editor: Arc::new(glfos_nix::editor::GlfosNixEditor),
             demo: Some(scenario),
             dry_run: options.dry_run,
         };
@@ -52,6 +56,7 @@ pub fn compose(options: &Options) -> Composition {
     Composition {
         ports,
         preflight,
+        editor: Arc::new(glfos_nix::editor::GlfosNixEditor),
         demo: None,
         dry_run: options.dry_run,
     }
@@ -64,6 +69,7 @@ fn system() -> (Ports, Arc<dyn Preflight>) {
     let preflight = Arc::new(system_preflight::SystemPreflight {
         fs: ports.fs.clone(),
         paths,
+        editor: Arc::new(glfos_nix::editor::GlfosNixEditor),
     });
     (ports, preflight)
 }
@@ -104,6 +110,7 @@ mod system_preflight {
     pub struct SystemPreflight {
         pub fs: Arc<dyn FileSystem>,
         pub paths: SystemPaths,
+        pub editor: Arc<dyn NixEditor>,
     }
 
     impl Preflight for SystemPreflight {
@@ -136,7 +143,12 @@ mod system_preflight {
         }
 
         fn wiring(&self) -> Vec<Issue> {
-            crate::preflight::basic_wiring(self.fs.as_ref(), &self.paths)
+            crate::preflight::wiring_issues(
+                self.fs.as_ref(),
+                &self.paths,
+                self.editor.as_ref(),
+                &glfos_registry::descriptors(),
+            )
         }
     }
 }

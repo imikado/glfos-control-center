@@ -143,7 +143,7 @@ impl Window {
                     gettext("The result of the last application cannot be read"),
                     format!("{}: {error}", path.display()),
                 ),
-                Ok(last) if last.succeeded() => {
+                Ok(last) if last.status == glfos_panel_api::ResultStatus::Success => {
                     if !last.reboot_required {
                         return;
                     }
@@ -153,10 +153,7 @@ impl Window {
                         )
                 }
                 Ok(last) => {
-                    let when = last
-                        .finished_at
-                        .map(glfos_ui_kit::time::local_datetime)
-                        .unwrap_or_default();
+                    let when = glfos_ui_kit::time::local_datetime(last.finished);
                     (
                         gettext("The last application of changes failed"),
                         [

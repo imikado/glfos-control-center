@@ -693,6 +693,7 @@ dependencies = [
  "async-channel",
  "gettext-rs",
  "glfos-core",
+ "glfos-nix",
  "glfos-panel-api",
  "glfos-panel-view",
  "glfos-registry",

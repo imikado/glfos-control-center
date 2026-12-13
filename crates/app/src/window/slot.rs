@@ -179,6 +179,13 @@ impl Window {
     /// travail, puis `on_loaded()` / `on_load_failed()` sur le thread GTK
     /// (§4.3). Se termine quand le chargement en cours est intégré.
     pub async fn load_panel(&self, index: usize) {
+        self.load_panel_as(index, false).await;
+    }
+
+    /// Comme [`load_panel`](Self::load_panel) ; avec `rebase`, l'état lu est
+    /// intégré par `PanelBackend::rebase`, qui garde les modifications en
+    /// attente (§5.9).
+    pub async fn load_panel_as(&self, index: usize, rebase: bool) {
         let slot = self.0.panels[index].clone();
         let (tx, rx) = async_channel::bounded::<()>(1);
         slot.waiters.borrow_mut().push(tx);
@@ -190,7 +197,7 @@ impl Window {
             let w = self.clone();
             glib::spawn_future_local(async move {
                 let result = gio::spawn_blocking(job).await;
-                w.finish_load(index, result);
+                w.finish_load(index, result, rebase);
             });
         }
         let _ = rx.recv().await;
@@ -200,13 +207,29 @@ impl Window {
         &self,
         index: usize,
         result: Result<Result<Loaded, PanelError>, Box<dyn std::any::Any + Send>>,
+        rebase: bool,
     ) {
         let slot = self.0.panels[index].clone();
         {
             let mut backend = slot.backend.borrow_mut();
             match result {
                 Ok(Ok(loaded)) => {
-                    if let Err(error) = backend.on_loaded(loaded) {
+                    let integrated = if rebase {
+                        match backend.rebase(loaded) {
+                            Ok(true) => Ok(()),
+                            Ok(false) => {
+                                tracing::info!(
+                                    panel = slot.descriptor.id,
+                                    "rebase not possible, state kept"
+                                );
+                                Ok(())
+                            }
+                            Err(error) => Err(error),
+                        }
+                    } else {
+                        backend.on_loaded(loaded)
+                    };
+                    if let Err(error) = integrated {
                         tracing::warn!(panel = slot.descriptor.id, %error, "on_loaded failed");
                         backend.on_load_failed(error);
                     }
@@ -277,14 +300,14 @@ impl Window {
         self.schedule_pending_update();
     }
 
-    /// Recharge tous les panneaux (après un succès, §3.3 point 6), ou seulement
-    /// ceux sans modification en attente.
+    /// Recharge tous les panneaux (après un succès, §3.3 point 6). Avec
+    /// `keep_pending` (après glf-update, §5.9), les panneaux qui ont des
+    /// modifications en attente passent par `PanelBackend::rebase` au lieu
+    /// d'être ignorés.
     pub async fn reload_all(&self, keep_pending: bool) {
         for index in 0..self.0.panels.len() {
-            if keep_pending && self.0.panels[index].has_pending() {
-                continue;
-            }
-            self.load_panel(index).await;
+            let pending = keep_pending && self.0.panels[index].has_pending();
+            self.load_panel_as(index, pending).await;
         }
     }
 }
