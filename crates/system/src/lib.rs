@@ -36,6 +36,9 @@ pub mod paths;
 pub mod update_monitor;
 pub mod users;
 
+#[cfg(test)]
+mod test_util;
+
 use std::sync::Arc;
 
 use glfos_core::contract::{Ports, RunMode};
