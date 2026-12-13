@@ -239,10 +239,11 @@ impl RebuildDialog {
             let dialog = self.dialog.clone();
             let callback = callback.clone();
             button.connect_clicked(move |_| {
-                dialog.force_close();
+                // Rappel avant la fermeture : `closed` arrive ensuite.
                 if let Some(cb) = callback.borrow().as_ref() {
                     cb();
                 }
+                dialog.force_close();
             });
         };
         invoke(&self.reboot_button, &self.on_reboot);
