@@ -18,6 +18,7 @@
 //! | [`regions`] | régions balisées de `customized.nix` (marqueurs de glf-customizer) |
 //! | [`flake`] | `GLF-FLAKE-SCHEMA`, `nixosConfigurations.<nom>`, changement de canal |
 //! | [`blocks`] | blocs `fileSystems."<point>"` de `hardware-configuration.nix` |
+//! | [`editor`] | adaptateur `NixEditor` de `glfos-core` (interface et helper) |
 //! | [`validate`] | vérification syntaxique (`rnix`, puis `nix-instantiate --parse` via le port) |
 //!
 //! Toutes les modifications de fichiers existants conservent **à l'octet
@@ -25,6 +26,7 @@
 
 pub mod blocks;
 pub mod builder;
+pub mod editor;
 pub mod fingerprint;
 pub mod flake;
 pub mod header;
@@ -40,6 +42,7 @@ mod text;
 pub use rnix;
 
 pub use builder::{AttrSet, BuildError, Expr, NixFile};
+pub use editor::GlfosNixEditor;
 pub use fingerprint::{FingerprintCheck, Generated, SettingsError, SettingsFile, GENERATOR};
 pub use header::Header;
 pub use syntax::{Literal, NixDocument, SyntaxError};

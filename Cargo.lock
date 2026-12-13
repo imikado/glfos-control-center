@@ -803,6 +803,7 @@ name = "glfos-panel-demo"
 version = "0.1.0"
 dependencies = [
  "glfos-core",
+ "glfos-nix",
  "glfos-panel-api",
  "secrecy",
  "serde",
