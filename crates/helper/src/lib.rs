@@ -79,7 +79,10 @@ pub fn compose(env: impl Fn(&str) -> Option<OsString>) -> Context {
         journal_socket: paths.resolve(std::path::Path::new("/run/systemd/journal/socket")),
     };
     let ports = glfos_system::helper_ports(paths.clone());
-    let mut settings = Settings::default();
+    let mut settings = Settings {
+        nix_tools: Some(glfos_system::command::Tools::from_build()),
+        ..Settings::default()
+    };
     if TESTING {
         if env(ENV_PREEVAL).is_some_and(|v| v == "skip") {
             settings.pre_evaluation = PreEvaluation::Skip;

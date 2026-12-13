@@ -42,6 +42,11 @@ pub struct Settings {
     pub backups_kept: usize,
     /// Pré-évaluation.
     pub pre_evaluation: PreEvaluation,
+    /// Outils Nix de la pré-évaluation. `Some` : elle lance `nix` avec un cache
+    /// jetable et privé (`XDG_CACHE_HOME` sous son dossier de travail), pour que
+    /// `/root/.cache/nix`, abîmé par une coupure, ne la bloque pas
+    /// (BUG-TEST-20-003). `None` : elle passe par `ports.nix` (tests).
+    pub nix_tools: Option<glfos_system::command::Tools>,
 }
 
 /// `nixos-rebuild` fixé à la compilation par `package.nix`
@@ -64,6 +69,7 @@ impl Default for Settings {
             capabilities_timeout: Duration::from_secs(30),
             backups_kept: 10,
             pre_evaluation: PreEvaluation::Run,
+            nix_tools: None,
         }
     }
 }

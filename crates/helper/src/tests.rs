@@ -870,3 +870,48 @@ fn symlinks_prepared_at_the_old_predictable_paths_are_harmless() {
         let _ = std::fs::remove_file(&old_tmp);
     }
 }
+
+/// BUG-TEST-20-003 : un cache de nix corrompu (ou absent) ne bloque pas la
+/// pré-évaluation, car `nix` reçoit un cache jetable et privé.
+#[test]
+fn preevaluation_gives_nix_a_private_disposable_cache() {
+    use std::os::unix::fs::PermissionsExt;
+    let sb = Sandbox::new(true);
+    // « Cache de root » corrompu : le faux `nix` échoue s'il le voit utilisé.
+    let corrupt = sb._tmp.path().join("root-cache");
+    std::fs::create_dir_all(&corrupt).unwrap();
+    std::fs::write(corrupt.join("fetcher-cache-v4.sqlite"), "not a database").unwrap();
+    let seen = sb.bin.join("cache-seen");
+    let script = format!(
+        "#!/bin/sh\n\
+         c=\"${{XDG_CACHE_HOME:-{corrupt}}}\"\n\
+         if [ -e \"$c/fetcher-cache-v4.sqlite\" ] || [ ! -d \"$c\" ]; then\n\
+           echo \"error: file is not a database (in '$c/fetcher-cache-v4.sqlite')\" >&2; exit 1\n\
+         fi\n\
+         stat -c '%a' \"$c\" > {seen}\n\
+         echo \"$c\" >> {seen}\n\
+         echo /nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nixos-system.drv\n",
+        corrupt = corrupt.display(),
+        seen = seen.display()
+    );
+    let nix = sb.bin.join("nix");
+    std::fs::write(&nix, script).unwrap();
+    std::fs::set_permissions(&nix, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let mut ctx = sb.ctx();
+    ctx.settings.pre_evaluation = PreEvaluation::Run;
+    ctx.settings.nix_tools = Some(glfos_system::command::Tools {
+        nix,
+        nix_instantiate: "/nonexistent".into(),
+        nixfmt: "/nonexistent".into(),
+    });
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let (exit, events) = run(&ctx, &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Success, "{events:#?}");
+    let seen = std::fs::read_to_string(&seen).unwrap();
+    let mut lines = seen.lines();
+    assert_eq!(lines.next(), Some("700"));
+    let cache = std::path::PathBuf::from(lines.next().unwrap());
+    assert!(cache.starts_with(&sb.paths.run_dir), "{cache:?}");
+    // Jetable : supprimé avec le dossier de travail.
+    assert!(!cache.exists());
+}
