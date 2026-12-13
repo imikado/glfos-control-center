@@ -12,6 +12,23 @@ publish.workspace = true
 [dependencies]
 glfos-core.workspace = true
 glfos-panel-api.workspace = true
+glfos-nix.workspace = true
+serde_json.workspace = true
+secrecy.workspace = true
+# Arborescences `GLFOS_CC_ROOT` sur disque, effacées à la fin du test
+# (MIT/Apache-2.0, déjà utilisée par glfos-system).
+tempfile = "3"
+# Snapshots du Nix généré (spec §8.2), avec masquage des empreintes et des
+# dates (feature `filters`). Apache-2.0.
+insta = { version = "1", features = ["filters"] }
+# Stratégies partagées des tests de propriétés (spec §8.2). MIT/Apache-2.0.
+proptest = "1"
+
+[dev-dependencies]
+# La suite de contrat est exécutée sur chaque panneau du registre
+# (tests/registry_contract.rs) et, avec ses fixtures, sur `demo`.
+glfos-registry.workspace = true
+glfos-panel-demo.workspace = true
 
 [lints]
 workspace = true
