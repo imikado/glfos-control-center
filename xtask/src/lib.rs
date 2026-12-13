@@ -34,7 +34,7 @@ usage: cargo xtask <command>
 
   new-panel <id> --group <system|network|hardware>
       Generate panels/<id>/ (core, ui, data, README) with a first feature
-      `general`, and register it (workspace, crates/registry). Idempotent;
+      `global`, and register it (workspace, crates/registry). Idempotent;
       never overwrites a file it did not generate.
   new-feature <panel> <feature>
       Add core/src/<feature>/ (domain, infrastructure) and ui/src/<feature>/

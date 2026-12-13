@@ -23,8 +23,8 @@ pub const GROUPS: &[(&str, &str)] = &[
 
 /// Nom de la première fonctionnalité d'un panneau généré. La spec (§4.7) dit
 /// `main/`, refusé par le lint `special_module_name` et pris pour un binaire
-/// dans une crate `ui` : `general/` à titre provisoire (STATE.md, Q3).
-pub const FIRST_FEATURE: &str = "general";
+/// dans une crate `ui` : `global/`, décision de l'utilisateur (Q3 de STATE.md).
+pub const FIRST_FEATURE: &str = "global";
 
 /// Marqueur des squelettes posés à la vague 0 (remplacés par `new-panel`).
 const SKELETON_MARKER: &str = "Squelette posé par IMPL-00";
@@ -599,6 +599,25 @@ mod tests {
     }
 
     #[test]
+    fn first_feature_is_global() {
+        // Décision de l'utilisateur (Q3) : ni `main/` (lint special_module_name), ni `general/`.
+        assert_eq!(FIRST_FEATURE, "global");
+        let p = PanelNames::new("essai").unwrap();
+        let f = FeatureNames::new(FIRST_FEATURE).unwrap();
+        let vars = p.vars("system", "System");
+        let (core, ui) = add_feature_to_libs(
+            &render(templates::CORE_LIB, &vars),
+            &render(templates::UI_LIB, &vars),
+            &f,
+        )
+        .unwrap();
+        assert!(core.contains("pub mod global;"));
+        assert!(core.contains("pub global: global::Global,"));
+        assert!(ui.contains("mod global;"));
+        assert!(ui.contains("global::group(backend, ctx),"));
+    }
+
+    #[test]
     fn feature_names() {
         assert_eq!(
             FeatureNames::new("system-info").unwrap().module,
@@ -617,16 +636,16 @@ mod tests {
     #[test]
     fn modules_are_declared_in_order_once() {
         let mut lines = lines_of("//! doc\n\npub mod files;\npub mod nix;\n\nuse x;\n");
-        declare_module(&mut lines, "general", "pub mod general;").unwrap();
+        declare_module(&mut lines, "global", "pub mod global;").unwrap();
         declare_module(&mut lines, "rules", "pub mod rules;").unwrap();
-        declare_module(&mut lines, "general", "pub mod general;").unwrap();
+        declare_module(&mut lines, "global", "pub mod global;").unwrap();
         assert_eq!(
             join_lines(&lines),
-            "//! doc\n\npub mod files;\npub mod general;\npub mod nix;\npub mod rules;\n\nuse x;\n"
+            "//! doc\n\npub mod files;\npub mod global;\npub mod nix;\npub mod rules;\n\nuse x;\n"
         );
         let mut lines = lines_of("//! doc\n\nuse x;\n");
-        declare_module(&mut lines, "general", "mod general;").unwrap();
-        assert_eq!(join_lines(&lines), "//! doc\n\nmod general;\n\nuse x;\n");
+        declare_module(&mut lines, "global", "mod global;").unwrap();
+        assert_eq!(join_lines(&lines), "//! doc\n\nmod global;\n\nuse x;\n");
     }
 
     #[test]

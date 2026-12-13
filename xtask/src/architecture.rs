@@ -285,7 +285,7 @@ fn rust_files(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// Module d'un fichier de `src/` : `general/domain/mod.rs` → `[general, domain]`.
+/// Module d'un fichier de `src/` : `global/domain/mod.rs` → `[global, domain]`.
 fn module_path(src: &Path, file: &Path) -> Vec<String> {
     let rel = file.strip_prefix(src).unwrap_or(file);
     let mut parts: Vec<String> = rel

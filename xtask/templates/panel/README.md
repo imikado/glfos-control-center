@@ -8,7 +8,7 @@
 |---|---|
 | Rôle | _à écrire_ |
 | Groupe | `{{group}}` (ordre 500) |
-| Fonctionnalités (§4.8) | `general` : _à écrire_ |
+| Fonctionnalités (§4.8) | `global` : _à écrire_ |
 | Fichiers gérés | `customConfig/GLF-Apps/{{id}}/settings.json`, `customConfig/GLF-Apps/{{id}}/{{id}}.nix` |
 | Module généré | _à écrire_ (aujourd'hui : module vide) |
 | Reconstruction | `switch` |
