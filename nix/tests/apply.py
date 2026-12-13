@@ -14,7 +14,7 @@ with subtest("the installed package: policy, helper without the testing feature"
 with subtest("polkit refuses a user who is not allowed: nothing runs, nothing changes"):
     before = snapshot()
     status, _ = machine.execute(
-        f"su -s /bin/sh bob -c 'pkexec {HELPER} apply < /dev/null > /dev/null 2>&1'"
+        f"su -s /bin/sh bob -c '/run/wrappers/bin/pkexec {HELPER} apply < /dev/null > /dev/null 2>&1'"
     )
     assert status in (126, 127), status
     assert_untouched_since(before)

@@ -122,7 +122,7 @@ def run_as(user, args, stdin_text, bg=False):
     vraie policy). Renvoie (code de sortie, événements)."""
     put("/tmp/helper-in", stdin_text, "644")
     machine.succeed("rm -f /tmp/helper-out /tmp/helper-err; touch /tmp/helper-out /tmp/helper-err; chmod 666 /tmp/helper-out /tmp/helper-err")
-    cmd = f"su -s /bin/sh {user} -c 'pkexec {HELPER} {args} < /tmp/helper-in > /tmp/helper-out 2> /tmp/helper-err'"
+    cmd = f"su -s /bin/sh {user} -c '/run/wrappers/bin/pkexec {HELPER} {args} < /tmp/helper-in > /tmp/helper-out 2> /tmp/helper-err'"
     if bg:
         machine.succeed(f"systemd-run --unit=helper-bg --collect sh -c \"{cmd}; echo $? > /tmp/helper-rc\"")
         return None
