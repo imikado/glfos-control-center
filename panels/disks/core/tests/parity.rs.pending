@@ -1,0 +1,111 @@
+//! Parité avec nix-disk 2.3.5 (TEST-11). API supposée : à adapter.
+//! Source : tests/corpus/expected/legacy/nix-disk/{parse,write}/*.json.
+use std::path::PathBuf;
+
+fn corpus() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../tests/corpus")
+}
+
+/// Ligne TEST_PARITY : `disk_writer.rs::tests::test_filesystem_options`.
+#[test]
+fn mount_options_per_filesystem() {
+    let opts = |fs, mp| glfos_panel_disks::mount_options(fs, mp);
+    let base = ["defaults", "nofail", "x-gvfs-show"];
+    assert_eq!(opts("ext4", "/media/a"), base);
+    assert_eq!(opts("btrfs", "/media/b"), [base.as_slice(), &["compress=zstd"]].concat());
+    for fs in ["ntfs", "ntfs3"] {
+        assert_eq!(
+            opts(fs, "/media/n"),
+            [base.as_slice(), &["uid=1000", "gid=100", "umask=022"]].concat()
+        );
+    }
+    // Pas de x-gvfs-show pour la racine (test d'origine).
+    assert!(!opts("btrfs", "/").contains(&"x-gvfs-show".to_string()));
+    // Système inconnu : fsType "auto" (comportement hérité, conservé).
+    assert_eq!(glfos_panel_disks::nix_fs_type("bcachefs"), "auto");
+}
+
+/// Chaque `hardware-configuration/*.nix` : mêmes montages que nix-disk (`parse/*.json`),
+/// sauf les écarts voulus ci-dessous.
+#[test]
+fn parse_matches_legacy_on_corpus() {
+    for entry in std::fs::read_dir(corpus().join("expected/legacy/nix-disk/parse")).unwrap() {
+        let p = entry.unwrap().path();
+        let exp: serde_json::Value = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+        let name = p.file_stem().unwrap().to_str().unwrap();
+        let nix = std::fs::read_to_string(corpus().join(format!("hardware-configuration/{name}.nix"))).unwrap();
+        let got = glfos_panel_disks::parse_filesystems(&nix).unwrap();
+        if name == "dotted-style-trap" {
+            continue; // écart voulu : voir `dotted_notation_not_misattributed`
+        }
+        for (dev, part) in exp["parse_nix_filesystems"]["partitions"].as_object().unwrap() {
+            let want: Vec<&str> = part["mount_points"].as_array().unwrap().iter().map(|m| m.as_str().unwrap()).collect();
+            let mut have: Vec<String> = got.mounts_of(dev);
+            have.sort();
+            let mut want: Vec<String> = want.iter().map(|s| s.to_string()).collect();
+            want.sort();
+            assert_eq!(have, want, "{name}: {dev}");
+        }
+    }
+}
+
+/// BOGUE HÉRITÉ (README corpus) : en notation pointée, nix-disk attribue `/srv/backup`
+/// au périphérique `by-label` suivant. Ne doit PAS être reproduit.
+#[test]
+fn dotted_notation_not_misattributed() {
+    let nix = std::fs::read_to_string(corpus().join("hardware-configuration/dotted-style-trap.nix")).unwrap();
+    let got = glfos_panel_disks::parse_filesystems(&nix).unwrap();
+    assert_eq!(got.mounts_of("/dev/disk/by-uuid/00000000-0000-4000-8000-0000000000e2"), ["/srv/backup"]);
+    assert_eq!(got.mounts_of("/dev/disk/by-label/GLFDATA"), ["/media/LABELED"]);
+}
+
+/// BOGUE HÉRITÉ : nix-disk supprime tout `fileSystems` hors liste (`/home` séparé,
+/// sous-volume `@home`) à la réécriture. Le panneau ne perd aucun montage.
+#[test]
+fn rewrite_never_drops_unknown_mounts() {
+    for f in ["separate-nix-boot-efi-home-swap", "btrfs-subvolumes-same-device", "dotted-style-trap", "luks-root"] {
+        let nix = std::fs::read_to_string(corpus().join(format!("hardware-configuration/{f}.nix"))).unwrap();
+        let before = glfos_panel_disks::parse_filesystems(&nix).unwrap().all_mount_points();
+        let out = glfos_panel_disks::migrate_hardware_configuration(&nix, &Default::default()).unwrap();
+        let mut after = glfos_panel_disks::parse_filesystems(&out.remaining).unwrap().all_mount_points();
+        after.extend(glfos_panel_disks::parse_filesystems(&out.disks_nix).unwrap().all_mount_points());
+        for m in before {
+            assert!(after.contains(&m), "{f}: montage {m} perdu");
+        }
+    }
+}
+
+/// BOGUE HÉRITÉ : aucun échappement des points de montage (guillemet => Nix invalide).
+/// Le panneau refuse le point de montage ou l'échappe : jamais de Nix invalide.
+#[test]
+fn hostile_mount_points_never_produce_invalid_nix() {
+    for mp in ["/media/bad\"quote", "/media/a${b}", "/media/Mon Disque é", "/media/x\ny", "relative", "/media/../etc"] {
+        match glfos_panel_disks::render_disks_nix(&glfos_panel_disks::sample_with_mount(mp)) {
+            Err(_) => {}
+            Ok(nix) => assert!(glfos_panel_disks::nix_parses(&nix), "Nix invalide pour {mp:?}"),
+        }
+    }
+}
+
+/// Les points critiques ne sont ni modifiables ni proposés (spec §6.2, D3).
+#[test]
+fn critical_mount_points_are_not_editable() {
+    for mp in ["/", "/boot", "/boot/efi", "/nix", "/nix/store"] {
+        assert!(glfos_panel_disks::is_critical(mp), "{mp}");
+    }
+    assert!(!glfos_panel_disks::is_critical("/home"));
+}
+
+/// Partitions configurées mais absentes : détection (`find_missing_partitions`) et suppression proposée.
+#[test]
+fn missing_partitions_detected_and_removal_proposed() {
+    let lsblk = std::fs::read(corpus().join("lsblk/glfos-laptop-real-anon.json")).unwrap();
+    let nix = std::fs::read_to_string(corpus().join("hardware-configuration/nix-disk-written-fs-types.nix")).unwrap();
+    let state = glfos_panel_disks::DisksState::from_sources(&lsblk, &nix).unwrap();
+    let missing = state.missing_partitions();
+    assert!(missing.iter().any(|m| m.mount_points.contains(&"/media/btrfs".into())));
+    // Les montages critiques ne sont jamais proposés à la suppression.
+    assert!(missing.iter().all(|m| !m.mount_points.iter().any(|p| glfos_panel_disks::is_critical(p))));
+    // Garder (D9) : aucune modification en attente.
+    assert!(state.keep_missing().pending_changes().is_empty());
+}

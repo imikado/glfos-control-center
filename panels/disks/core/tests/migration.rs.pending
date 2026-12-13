@@ -1,0 +1,82 @@
+//! Migration v0 de hardware-configuration.nix vers disks.nix (spec §4.6), sur tout le corpus.
+use std::path::PathBuf;
+
+fn files() -> Vec<(String, String)> {
+    let d = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../tests/corpus/hardware-configuration");
+    std::fs::read_dir(d).unwrap().map(|e| {
+        let p = e.unwrap().path();
+        (p.file_name().unwrap().to_string_lossy().into(), std::fs::read_to_string(&p).unwrap())
+    }).collect()
+}
+use glfos_panel_disks::{migrate_hardware_configuration as migrate, parse_filesystems as parse, is_critical, MigrationChoices};
+
+#[test]
+fn critical_mounts_never_move() {
+    for (n, src) in files() {
+        let out = migrate(&src, &MigrationChoices::default()).unwrap();
+        for m in parse(&src).unwrap().all_mount_points().into_iter().filter(|m| is_critical(m)) {
+            assert!(parse(&out.remaining).unwrap().all_mount_points().contains(&m), "{n}: {m} déplacé");
+            assert!(!parse(&out.disks_nix).unwrap().all_mount_points().contains(&m), "{n}: {m} dans disks.nix");
+        }
+    }
+}
+
+#[test]
+fn rest_of_file_identical_byte_for_byte() {
+    for (n, src) in files() {
+        let out = migrate(&src, &MigrationChoices::default()).unwrap();
+        // Retirer de l'original exactement les blocs migrés doit redonner `remaining`.
+        assert_eq!(out.remaining, glfos_panel_disks::remove_blocks(&src, &out.moved_blocks), "{n}");
+        assert!(out.remaining.lines().filter(|l| !l.contains("fileSystems")).count() > 0);
+    }
+}
+
+#[test]
+fn unchecked_mount_stays_in_place() {
+    for (n, src) in files() {
+        let all = parse(&src).unwrap().all_mount_points();
+        for m in all.iter().filter(|m| !is_critical(m)) {
+            let c = MigrationChoices::keeping([m.as_str()]);
+            let out = migrate(&src, &c).unwrap();
+            assert!(parse(&out.remaining).unwrap().all_mount_points().contains(m), "{n}: {m}");
+            assert!(!parse(&out.disks_nix).unwrap().all_mount_points().contains(m), "{n}: {m}");
+        }
+    }
+}
+
+#[test]
+fn idempotent() {
+    for (n, src) in files() {
+        let a = migrate(&src, &MigrationChoices::default()).unwrap();
+        let b = migrate(&a.remaining, &MigrationChoices::default()).unwrap();
+        assert_eq!(a.remaining, b.remaining, "{n}");
+        assert!(b.moved_blocks.is_empty(), "{n}: rien à migrer au second passage");
+    }
+}
+
+#[test]
+fn disks_nix_plus_remainder_equals_original() {
+    for (n, src) in files() {
+        let out = migrate(&src, &MigrationChoices::default()).unwrap();
+        assert!(glfos_panel_disks::nix_parses(&out.disks_nix), "{n}");
+        assert!(glfos_panel_disks::nix_parses(&out.remaining), "{n}");
+        // Sémantique : mêmes fileSystems (device, fsType, options) avant et après.
+        let mut before = parse(&src).unwrap().entries();
+        let mut after = parse(&out.remaining).unwrap().entries();
+        after.extend(parse(&out.disks_nix).unwrap().entries());
+        before.sort();
+        after.sort();
+        assert_eq!(before, after, "{n}");
+    }
+}
+
+/// À faire quand `nix eval` est disponible dans la sandbox : évaluer l'original et
+/// `disks.nix` + reste avec un module factice, comparer `config.fileSystems`.
+#[test]
+#[ignore = "nix eval : à brancher quand l'environnement le permet"]
+fn nix_eval_equivalence() {}
+
+#[test]
+fn unreadable_file_is_degraded_not_empty() {
+    assert!(migrate("{ this is not nix", &MigrationChoices::default()).is_err());
+}
