@@ -23,6 +23,10 @@
         default = glfos-control-center;
       });
 
+      checks = forAllSystems (pkgs: {
+        package = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      });
+
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           # Pas d'inputsFrom sur le paquet : le shell doit rester utilisable même
@@ -54,11 +58,15 @@
             xvfb-run
             xdotool
             at-spi2-core
+            imagemagick
           ];
 
           # cargo-llvm-cov a besoin des outils LLVM de la même version que rustc.
           LLVM_COV = "${pkgs.rustc.llvmPackages.llvm}/bin/llvm-cov";
           LLVM_PROFDATA = "${pkgs.rustc.llvmPackages.llvm}/bin/llvm-profdata";
+
+          # msgfmt/xgettext : fichiers .its de polkit pour les actions .policy.
+          GETTEXTDATADIRS = "${pkgs.polkit.out}/share/gettext";
 
           # rust-analyzer retrouve les sources de la bibliothèque standard.
           RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
