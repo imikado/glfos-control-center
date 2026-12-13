@@ -12,14 +12,38 @@ let
   # Fichiers réels anonymisés des cinq anciennes applications (tests/corpus/).
   c = ../../tests/corpus;
   corpus = pkgs.linkFarm "corpus-legacy" [
-    { name = "default.nix"; path = c + "/customConfig-default/legacy-after-nfm-and-nix-samba.nix"; }
-    { name = "firewall.nix"; path = c + "/firewall/nfm-generated-all-presets.nix"; }
-    { name = "samba.nix"; path = c + "/samba/nix-samba-generated-remote-shares.nix"; }
-    { name = "samba_setup.nix"; path = c + "/samba/samba_setup.nix"; }
-    { name = "hardware-configuration.nix"; path = c + "/hardware-configuration/glfos-real-ext4-anon.nix"; }
-    { name = "customized.nix"; path = c + "/customized/glf-customizer-0.3-real-advanced.nix"; }
-    { name = "glf-customizer-state.nix"; path = c + "/customizer-state/v1-real-advanced.nix"; }
-    { name = "scx-config.toml"; path = c + "/scx/glf-scx-written-lavd-gaming.toml"; }
+    {
+      name = "default.nix";
+      path = c + "/customConfig-default/legacy-after-nfm-and-nix-samba.nix";
+    }
+    {
+      name = "firewall.nix";
+      path = c + "/firewall/nfm-generated-all-presets.nix";
+    }
+    {
+      name = "samba.nix";
+      path = c + "/samba/nix-samba-generated-remote-shares.nix";
+    }
+    {
+      name = "samba_setup.nix";
+      path = c + "/samba/samba_setup.nix";
+    }
+    {
+      name = "hardware-configuration.nix";
+      path = c + "/hardware-configuration/glfos-real-ext4-anon.nix";
+    }
+    {
+      name = "customized.nix";
+      path = c + "/customized/glf-customizer-0.3-real-advanced.nix";
+    }
+    {
+      name = "glf-customizer-state.nix";
+      path = c + "/customizer-state/v1-real-advanced.nix";
+    }
+    {
+      name = "scx-config.toml";
+      path = c + "/scx/glf-scx-written-lavd-gaming.toml";
+    }
   ];
 
   # Le faux glf-update lit sa configuration dans /var/lib/fake-glf-update.env,
@@ -130,26 +154,24 @@ in
       systemd.tmpfiles.rules = [ "f /var/lib/fake-glf-update.env 0644 root root -" ];
       # Fichiers de départ de /etc/nixos, et corpus des anciennes applications (migration).
       environment.etc."glfos-cc-test-corpus".source = corpus;
-      environment.etc."glfos-cc-test-etc-nixos".source = "${
-        pkgs.linkFarm "etc-nixos-fixture" [
-          {
-            name = "flake.nix";
-            path = flakeNix;
-          }
-          {
-            name = "configuration.nix";
-            path = configurationNix;
-          }
-          {
-            name = "customized.nix";
-            path = customizedNix;
-          }
-          {
-            name = "default.nix";
-            path = defaultNix;
-          }
-        ]
-      }";
+      environment.etc."glfos-cc-test-etc-nixos".source = "${pkgs.linkFarm "etc-nixos-fixture" [
+        {
+          name = "flake.nix";
+          path = flakeNix;
+        }
+        {
+          name = "configuration.nix";
+          path = configurationNix;
+        }
+        {
+          name = "customized.nix";
+          path = customizedNix;
+        }
+        {
+          name = "default.nix";
+          path = defaultNix;
+        }
+      ]}";
     };
 
   prelude = ''
