@@ -13,6 +13,12 @@ publish.workspace = true
 name = "glfos-control-center"
 path = "src/main.rs"
 
+[features]
+default = []
+# Adaptateurs du vrai système (glfos-system, IMPL-02). Désactivée tant que
+# impl-02 n'est pas fusionnée dans main ; à passer dans `default` à ce moment-là.
+system = ["dep:glfos-system"]
+
 [dependencies]
 glfos-core.workspace = true
 glfos-panel-api.workspace = true
@@ -20,8 +26,15 @@ glfos-panel-view.workspace = true
 glfos-registry.workspace = true
 glfos-registry-views.workspace = true
 glfos-ui-kit.workspace = true
+glfos-system = { workspace = true, optional = true }
 gtk.workspace = true
 adw.workspace = true
+gettext-rs.workspace = true
+tracing.workspace = true
+async-channel.workspace = true
+serde_json.workspace = true
+# Sortie des journaux filtrée par GLFOS_CC_LOG (spec §8.3) ; MIT.
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "std", "ansi"] }
 
 [lints]
 workspace = true
