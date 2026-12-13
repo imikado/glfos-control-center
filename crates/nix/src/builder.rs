@@ -708,12 +708,12 @@ fn write_attrs(out: &mut String, set: &AttrSet, indent: usize) -> Result<(), Bui
     out.push_str("{\n");
     for (k, entry) in &set.entries {
         if let Some(comment) = &entry.comment {
-            for line in comment.lines() {
+            for line in crate::text::comment_lines(comment) {
                 pad(out, indent + 1);
                 out.push('#');
                 if !line.is_empty() {
                     out.push(' ');
-                    out.push_str(line);
+                    out.push_str(&line);
                 }
                 out.push('\n');
             }
@@ -748,6 +748,49 @@ mod tests {
     use super::*;
     use crate::syntax::{literal, NixDocument};
     use crate::Literal;
+
+    #[test]
+    fn comment_line_breaks_are_neutralised() {
+        for sep in [
+            "\r", "\n", "\r\n", "\u{85}", "\u{2028}", "\u{2029}", "\u{0B}", "\u{0C}",
+        ] {
+            let mut set = AttrSet::new().with("a", 1);
+            set.comment("a", format!("x{sep}evil = 1;\u{1}y"));
+            let out = NixFile::module(&["lib"], set).render().unwrap();
+            assert!(!out
+                .contains(['\r', '\u{85}', '\u{2028}', '\u{2029}', '\u{0B}', '\u{0C}', '\u{1}']));
+            for l in out.lines().filter(|l| l.contains("evil")) {
+                assert!(l.trim_start().starts_with('#'), "{l:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn control_chars_in_strings_and_keys_are_neutralised() {
+        // Dans une chaîne, NEL et U+2028 sont inertes et restent fidèles.
+        assert_eq!(quote("a\u{85}\u{2028}").unwrap(), "\"a\u{85}\u{2028}\"");
+        assert_eq!(quote("a\rb\n").unwrap(), "\"a\\rb\\n\"");
+        assert!(!key("k\r= 1; x").unwrap().contains('\r'));
+    }
+
+    proptest::proptest! {
+        #[test]
+        fn any_comment_stays_a_comment(text in "\\PC*|[\\x00-\\x20\u{85}\u{2028}\u{2029}a-z=;]*") {
+            let mut set = AttrSet::new().with("a", 1);
+            set.comment("a", text);
+            let out = NixFile::module(&["lib"], set).render().unwrap();
+            for l in out.lines().skip(1) {
+                let t = l.trim_start();
+                proptest::prop_assert!(
+                    t.starts_with('#') || t.starts_with("a =") || t.starts_with('{')
+                        || t.starts_with('}') || t.is_empty(),
+                    "{l:?}"
+                );
+            }
+            let bad = out.contains(['\r', '\u{85}', '\u{2028}', '\u{2029}']);
+            proptest::prop_assert!(!bad);
+        }
+    }
 
     fn render(e: impl Into<Expr>) -> String {
         e.into().render().unwrap_or_else(|err| panic!("{err}"))
