@@ -20,7 +20,7 @@ pub fn immediate_tag() -> gtk::Widget {
 /// Étiquette « Pending » à placer en suffixe d'une ligne modifiée mais pas
 /// encore appliquée. La rendre visible ou non selon l'état du backend.
 pub fn pending_tag() -> gtk::Widget {
-    tag("document-modified-symbolic", &gettext("Pending"), "accent")
+    tag("media-record-symbolic", &gettext("Pending"), "accent")
 }
 
 /// Description de groupe pour une section de réglages immédiats.

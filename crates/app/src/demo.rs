@@ -317,7 +317,7 @@ impl PrivilegedExecutor for DemoExecutor {
                     LogStream::Stdout
                 },
                 line: format!(
-                    "\u{1b}[1;34mbuilding\u{1b}[0m '/nix/store/{i:04}abcd-demo-unit-{i}.drv'...\r[{i}/{lines} built]"
+                    "[{i}/{lines} built]\r\u{1b}[1;34mbuilding\u{1b}[0m '/nix/store/{i:04}abcd-demo-unit-{i}.drv'..."
                 ),
             });
             pause(80);
