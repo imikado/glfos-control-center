@@ -39,7 +39,6 @@ pub const SANDBOX_DIRS: &[&str] = &[
     "/var/lib/glfos",
     "/var/log",
     "/run/lock",
-    "/run/glf-customizer",
     "/run/glfos-control-center",
     "/run/current-system/sw/bin",
 ];

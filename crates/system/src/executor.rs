@@ -115,7 +115,6 @@ mod tests {
     use glfos_core::entity::{ApplyPlan, HelperCommand, SecretId};
     use glfos_panel_api::{RebuildMode, ResultStatus, VecEventSink};
     use secrecy::SecretString;
-    use std::os::unix::fs::PermissionsExt;
     use std::path::Path;
 
     fn sh() -> PathBuf {
@@ -134,11 +133,11 @@ mod tests {
     fn fakes(dir: &Path, code: i32) -> SystemPaths {
         let sh = sh();
         let pkexec = dir.join("pkexec");
-        std::fs::write(&pkexec, format!("#!{}\nexec \"$@\"\n", sh.display())).unwrap();
+        crate::test_util::write_exec_script(&pkexec, &format!("#!{}\nexec \"$@\"\n", sh.display()));
         let helper = dir.join("helper");
-        std::fs::write(
+        crate::test_util::write_exec_script(
             &helper,
-            format!(
+            &format!(
                 "#!{sh}\ncat > {d}/stdin.txt\necho \"$@\" > {d}/args.txt\n\
                  echo '{{\"type\":\"step\",\"id\":\"stage\",\"label\":\"Preparing files\"}}'\n\
                  echo 'not json'\n\
@@ -148,11 +147,7 @@ mod tests {
                 sh = sh.display(),
                 d = dir.display()
             ),
-        )
-        .unwrap();
-        for p in [&pkexec, &helper] {
-            std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o755)).unwrap();
-        }
+        );
         let mut paths = SystemPaths::under_root(dir);
         paths.pkexec = pkexec;
         paths.helper = helper;
