@@ -370,3 +370,21 @@ fn unexpected_loaded_type() {
         PanelError::UnexpectedLoaded
     );
 }
+
+/// `PanelBackend::rebase` par défaut (§5.9) : recharge sans modification en
+/// attente, sinon renvoie `false` sans toucher à l'état.
+#[test]
+fn default_rebase_reloads_only_without_pending_changes() {
+    let mut backend = loaded(fs_of(&applied(&hello())));
+    let data = (backend.load_job())().unwrap();
+    assert!(backend.rebase(data).unwrap());
+
+    backend.set_message("Changed");
+    let data = (backend.load_job())().unwrap();
+    assert!(!backend.rebase(data).unwrap());
+    assert!(backend.has_pending_changes());
+    assert_eq!(
+        backend.settings().map(|s| s.message.as_str()),
+        Some("Changed")
+    );
+}

@@ -105,6 +105,22 @@ pub trait PanelBackend {
     /// Revient exactement à l'état chargé, sans E/S.
     fn discard(&mut self);
 
+    /// Recharge l'état lu en gardant les modifications en attente qui ne sont
+    /// pas en conflit (§5.9). Renvoie `Ok(true)` si elles ont été gardées,
+    /// `Ok(false)` si le panneau ne sait pas le faire : l'état n'a alors PAS
+    /// été modifié, et la fenêtre garde son comportement actuel (empreinte
+    /// périmée, puis « Recharger les panneaux »).
+    ///
+    /// Par défaut : recharge seulement s'il n'y a rien en attente. Les
+    /// panneaux qui savent faire mieux la redéfinissent.
+    fn rebase(&mut self, loaded: Loaded) -> Result<bool, PanelError> {
+        if self.has_pending_changes() {
+            Ok(false)
+        } else {
+            self.on_loaded(loaded).map(|()| true)
+        }
+    }
+
     /// Reprises d'anciens formats détectées au chargement (§4.6, §4.7).
     fn migrations(&self) -> Vec<Box<dyn Migration>> {
         Vec::new()

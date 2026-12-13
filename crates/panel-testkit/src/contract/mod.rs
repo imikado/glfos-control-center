@@ -359,6 +359,9 @@ impl PanelBackend for BoxedBackend {
     fn discard(&mut self) {
         self.0.discard()
     }
+    fn rebase(&mut self, loaded: Loaded) -> Result<bool, PanelError> {
+        self.0.rebase(loaded)
+    }
     fn migrations(&self) -> Vec<Box<dyn Migration>> {
         self.0.migrations()
     }
