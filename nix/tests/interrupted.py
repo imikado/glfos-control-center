@@ -2,6 +2,8 @@
 # travaille, puis relancée ; le journal de transaction permet de reprendre.
 machine.wait_for_unit("multi-user.target")
 reset_etc_nixos()
+# Le décor du test doit être sur disque : seul le travail du helper est mis à l épreuve.
+machine.succeed("sync")
 original = snapshot()
 
 glf_update_conf("FAKE_GLF_UPDATE_CODE=hang\n")
