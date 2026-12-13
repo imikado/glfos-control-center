@@ -12,6 +12,7 @@ Contrat entre `glfos-control-center` (interface, utilisateur) et
 | Encodage / décodage de stdin | `encode_helper_input`, `decode_helper_input` | `glfos_core::entity::protocol` |
 | Événements (stdout) | `Event`, `LogStream`, `WaitReason`, `ResultStatus` | `glfos_panel_api` |
 | Codes de sortie | `HelperExit` | `glfos_core::entity::protocol` |
+| Fichiers d'état | `LastApply`, `Journal` (`state.md`) | `glfos_core::entity::state` |
 | Limites | `PlanLimits::DEFAULT` | `glfos_core::entity` |
 
 ## Lancement
@@ -19,16 +20,35 @@ Contrat entre `glfos-control-center` (interface, utilisateur) et
 ```
 pkexec /chemin/absolu/glfos-control-center-helper apply [--dry-run]
 pkexec /chemin/absolu/glfos-control-center-helper immediate [--dry-run]
+pkexec /chemin/absolu/glfos-control-center-helper recover <restore|finish> [--dry-run]
 glfos-control-center-helper --version
 ```
 
 - `apply` : application différée (transaction, reconstruction, actions, §5.1) ;
 - `immediate` : actions immédiates seules, sans fichier ni reconstruction (§5.6) ;
+- `recover restore|finish` : reprise d'une application interrompue (§5.8, voir ci-dessous) ;
 - `--dry-run` : tout sauf écrire et reconstruire ; ce qui serait fait est décrit par des événements `log` (§5.2).
 
 Aucun autre argument : le plan, les secrets et toute valeur saisie passent par
 l'entrée standard. Le chemin du helper est absolu et déclaré dans l'action
 polkit unique `org.glfos.control-center.apply` (§5.2).
+
+## Reprise après interruption (`recover`)
+
+Si le helper (ou la machine) s'arrête pendant une application, `journal.json`
+reste présent (`state.md`). Tant qu'il existe, `apply` et `immediate` sont
+refusés avec le code `8` (`recovery_needed`) et l'interface propose :
+
+- `recover restore` : restaure les fichiers sauvegardés (et supprime ceux qui
+  n'existaient pas, et les dossiers créés), puis retire le journal ;
+- `recover finish` : relance la reconstruction avec les fichiers déjà écrits,
+  puis valide (journal retiré, rotation des sauvegardes). **Refusé** (code `2`,
+  `reason = "recovery_needed"`) si le journal est resté à `writing` : les
+  fichiers sont peut-être incomplets, il faut restaurer.
+
+L'entrée standard est ignorée. Sans journal, `recover` ne fait rien et renvoie
+le succès. Les événements sont ceux d'`events.md` ; `last-apply.json` est
+écrit (`command` = `recover restore` ou `recover finish`).
 
 ## Échange
 
@@ -67,7 +87,7 @@ refusée : l'interface revient alors à l'état précédent, sans message (§5.5
 
 `examples/` contient pour chaque partie au moins un exemple valide et un
 invalide. Ils sont vérifiés par les tests internes de
-`crates/core/src/entity/protocol.rs` (le plan de `plan-valid.json` est
+`crates/core/src/entity/protocol.rs` et `state.rs` (le plan de `plan-valid.json` est
 accepté, chaque `*-invalid*` est refusé pour la raison indiquée).
 
 | Fichier | Contenu | Attendu |
@@ -84,3 +104,7 @@ accepté, chaque `*-invalid*` est refusé pour la raison indiquée).
 | `events-invalid.jsonl` | type inconnu, champ manquant ou inconnu, sentinelle texte | chaque ligne refusée |
 | `exit-codes-valid.json` | codes du helper | tous connus |
 | `exit-codes-invalid.json` | codes que le helper ne renvoie jamais (75, 76 de glf-update, 126, 127 de pkexec…) | aucun connu |
+| `last-apply-valid.json` | `last-apply.json` après une application dont une action a échoué (avertissement) | accepté |
+| `last-apply-invalid.json` | ancien nom `finished_at` | refusé |
+| `journal-valid.json` | journal d'une application écrite | accepté |
+| `journal-invalid.json` | état `half_written` | refusé |

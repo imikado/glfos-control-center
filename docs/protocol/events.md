@@ -61,6 +61,20 @@ identifiant qu'elle ne connaît pas.
 périmée), `protocol_mismatch`, `busy`, `pre_evaluation_failed`,
 `rebuild_failed`, `staging_refused` (glf-update code 2), `retry_needed`
 (glf-update code 76), `wait_timeout`, `recovery_needed`, `internal_error`,
-`not_implemented` (squelette).
+`not_implemented` (squelette), `action_failed` (voir ci-dessous).
+
+### `reason = "action_failed"`
+
+Une action d'un panneau a échoué dans une phase où l'échec est bloquant :
+
+| Cas | `status` | Code | Fichiers |
+|---|---|---|---|
+| action **immédiate** (`immediate`, §5.6) | `failure` | `1` | rien n'est écrit |
+| action **avant reconstruction** (`before_rebuild`) | `failure` | `1` | restaurés |
+
+`message` contient le panneau et l'erreur de l'action. Une action **après
+reconstruction** n'échoue jamais l'application : elle donne un événement
+`warning` de code `action_failed` (champ `panel`), le `result` reste `success`
+et la configuration est gardée ; l'action peut être relancée seule (§5.8).
 
 Exemples : `examples/events-valid.jsonl`, `examples/events-invalid.jsonl`.
