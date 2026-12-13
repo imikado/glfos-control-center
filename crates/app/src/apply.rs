@@ -54,10 +54,7 @@ pub fn start(window: &Window) {
 fn validation_text(errors: &[glfos_panel_api::ValidationError]) -> String {
     errors
         .iter()
-        .map(|e| match &e.feature {
-            Some(f) => format!("• {} ({f})", e.message),
-            None => format!("• {}", e.message),
-        })
+        .map(|e| format!("• {}", e.message))
         .collect::<Vec<_>>()
         .join("\n")
 }
