@@ -1,0 +1,33 @@
+{
+  "categories": [
+    {
+      "id": "common",
+      "title": "Common services",
+      "presets": [
+        { "id": "ssh", "name": "SSH", "protocol": "tcp", "ports": { "single": 22 } },
+        { "id": "http-https", "name": "HTTP / HTTPS", "protocol": "tcp", "ports": { "multiple": [80, 443] } },
+        { "id": "dns", "name": "DNS", "protocol": "udp", "ports": { "single": 53 } }
+      ]
+    },
+    {
+      "id": "gaming",
+      "title": "Gaming",
+      "presets": [
+        { "id": "steam", "name": "Steam", "protocol": "both", "ports": { "range": [27015, 27030] } },
+        { "id": "sunshine-moonlight", "name": "Sunshine / Moonlight", "protocol": "both", "ports": { "range": [47984, 47990] } },
+        { "id": "minecraft-server", "name": "Minecraft Serveur", "protocol": "tcp", "ports": { "single": 25565 } }
+      ]
+    },
+    {
+      "id": "connectivity",
+      "title": "Connectivity",
+      "presets": [
+        { "id": "kde-connect", "name": "KDE Connect", "protocol": "both", "ports": { "range": [1714, 1764] } },
+        { "id": "syncthing", "name": "Syncthing", "protocol": "tcp", "ports": { "multiple": [22000, 21027] } },
+        { "id": "samba-tcp", "name": "Samba (TCP)", "protocol": "tcp", "ports": { "multiple": [139, 445] } },
+        { "id": "samba-udp", "name": "Samba (UDP)", "protocol": "udp", "ports": { "multiple": [137, 138] } },
+        { "id": "localsend", "name": "LocalSend", "protocol": "tcp", "ports": { "single": 53317 } }
+      ]
+    }
+  ]
+}

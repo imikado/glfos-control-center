@@ -1,6 +1,6 @@
 [package]
 name = "glfos-panel-firewall"
-description = "GLF OS Control Center: firewall panel, business logic without GTK"
+description = "GLF OS Control Center: Firewall panel, business logic without GTK"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,11 @@ publish.workspace = true
 
 [dependencies]
 glfos-core.workspace = true
+glfos-nix.workspace = true
 glfos-panel-api.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
 
 [lints]
 workspace = true

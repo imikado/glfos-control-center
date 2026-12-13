@@ -11,4 +11,6 @@ glfos_panels! {
     // id    crate core         crate ui
     #[cfg(feature = "demo")]
     demo => glfos_panel_demo, glfos_panel_demo_ui;
+    #[cfg(feature = "firewall")]
+    firewall => glfos_panel_firewall, glfos_panel_firewall_ui;
 }
