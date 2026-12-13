@@ -70,6 +70,7 @@ pub fn ports(scenario: &Scenario) -> Ports {
     let paths = SystemPaths::system();
     let mut ports = Ports::unimplemented(paths);
     ports.mode = RunMode::Demo;
+    ports.demo_scenario = std::env::var("GLFOS_CC_DEMO").unwrap_or_default();
     ports.fs = Arc::new(MemoryFs::demo(&ports.paths));
     ports.executor = Arc::new(DemoExecutor {
         scenario: scenario.clone(),

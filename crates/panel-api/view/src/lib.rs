@@ -50,4 +50,9 @@ pub trait PanelView {
     /// Met à jour les widgets après `on_loaded()` / `on_load_failed()` ou un
     /// changement d'état du backend.
     fn refresh(&self);
+
+    /// Appelé quand le panneau devient visible ou cesse de l'être (par
+    /// exemple pour ne sonder l'état du système que panneau visible, §6.6).
+    /// Ne fait rien par défaut.
+    fn set_visible(&self, _visible: bool) {}
 }

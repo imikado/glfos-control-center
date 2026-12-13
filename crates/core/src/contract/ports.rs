@@ -45,6 +45,12 @@ pub struct Ports {
     pub clock: Arc<dyn Clock>,
     /// glf-update (§5.9).
     pub updates: Arc<dyn UpdateMonitor>,
+    /// `--dry-run` global : les actions immédiates des panneaux doivent le
+    /// transmettre à `ExecutionOptions::dry_run` (§5.6).
+    pub dry_run: bool,
+    /// Scénarios du mode `--demo` (`GLFOS_CC_DEMO`, jetons séparés par des
+    /// virgules) ; vide hors démo.
+    pub demo_scenario: String,
 }
 
 impl Ports {
@@ -63,6 +69,8 @@ impl Ports {
             desktop: u.clone(),
             clock: u.clone(),
             updates: u,
+            dry_run: false,
+            demo_scenario: String::new(),
         }
     }
 }

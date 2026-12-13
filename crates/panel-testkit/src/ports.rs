@@ -105,6 +105,8 @@ impl TestPorts {
             desktop: self.desktop.clone(),
             clock: self.clock.clone(),
             updates: self.updates.clone(),
+            dry_run: false,
+            demo_scenario: String::new(),
         }
     }
 

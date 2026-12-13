@@ -173,6 +173,18 @@ impl Window {
         let widget = slot.view.build(&ctx);
         widget.set_vexpand(true);
         slot.holder.append(&widget);
+        self.notify_visibility();
+    }
+
+    /// Signale à chaque vue construite si son panneau est celui affiché.
+    pub(super) fn notify_visibility(&self) {
+        let visible = self.0.content_stack.visible_child_name();
+        for slot in &self.0.panels {
+            if slot.built.get() {
+                slot.view
+                    .set_visible(visible.as_deref() == Some(slot.descriptor.id));
+            }
+        }
     }
 
     /// Charge (ou recharge) un panneau : `load_job()` sur un thread de
@@ -274,6 +286,7 @@ impl Window {
         if hidden && visible_id.as_deref() == Some(slot.descriptor.id) {
             self.0.content_stack.set_visible_child_name("empty");
             self.show_first();
+            self.notify_visibility();
         }
 
         // Problèmes : ceux de `Degraded`, sinon ceux de `health()`.

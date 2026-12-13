@@ -60,6 +60,8 @@ pub fn user_ports(paths: SystemPaths) -> Ports {
         desktop: Arc::new(desktop::SessionDesktop::from_env(&paths)),
         clock: Arc::new(clock::SystemClock),
         updates: Arc::new(update_monitor::GlfUpdateMonitor::new(&paths)),
+        dry_run: false,
+        demo_scenario: String::new(),
         paths,
     }
 }

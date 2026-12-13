@@ -44,15 +44,18 @@ pub fn compose(options: &Options) -> Composition {
     if options.demo {
         let scenario = Scenario::from_env();
         tracing::info!(?scenario, "demonstration mode");
+        let mut ports = demo::ports(&scenario);
+        ports.dry_run = options.dry_run;
         return Composition {
-            ports: demo::ports(&scenario),
+            ports,
             preflight: Arc::new(demo::DemoPreflight::new(&scenario)),
             editor: Arc::new(glfos_nix::editor::GlfosNixEditor),
             demo: Some(scenario),
             dry_run: options.dry_run,
         };
     }
-    let (ports, preflight) = system();
+    let (mut ports, preflight) = system();
+    ports.dry_run = options.dry_run;
     Composition {
         ports,
         preflight,

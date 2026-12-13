@@ -180,5 +180,6 @@ impl Window {
             let w = self.clone();
             glib::spawn_future_local(async move { w.load_panel(index).await });
         }
+        self.notify_visibility();
     }
 }

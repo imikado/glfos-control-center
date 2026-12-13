@@ -5,7 +5,6 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gettextrs::gettext;
-use glfos_panel_api::PanelBackend;
 use glfos_panel_demo::message::domain::validate_message;
 use glfos_panel_demo::Backend;
 use glfos_panel_view::{PanelView, ViewContext};
