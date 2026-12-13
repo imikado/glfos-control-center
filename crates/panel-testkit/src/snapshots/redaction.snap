@@ -1,0 +1,7 @@
+---
+source: crates/panel-testkit/src/snapshot.rs
+assertion_line: 289
+---
+sha [sha256]
+by glfos-control-center [version]
+on [date]
