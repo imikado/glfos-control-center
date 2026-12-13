@@ -850,16 +850,25 @@ name = "glfos-panel-firewall"
 version = "0.1.0"
 dependencies = [
  "glfos-core",
+ "glfos-nix",
  "glfos-panel-api",
+ "serde",
+ "serde_json",
+ "thiserror",
 ]
 
 [[package]]
 name = "glfos-panel-firewall-ui"
 version = "0.1.0"
 dependencies = [
+ "gettext-rs",
+ "glfos-core",
  "glfos-panel-api",
  "glfos-panel-firewall",
  "glfos-panel-view",
+ "glfos-ui-kit",
+ "gtk4",
+ "libadwaita",
 ]
 
 [[package]]
@@ -953,6 +962,7 @@ dependencies = [
  "glfos-core",
  "glfos-panel-api",
  "glfos-panel-demo",
+ "glfos-panel-firewall",
  "glfos-panel-scheduler",
  "serde_json",
 ]
@@ -964,6 +974,7 @@ dependencies = [
  "glfos-core",
  "glfos-panel-api",
  "glfos-panel-demo-ui",
+ "glfos-panel-firewall-ui",
  "glfos-panel-scheduler-ui",
  "glfos-panel-view",
  "glfos-registry",
