@@ -109,6 +109,7 @@ in
         "flakes"
       ];
       security.polkit.enable = true;
+      security.polkit.enablePkexecWrapper = true;
       # La vraie policy du paquet (org.glfos.control-center.apply) ; la règle
       # remplace seulement l'agent d'authentification graphique : alice est
       # authentifiée d'office, bob jamais.
