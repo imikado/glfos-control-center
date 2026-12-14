@@ -98,7 +98,8 @@ fn read(fs: &dyn FileSystem, paths: &SystemPaths, rel: NixosPath) -> Result<Read
 
 /// Lit les fichiers du panneau. Une erreur de lecture est une erreur (le
 /// panneau passera en `Degraded`), jamais un fichier « absent ». Les
-/// informations annexes (comptes, signets, identifiants) sont facultatives.
+/// informations annexes (comptes, signets) sont facultatives ; la liste des
+/// fichiers d'identifiants ne l'est pas (dossier lisible, fichiers en 0600).
 pub fn read_snapshot(ports: &Ports) -> Result<Snapshot, PanelError> {
     let (fs, paths) = (ports.fs.as_ref(), &ports.paths);
     let legacy_client = read(fs, paths, path(LEGACY_CLIENT)?)?;
@@ -145,7 +146,10 @@ pub fn read_snapshot(ports: &Ports) -> Result<Snapshot, PanelError> {
             .map(|a| (a.name.clone(), a.uid))
             .collect(),
         groups: groups.iter().map(|g| (g.name.clone(), g.gid)).collect(),
-        credentials_files: list_files(fs, &creds_dir).unwrap_or_default(),
+        credentials_files: list_files(fs, &creds_dir).map_err(|message| PanelError::Read {
+            path: creds_dir.clone(),
+            message,
+        })?,
         user_failures: Vec::new(),
     })
 }

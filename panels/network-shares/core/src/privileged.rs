@@ -282,7 +282,8 @@ impl PrivilegedAction for WriteCredentials {
     fn run(&self, sys: &dyn RootSystem, log: &mut dyn EventSink) -> Result<(), ActionError> {
         log.log(&self.describe());
         let dir = Path::new(CREDENTIALS_DIR);
-        sys.create_dir_all(dir, 0o700)?;
+        // Dossier lisible (les noms servent à la liste du panneau), fichiers en 0600.
+        sys.create_dir_all(dir, 0o755)?;
         let mut content = format!("username={}\n", self.username);
         if !self.domain.is_empty() {
             content.push_str(&format!("domain={}\n", self.domain));

@@ -1,30 +1,51 @@
 # Panneau `network-shares` — Network Shares
 
-> Généré par `cargo xtask new-panel network-shares --group network`. Complétez chaque
-> rubrique : ce fichier sert de liste de vérification à la revue
-> (`docs/ADDING_A_PANEL.md`, spec §8.8).
+Portage de glfos-nix-samba. Toutes les fonctions de l'ancienne application sont
+reprises (liste de parité : `docs/TEST_PARITY.md`, annexe B).
 
 | | |
 |---|---|
-| Rôle | _à écrire_ |
-| Groupe | `network` (ordre 500) |
-| Fonctionnalités (§4.8) | `global` : _à écrire_ |
-| Fichiers gérés | `customConfig/GLF-Apps/network-shares/settings.json`, `customConfig/GLF-Apps/network-shares/network-shares.nix` |
-| Module généré | _à écrire_ (aujourd'hui : module vide) |
-| Reconstruction | `switch` |
-| Actions root | aucune |
-| Migration « version 0 » | aucune |
-| Mode `--demo` | système vierge (`core/src/files.rs`, `demo_snapshot`) |
+| Rôle | Partages réseau : monter des dossiers distants (cifs), partager des dossiers locaux (Samba), fichiers d'identifiants, parcourir le réseau |
+| Groupe | `network` (ordre 600) |
+| Fonctionnalités (§4.8) | `remote` (partages distants), `local` (partages Samba), `credentials` (fichiers d'identifiants, immédiat), `discovery` (serveurs et partages du réseau), `bookmarks` (signets et raccourcis), `requirements` (prérequis cifs, avertissements) |
+| Fichiers gérés | `customConfig/GLF-Apps/network-shares/{settings.json, samba.nix, samba-server.nix}` |
+| Module généré | `fileSystems` (cifs, systemd automount), `environment.systemPackages` (cifs-utils), `services.samba`, `users.users` / `users.groups` des comptes dédiés |
+| Reconstruction | `boot` (décision provisoire : un redémarrage applique les montages) |
+| Actions root | `set_samba_password` et `remove_samba_account` (après la reconstruction), `write_credentials_file` (immédiate, `/etc/samba/credentials/<nom>` en 0600) |
+| Migration « version 0 » | `customConfig/{samba.nix, samba_setup.nix, samba-server.nix}` lus par l'arbre syntaxique ; noms des signets repris des signets GTK ; imports retirés de `default.nix` et anciens fichiers supprimés |
+| Mode `--demo` | un partage distant, deux partages locaux, un serveur et ses partages simulés (`files::demo_snapshot`, `discovery::infrastructure`) |
+
+## Données
+
+`settings.json` : sections `remote` et `local`. **Aucun mot de passe** : ils ne
+vivent qu'en mémoire (`SecretString`), puis passent au helper par l'entrée standard
+(`smbpasswd -s -a`). `smbclient` reçoit le mot de passe par l'environnement
+(`PASSWD`), jamais en argument. Les options imposées (`_netdev`, `file_mode=0775`,
+`dir_mode=0775`, `nofail`, `x-gvfs-hide`) sont ajoutées à l'écriture et retirées
+à la lecture : elles ne se dupliquent pas (bogue de nix-samba). Un fichier qui
+utilise `lib` ou `pkgs` est lu normalement, jamais comme vide.
+
+`samba-server.nix` n'existe que s'il y a des partages locaux (sinon supprimé).
+
+## Écarts avec l'ancienne application
+
+- Pas de champ « type de système de fichiers » : seul `cifs` est géré ; un montage
+  existant d'un autre type met le panneau en mode dégradé (jamais remis à zéro).
+- Pas de déplacement de fichier d'identifiants : le helper n'écrit jamais sous
+  `/etc/nixos`. Les identifiants sont créés sous `/etc/samba/credentials/<nom>` ;
+  un chemin sous `/etc/nixos` hérité reste toléré tant qu'il n'est pas modifié et
+  est signalé dans les avertissements.
+- Le mode « au démarrage » ajoute toujours `x-systemd.automount`.
+- Mot de passe d'un compte absent de `/etc/passwd` : fichier en attente
+  `/var/lib/nix-samba/pending-passwords/<compte>` (0600, texte, root seul), appliqué
+  par le service `nix-samba-pending-passwords` ; groupe `nix-samba-share` conservé.
+- Dépendance ajoutée : `mdns-sd` (découverte des serveurs), `Cargo.lock` modifié.
 
 ## Organisation
 
-- `core/` (`glfos-panel-network-shares`, sans GTK) :
-  - `src/lib.rs` assemble les fonctionnalités et implémente `PanelBackend` ;
-  - `src/<fonctionnalité>/domain/` : entités, validation, cas d'usage, **sans E/S** ;
-  - `src/<fonctionnalité>/infrastructure/` : adaptateurs propres à la fonctionnalité ;
-  - `src/files.rs` : lecture des fichiers (port `FileSystem`) ; `src/nix/` : générateur et lecteur.
-- `ui/` (`glfos-panel-network-shares-ui`) : page d'accueil (`src/lib.rs`) et une page par fonctionnalité (`src/<fonctionnalité>/`).
-- `data/` : fragment `.desktop` (`panel.desktop`), icônes propres au panneau (`icons/*.svg`, facultatif).
+- `core/` (`glfos-panel-network-shares`, sans GTK) : `src/<fonctionnalité>/{domain,infrastructure}`,
+  `src/files.rs`, `src/nix/`, `src/migration.rs`, `src/privileged.rs` (helper), `src/shared/`.
+- `ui/` (`glfos-panel-network-shares-ui`) : accueil (`src/lib.rs`) et une page par fonctionnalité.
+- `data/` : fragment `.desktop`.
 
-Ajouter une fonctionnalité : `cargo xtask new-feature network-shares <fonctionnalité>`.
 Vérifier l'architecture : `cargo xtask check-architecture`.
