@@ -47,6 +47,8 @@ Deux bogues de glf-customizer (`tests/corpus/README.md`) sont corrigés :
      pointée ou imbriquée (`glf.profile = …;`, `glf = { profile = …; };`) :
      écriture **refusée** (`EditError::DuplicateSetting`, qui nomme la clé et
      demande de retirer la ligne à la main), jamais de doublon (BUG-TEST-13-001) ;
+   - module sans en-tête de fonction (`{ … }` seul, `let … in { … }`) : l'en-tête
+     `{ lib, … , ... }:` est ajouté, la région utilisant `lib.mkForce` (BUG-TEST-13-002) ;
    - fichier qui ne se lit pas (erreur de syntaxe, module qui n'est pas un
      attrset littéral) : écriture refusée, jamais « deviner ».
 

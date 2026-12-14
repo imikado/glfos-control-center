@@ -474,6 +474,19 @@ fn default_template(region: &str) -> String {
 /// niveau l'en-tête des fichiers produits par les anciennes versions sans
 /// toucher au contenu de l'utilisateur.
 fn ensure_arguments(mut content: String, names: &[&str]) -> String {
+    if let Ok(doc) = NixDocument::parse(&content) {
+        if let Some(expr) = doc.expr() {
+            if !matches!(expr, glfos_nix::rnix::ast::Expr::Lambda(_)) {
+                // Module sans en-tête de fonction : il n'a ni `lib` ni
+                // `options`, que la région utilise.
+                let at = usize::from(expr.syntax().text_range().start());
+                let mut args: Vec<&str> = names.to_vec();
+                args.sort_by_key(|n| *n != "lib");
+                content.insert_str(at, &format!("{{ {}, ... }}:\n", args.join(", ")));
+                return content;
+            }
+        }
+    }
     let Some(end) = content.find("}:") else {
         return content;
     };

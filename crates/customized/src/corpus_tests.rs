@@ -225,6 +225,27 @@ fn duplicates_are_found_in_dotted_and_nested_notation() {
 }
 
 #[test]
+fn a_module_without_function_header_gains_lib() {
+    // BUG-TEST-13-002.
+    for text in [
+        "{\n  services.flatpak.enable = true;\n}\n",
+        "# note\nlet x = 1; in {\n  services.flatpak.enable = true;\n}\n",
+    ] {
+        let edit = plan_managed(Some(text), &input("mini", "gnome", &[], &[])).unwrap();
+        let out = whole(edit, Some(text));
+        parses(&out);
+        assert!(out.contains("{ lib, ... }:\n"), "{out}");
+        assert!(out.contains("# note") || !text.contains("# note"));
+        // Relu : l'en-tête n'est pas ajouté une seconde fois.
+        let again = whole(
+            plan_managed(Some(&out), &input("mini", "gnome", &[], &[])).unwrap(),
+            Some(&out),
+        );
+        assert_eq!(again, out);
+    }
+}
+
+#[test]
 fn settings_added_by_hand_never_make_a_module_nixos_refuses() {
     let overrides = ov(&[("gaming.enable", true)]);
     let edit = plan_managed(
