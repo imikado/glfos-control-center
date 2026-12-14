@@ -17,4 +17,6 @@ glfos_panels! {
     scheduler => glfos_panel_scheduler, glfos_panel_scheduler_ui;
     #[cfg(feature = "disks")]
     disks => glfos_panel_disks, glfos_panel_disks_ui;
+    #[cfg(feature = "network-shares")]
+    network_shares => glfos_panel_network_shares, glfos_panel_network_shares_ui;
 }
