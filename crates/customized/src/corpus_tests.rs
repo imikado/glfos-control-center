@@ -149,24 +149,78 @@ fn flat_0_1_region_is_upgraded_with_options_in_the_header() {
 
 #[test]
 fn a_file_without_markers_is_kept_and_the_region_added() {
+    // Le corpus règle déjà `glf.profile` à la main : refusé (voir plus bas).
+    // Ici, un fichier sans marqueurs dont les réglages ne recoupent pas la région.
+    let text = "# Variante construite\n{ lib, ... }:\n{\n  services.flatpak.enable = true;\n  glf.features.office.enable = lib.mkForce true;\n}\n";
     let overrides = ov(&[("gaming.enable", false)]);
-    let edit = plan_managed(Some(NO_MARKERS), &input("mini", "gnome", &overrides, &[])).unwrap();
-    let out = whole(edit, Some(NO_MARKERS));
+    let edit = plan_managed(Some(text), &input("mini", "gnome", &overrides, &[])).unwrap();
+    let out = whole(edit, Some(text));
     // Le réglage de l'utilisateur est toujours là, la région est ajoutée.
-    assert!(
-        out.contains("  glf.features.gaming.enable = lib.mkForce false;\n  # >>>")
-            || out.contains("glf.features.gaming.enable = lib.mkForce false;\n")
-    );
+    assert!(out.contains("  glf.features.office.enable = lib.mkForce true;\n"));
     assert!(out.starts_with("# Variante construite"));
     assert!(out.contains("  # >>> glf-customizer managed >>>\n"));
     parses(&out);
     // Le fichier a des réglages propres au premier niveau : forme plate.
-    assert_eq!(analyze(NO_MARKERS).unwrap().style(), Style::Flat);
+    assert_eq!(analyze(text).unwrap().style(), Style::Flat);
     assert!(!out.contains("config = lib.mkMerge"));
     // Relu : le profil de la région est celui qu'on vient d'écrire.
     assert_eq!(
         parse_customized(&out, None).profile.as_deref(),
         Some("mini")
+    );
+}
+
+#[test]
+fn a_key_already_set_outside_the_region_is_refused_by_name() {
+    // BUG-TEST-13-001 : le corpus règle `glf.profile` hors région.
+    let overrides = ov(&[("gaming.enable", true)]);
+    assert_eq!(
+        plan_managed(
+            Some(NO_MARKERS),
+            &input("standard", "gnome", &overrides, &[])
+        ),
+        Err(EditError::DuplicateSetting("glf.profile".into()))
+    );
+    let message = EditError::DuplicateSetting("glf.profile".into()).to_string();
+    assert!(message.contains("`glf.profile`") && message.contains("by hand"));
+}
+
+#[test]
+fn duplicates_are_found_in_dotted_and_nested_notation() {
+    let run = |text: &str, overrides: &[(String, bool)]| {
+        plan_managed(Some(text), &input("mini", "gnome", overrides, &[]))
+    };
+    // Imbriquée.
+    let nested = "{ lib, ... }:\n{\n  glf = { profile = \"mini\"; };\n}\n";
+    assert_eq!(
+        run(nested, &[]),
+        Err(EditError::DuplicateSetting("glf.profile".into()))
+    );
+    // Pointée, sur la surcharge d'une fonctionnalité.
+    let dotted = "{ lib, ... }:\n{\n  glf.features.gaming.enable = true;\n}\n";
+    let overrides = ov(&[("gaming.enable", true)]);
+    assert_eq!(
+        run(dotted, &overrides),
+        Err(EditError::DuplicateSetting(
+            "glf.features.gaming.enable".into()
+        ))
+    );
+    // Valeur non littérale qui couvre une clé voulue.
+    let covering = "{ lib, ... }:\n{\n  glf.features.gaming = lib.mkForce { };\n}\n";
+    assert_eq!(
+        run(covering, &overrides),
+        Err(EditError::DuplicateSetting(
+            "glf.features.gaming.enable".into()
+        ))
+    );
+    // Un autre attribut de `glf`, ou une autre fonctionnalité : aucun conflit.
+    let other = "{ lib, ... }:\n{\n  glf = { features.office.enable = false; };\n}\n";
+    assert!(run(other, &overrides).is_ok());
+    // Le doublon est aussi refusé quand la région existe déjà.
+    let with_region = "{ lib, ... }:\n{\n  glf.profile = \"x\";\n  # >>> glf-customizer managed >>>\n  glf.environment.type = lib.mkForce \"gnome\";\n  # <<< glf-customizer managed <<<\n}\n";
+    assert_eq!(
+        run(with_region, &[]),
+        Err(EditError::DuplicateSetting("glf.profile".into()))
     );
 }
 

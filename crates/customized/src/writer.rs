@@ -22,7 +22,7 @@ use std::collections::BTreeSet;
 
 use glfos_nix::regions::{self, RegionKind};
 use glfos_nix::rnix::ast::HasEntry;
-use glfos_nix::syntax;
+use glfos_nix::syntax::{self, AstNode};
 use glfos_nix::NixDocument;
 
 use crate::accounts::{self, Accounts, ManagedAccount, ADMIN_GROUP};
@@ -355,6 +355,12 @@ pub enum EditError {
     /// `imports` défini hors des régions (région persistante).
     #[error("customized.nix defines `imports` outside the managed regions")]
     ForeignImports,
+    /// La région gérée écrirait une clé que le fichier définit déjà hors des
+    /// régions : Nix refuserait le module (« attribute already defined »).
+    /// La valeur n'est pas reprise à la place de l'utilisateur : il retire sa
+    /// ligne à la main (ou la déplace dans `customConfig/default.nix`).
+    #[error("customized.nix already sets `{0}` outside the managed region; remove that line by hand (or move it to customConfig/default.nix), then try again")]
+    DuplicateSetting(String),
 }
 
 /// Texte privé de ses régions (marqueurs et contenu), pour lire ce que
@@ -367,6 +373,34 @@ fn without_regions(content: &str) -> String {
         }
     }
     text
+}
+
+/// Première clé voulue par la région gérée que le fichier définit déjà hors des
+/// régions, en notation pointée ou imbriquée (`glf.profile = …;` comme
+/// `glf = { profile = …; };`). Deux chemins entrent en conflit quand l'un est
+/// le préfixe de l'autre (ou qu'ils sont égaux) : deux attrsets littéraux se
+/// fusionnent, mais pas une valeur et ses sous-attributs.
+fn duplicated_key(content: &str, input: &ManagedInput<'_>) -> Result<Option<String>, EditError> {
+    let outside = without_regions(content);
+    let doc = NixDocument::parse(&outside).map_err(|e| EditError::NotRecognized(e.to_string()))?;
+    let body = doc
+        .module_body()
+        .map_err(|e| EditError::NotRecognized(e.to_string()))?;
+    let existing: Vec<Vec<String>> = syntax::bindings(&body)
+        .into_iter()
+        .filter(|b| !b.dynamic)
+        .map(|b| b.path)
+        .collect();
+    for (path, _, _) in assignments(input) {
+        let wanted: Vec<&str> = path.split('.').collect();
+        let clash = existing
+            .iter()
+            .any(|have| have.iter().zip(&wanted).all(|(a, b)| a == b));
+        if clash {
+            return Ok(Some(path));
+        }
+    }
+    Ok(None)
 }
 
 /// Analyse un `customized.nix`.
@@ -498,8 +532,8 @@ fn insert_before_closing(content: &str, region: &str) -> Result<String, EditErro
 /// use glfos_customized::writer::{plan_managed, Edit, ManagedInput};
 /// let input = ManagedInput { profile: "mini", desktop: "gnome", overrides: &[], advanced: &[] };
 /// // Fichier de l'utilisateur sans marqueurs : conservé.
-/// let Edit::Whole(out) = plan_managed(Some("{ lib, ... }:\n{\n  glf.profile = \"x\";\n}\n"), &input).unwrap() else { panic!() };
-/// assert!(out.contains("  glf.profile = \"x\";\n"));
+/// let Edit::Whole(out) = plan_managed(Some("{ lib, ... }:\n{\n  services.flatpak.enable = true;\n}\n"), &input).unwrap() else { panic!() };
+/// assert!(out.contains("  services.flatpak.enable = true;\n"));
 /// assert!(out.contains(">>> glf-customizer managed >>>"));
 /// ```
 pub fn plan_managed(existing: Option<&str>, input: &ManagedInput<'_>) -> Result<Edit, EditError> {
@@ -510,6 +544,9 @@ pub fn plan_managed(existing: Option<&str>, input: &ManagedInput<'_>) -> Result<
     let analysis = analyze(content)?;
     if analysis.foreign_config {
         return Err(EditError::ForeignConfig);
+    }
+    if let Some(key) = duplicated_key(content, input)? {
+        return Err(EditError::DuplicateSetting(key));
     }
     let style = analysis.style();
     let body = managed_body(input, style);
