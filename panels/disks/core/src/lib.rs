@@ -89,7 +89,7 @@ pub fn backend(ports: &Ports) -> Backend {
             ports.clone(),
             Arc::new(if ports.paths.is_sandboxed() {
                 // Bac à sable : le `lsblk` (faux) de la racine simulée, jamais le réel.
-                LsblkSource::with_program(
+                LsblkSource::sandboxed(
                     ports
                         .paths
                         .resolve(&Path::new(shared::programs::CURRENT_SYSTEM_BIN).join("lsblk")),

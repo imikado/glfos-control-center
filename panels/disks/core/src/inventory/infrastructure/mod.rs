@@ -13,6 +13,10 @@ use crate::shared::{lsblk_args, parse_lsblk, Disk, Programs};
 #[derive(Debug, Clone)]
 pub struct LsblkSource {
     program: PathBuf,
+    /// Bac à sable : un `lsblk` absent donne un inventaire vide au lieu d une
+    /// erreur (aucun faux `lsblk` posé dans la racine simulée). Jamais sur le
+    /// vrai système.
+    optional: bool,
 }
 
 impl LsblkSource {
@@ -20,6 +24,15 @@ impl LsblkSource {
     pub fn system() -> Self {
         LsblkSource {
             program: Programs::from_build().lsblk,
+            optional: false,
+        }
+    }
+
+    /// `lsblk` d une racine simulée, facultatif.
+    pub fn sandboxed(program: impl Into<PathBuf>) -> Self {
+        LsblkSource {
+            program: program.into(),
+            optional: true,
         }
     }
 
@@ -27,12 +40,16 @@ impl LsblkSource {
     pub fn with_program(program: impl Into<PathBuf>) -> Self {
         LsblkSource {
             program: program.into(),
+            optional: false,
         }
     }
 }
 
 impl BlockSource for LsblkSource {
     fn read(&self) -> Result<Vec<Disk>, String> {
+        if self.optional && !self.program.exists() {
+            return Ok(Vec::new());
+        }
         let spec = CommandSpec::new(&self.program)
             .args(lsblk_args())
             .timeout(Some(Duration::from_secs(20)));
