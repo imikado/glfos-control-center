@@ -19,4 +19,6 @@ glfos_panels! {
     disks => glfos_panel_disks, glfos_panel_disks_ui;
     #[cfg(feature = "network-shares")]
     network_shares => glfos_panel_network_shares, glfos_panel_network_shares_ui;
+    #[cfg(feature = "customization")]
+    customization => glfos_panel_customization, glfos_panel_customization_ui;
 }

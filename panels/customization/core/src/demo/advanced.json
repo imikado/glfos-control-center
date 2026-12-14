@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "gate": ["glf", "advanced", "enable"],
+  "entries": [
+    {
+      "id": "update-level",
+      "label": "Automatic update resources",
+      "description": "How much of the computer automatic GLF OS updates may use.",
+      "type": "enum",
+      "status": "available",
+      "activation": "switch",
+      "risk": "low",
+      "option": ["glf", "update", "level"],
+      "default": "fast",
+      "choices": [
+        { "id": "fast", "label": "Fast", "description": "Starts one minute after startup and uses the whole computer." },
+        { "id": "balanced", "label": "Balanced" },
+        { "id": "discreet", "label": "Discreet", "description": "Uses few processor cores at a very low priority." }
+      ]
+    },
+    {
+      "id": "plymouth-theme",
+      "label": "Startup animation",
+      "type": "enum",
+      "status": "available",
+      "activation": "boot",
+      "risk": "medium",
+      "option": ["glf", "boot", "plymouth", "theme"],
+      "default": "glf",
+      "choices": [
+        { "id": "glf", "label": "GLF" },
+        { "id": "rising", "label": "Rising" }
+      ]
+    },
+    {
+      "id": "hostname",
+      "label": "Computer name",
+      "type": "text",
+      "status": "available",
+      "activation": "switch",
+      "risk": "low",
+      "persistent": true,
+      "option": ["networking", "hostName"],
+      "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+    }
+  ]
+}

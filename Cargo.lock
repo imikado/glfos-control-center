@@ -757,7 +757,10 @@ dependencies = [
 name = "glfos-customized"
 version = "0.1.0"
 dependencies = [
- "glfos-panel-api",
+ "glfos-nix",
+ "serde",
+ "serde_json",
+ "thiserror",
 ]
 
 [[package]]
@@ -809,6 +812,8 @@ name = "glfos-panel-customization"
 version = "0.1.0"
 dependencies = [
  "glfos-core",
+ "glfos-customized",
+ "glfos-nix",
  "glfos-panel-api",
 ]
 
@@ -816,9 +821,15 @@ dependencies = [
 name = "glfos-panel-customization-ui"
 version = "0.1.0"
 dependencies = [
+ "gettext-rs",
+ "glfos-core",
+ "glfos-customized",
  "glfos-panel-api",
  "glfos-panel-customization",
  "glfos-panel-view",
+ "glfos-ui-kit",
+ "gtk4",
+ "libadwaita",
 ]
 
 [[package]]
@@ -1003,6 +1014,7 @@ version = "0.1.0"
 dependencies = [
  "glfos-core",
  "glfos-panel-api",
+ "glfos-panel-customization",
  "glfos-panel-demo",
  "glfos-panel-disks",
  "glfos-panel-firewall",
@@ -1017,6 +1029,7 @@ version = "0.1.0"
 dependencies = [
  "glfos-core",
  "glfos-panel-api",
+ "glfos-panel-customization-ui",
  "glfos-panel-demo-ui",
  "glfos-panel-disks-ui",
  "glfos-panel-firewall-ui",

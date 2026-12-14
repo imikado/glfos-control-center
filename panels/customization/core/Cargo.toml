@@ -1,6 +1,6 @@
 [package]
 name = "glfos-panel-customization"
-description = "GLF OS Control Center: customization panel, business logic without GTK"
+description = "GLF OS Control Center: Customization panel, business logic without GTK"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,6 +11,8 @@ publish.workspace = true
 
 [dependencies]
 glfos-core.workspace = true
+glfos-customized.workspace = true
+glfos-nix.workspace = true
 glfos-panel-api.workspace = true
 
 [lints]
