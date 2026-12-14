@@ -1,0 +1,89 @@
+//! EN ATTENTE D'IMPL-15 (panneau Utilisateurs). Renommer en `parity.rs` quand `panels/users/core`
+//! existe ; adapter les noms d'API (`UsersBackend`, `features().accounts`, …) à ce que livre IMPL-15.
+//! Aides : `panels/customization/core/tests/common/mod.rs` (arborescence du corpus, `load`, `applied`).
+//!
+//! Lignes de `TEST_PARITY.md` portées ici (agent TEST-13, destination `panels/users/core/tests/`) :
+//!  - application/state.rs : a_restart_keeps_the_personal_folder_of_a_deleted_account,
+//!    rows_groups_and_deletion_rules, created_and_deleted_accounts_reach_argv_and_stdin,
+//!    groups_no_longer_offered_are_not_sent, accounts_outside_the_configuration_are_locked,
+//!    pending_creation_can_be_cancelled
+//!  - domain/accounts.rs : description_and_password_rules (partie mot de passe)
+//!  - infrastructure/accounts.rs : plan_creates_keeps_and_deletes, plan_refuses_everything_outside_the_contract,
+//!    untracked_and_undeclared_accounts_are_left_alone
+//!  (déjà portées dans crates/customized/tests/accounts.rs : names_follow_the_contract_patterns,
+//!   admin_comes_first_in_extra_groups, durable_values_round_trip_through_merge, merge_keeps_only_accounts_tracked_and_declared)
+//!  Les gardes de suppression côté root (processus, montages de session, dossier personnel) sont
+//!  testées dans `panels/users/core/tests/privileged.rs.pending` (entrées hostiles, `PrivilegedHandler`
+//!  en mode `testing`, faux programmes de tests/fixtures/bin/).
+
+mod common;
+
+// --- lignes de comptes, groupes proposés, règles de suppression
+#[test]
+fn rows_groups_and_deletion_rules() {
+    // Charger le corpus `customized/glf-customizer-0.3-persistent-hostname-accounts.nix` + état v1 avec comptes.
+    // - alice (admin), bob : lignes gérées ; glfuser (configuration.nix) : verrouillé, jamais supprimable.
+    // - groupes proposés = liste fermée de `advanced.json` (entrée `accounts`), sans `wheel`.
+    // - le compte courant (FakeUsers) n'est jamais supprimable ; le dernier administrateur non plus.
+    todo!()
+}
+
+#[test]
+fn groups_outside_the_catalog_are_refused() {
+    // set_groups("bob", ["video", "docker", "wheel"]) : `docker` et `wheel` refusés (validate() non vide),
+    // et un groupe retiré du catalogue depuis (groups_no_longer_offered_are_not_sent) n'est pas écrit.
+    todo!()
+}
+
+#[test]
+fn accounts_outside_the_configuration_are_locked() {
+    // Un compte de `configuration.nix` ou déclaré sans être suivi par l'état durable : ni modifiable
+    // ni supprimable ; ses groupes ajoutés (`extraGroups`) restent possibles seulement s'il est « existant ».
+    todo!()
+}
+
+#[test]
+fn pending_creation_can_be_cancelled() {
+    // create("dave") puis cancel_creation("dave") : has_pending_changes() faux, contribution vide.
+    todo!()
+}
+
+#[test]
+fn a_restart_keeps_the_personal_folder_decision_of_a_deleted_account() {
+    // delete("bob", keep_home = true) -> appliquer -> recharger : la décision est dans la contribution
+    // (action root) et dans l'état durable ; après relecture, plus de compte `bob`, dossier gardé.
+    todo!()
+}
+
+// --- mots de passe : jamais en clair hors de l'entrée standard du helper
+#[test]
+fn the_password_never_appears_outside_the_stdin_payload() {
+    // Mot de passe = valeur sentinelle `SENTINEL-DO-NOT-LEAK-7f3a`. Après create("dave", secret) :
+    //  - format!("{backend:?}"), pending_summary(), validate() erreurs, contribution (fichiers),
+    //    snapshot insta : aucune occurrence ;
+    //  - l'action root (`PrivilegedAction`) porte le secret dans `Secret` (Debug masqué) ;
+    //  - customized.nix ne contient que `hashedPasswordFile = "/var/lib/glf-customizer/accounts/dave.hash"`.
+    // Règles : longueur minimale/maximale, pas de NUL ni de saut de ligne (description_and_password_rules).
+    todo!()
+}
+
+#[test]
+fn nothing_secret_is_in_the_contract_report() {
+    // ContractSuite::secret(|b, s| b.create_with_secret(...)) : Check::NoSecretLeak passe.
+    todo!()
+}
+
+// --- fusion des régions avec les autres panneaux
+#[test]
+fn users_and_about_regions_merge_in_any_order() {
+    // Appliquer À propos (hostname) et Utilisateurs (comptes) dans les deux ordres sur le même
+    // customized.nix : mêmes octets ; la région `glf-customizer managed` (Personnalisation) intacte.
+    // (Limite connue : REQ-IMPL-14-001, le fichier d'état n'est pas partageable dans une même application.)
+    todo!()
+}
+
+#[test]
+fn contract_suite() {
+    // ContractSuite sur UsersBackend ; Check::ManagedFiles dépend de BUG-TEST-13-003.
+    todo!()
+}

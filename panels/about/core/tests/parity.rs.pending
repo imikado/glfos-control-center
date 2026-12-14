@@ -1,0 +1,57 @@
+//! EN ATTENTE D'IMPL-15 (panneau À propos). Renommer en `parity.rs` quand `panels/about/core` existe.
+//!
+//! Lignes de TEST_PARITY.md portées ici :
+//!  - application/state.rs::hostname_is_validated_live_and_kept_when_unchecked
+//!  - domain/accounts.rs::hostname_matches_the_published_pattern (déjà vérifié sur la crate partagée
+//!    dans crates/customized/tests/accounts.rs ; ici : le panneau utilise le motif du catalogue).
+
+mod common;
+
+#[test]
+fn hostname_is_validated_live_with_the_catalog_pattern() {
+    // Motif lu dans `advanced.json` (entrée `text`), pas une copie en dur : un catalogue au motif
+    // plus strict refuse davantage. Valides : "glf-laptop", "a", 63 caractères ; refusés : majuscule,
+    // "-a", "a-", "a_b", 64 caractères, saut de ligne, `${x}`, guillemet. Message d'erreur sous la ligne.
+    todo!()
+}
+
+#[test]
+fn the_hostname_is_written_with_mkforce_in_the_persistent_region() {
+    // contribution : `networking.hostName = lib.mkForce "glf-laptop";` dans la région
+    // `glf-customizer persistent` (EditRegion), jamais dans `configuration.nix`.
+    // Snapshot insta du customized.nix obtenu ; `nix-instantiate --parse` OK.
+    todo!()
+}
+
+#[test]
+fn configuration_nix_is_never_touched() {
+    // Aucune FileOp ne porte `configuration.nix` ; l'arborescence après apply_ops garde ses octets.
+    todo!()
+}
+
+#[test]
+fn the_hostname_is_kept_when_advanced_mode_is_unchecked() {
+    // Décocher le mode avancé (Personnalisation) ne retire ni le nom de machine de la région persistante
+    // ni sa valeur dans l'état durable (hostname_is_validated_live_and_kept_when_unchecked).
+    todo!()
+}
+
+#[test]
+fn a_foreign_imports_attribute_blocks_the_hostname_with_a_message() {
+    // customized/hand-edited-outside-region-foreign-imports.nix : validate() refuse (EditError::ForeignImports),
+    // rien n'est écrit ; équivalent de `hostname-refused-foreign-imports` (apply-dry-run).
+    todo!()
+}
+
+#[test]
+fn read_only_information_is_degraded_not_empty() {
+    // Version de GLF OS, canal, génération courante, bureau : lecture impossible -> Degraded/inconnu
+    // affiché comme tel, jamais une chaîne vide présentée comme valeur (spec §4.3).
+    todo!()
+}
+
+#[test]
+fn contract_suite() {
+    // ContractSuite sur AboutBackend ; Check::ManagedFiles dépend de BUG-TEST-13-003.
+    todo!()
+}
