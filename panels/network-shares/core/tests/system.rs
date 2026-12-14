@@ -5,7 +5,8 @@
     clippy::unwrap_used,
     clippy::expect_used,
     clippy::panic,
-    clippy::disallowed_methods
+    clippy::disallowed_methods,
+    clippy::disallowed_types
 )]
 
 mod common;
@@ -20,7 +21,8 @@ use glfos_panel_network_shares::Backend;
 use glfos_panel_testkit::doubles::FsFault;
 use glfos_panel_testkit::{apply_ops, NixosTree, TestPorts};
 
-const DEFAULT_WITH_IMPORTS: &str = "customConfig-default/legacy-after-nix-samba-installer-no-let.nix";
+const DEFAULT_WITH_IMPORTS: &str =
+    "customConfig-default/legacy-after-nix-samba-installer-no-let.nix";
 
 fn shares(b: &Backend) -> (Vec<RemoteShare>, Vec<LocalShare>) {
     (
@@ -29,7 +31,11 @@ fn shares(b: &Backend) -> (Vec<RemoteShare>, Vec<LocalShare>) {
     )
 }
 
-fn legacy_with_default(client: Option<&str>, setup: Option<&str>, server: Option<&str>) -> NixosTree {
+fn legacy_with_default(
+    client: Option<&str>,
+    setup: Option<&str>,
+    server: Option<&str>,
+) -> NixosTree {
     legacy_tree(client, setup, server)
         .with_corpus_file("customConfig/default.nix", DEFAULT_WITH_IMPORTS)
         .unwrap()
@@ -56,10 +62,16 @@ fn has_legacy_files(tree: &NixosTree) -> bool {
 
 fn assert_migrated(before: &NixosTree, shares_before: &(Vec<RemoteShare>, Vec<LocalShare>)) {
     let (after, _) = migrate(before);
-    assert!(!has_legacy_files(&after), "anciens fichiers encore présents");
+    assert!(
+        !has_legacy_files(&after),
+        "anciens fichiers encore présents"
+    );
     let default = after.get_str("customConfig/default.nix").unwrap();
     for imp in ["./samba.nix", "./samba_setup.nix", "./samba-server.nix"] {
-        assert!(!default.contains(imp), "{imp} reste dans default.nix\n{default}");
+        assert!(
+            !default.contains(imp),
+            "{imp} reste dans default.nix\n{default}"
+        );
     }
     // Aucune donnée perdue : les mêmes partages au rechargement.
     let reloaded = load(&after);
@@ -75,7 +87,11 @@ fn assert_migrated(before: &NixosTree, shares_before: &(Vec<RemoteShare>, Vec<Lo
 
 #[test]
 fn migration_of_remote_shares_loses_nothing() {
-    let tree = legacy_with_default(Some("nix-samba-generated-remote-shares"), Some("samba_setup"), None);
+    let tree = legacy_with_default(
+        Some("nix-samba-generated-remote-shares"),
+        Some("samba_setup"),
+        None,
+    );
     let b = load(&tree);
     assert_eq!(b.migrations().len(), 1);
     assert_eq!(b.migrations()[0].source_version(), 0);
@@ -121,10 +137,17 @@ fn migration_of_the_initial_files_leaves_a_clean_panel() {
 
 #[test]
 fn migration_keeps_credentials_under_etc_nixos_and_warns() {
-    let tree = legacy_with_default(Some("nix-samba-generated-creds-under-etc-nixos"), None, None);
+    let tree = legacy_with_default(
+        Some("nix-samba-generated-creds-under-etc-nixos"),
+        None,
+        None,
+    );
     let b = load(&tree);
     assert_eq!(b.features().remote.items().len(), 1);
-    assert_eq!(b.features().remote.items()[0].credentials, "/etc/nixos/smb-credentials");
+    assert_eq!(
+        b.features().remote.items()[0].credentials,
+        "/etc/nixos/smb-credentials"
+    );
     let warned = b.health().iter().any(|i| {
         i.severity == Severity::Warning && format!("{i:?}").contains("/etc/samba/credentials")
     });
@@ -144,7 +167,13 @@ fn migration_takes_the_bookmark_labels_of_the_old_application() {
         "file:///media/nas-photos Mon NAS\nfile:///autre Ailleurs\n",
     );
     let b = load_with(&t);
-    let labels: Vec<_> = b.features().remote.items().iter().map(|s| s.label.clone()).collect();
+    let labels: Vec<_> = b
+        .features()
+        .remote
+        .items()
+        .iter()
+        .map(|s| s.label.clone())
+        .collect();
     assert!(labels.contains(&"Mon NAS".to_owned()), "{labels:?}");
 }
 
@@ -153,7 +182,10 @@ fn files_that_cannot_be_migrated_are_left_alone() {
     for client in ["samba-hand-edited-uses-lib", "samba-mixed-non-cifs"] {
         let tree = legacy_with_default(Some(client), None, None);
         let b = load(&tree);
-        assert!(matches!(b.availability(), Availability::Degraded(_)), "{client}");
+        assert!(
+            matches!(b.availability(), Availability::Degraded(_)),
+            "{client}"
+        );
         assert!(b.migrations().is_empty(), "{client}");
         assert!(b.contribution().is_err(), "{client}");
         assert!(!b.has_pending_changes());
@@ -188,7 +220,11 @@ fn tree_with_shares() -> NixosTree {
     b.features_mut()
         .local
         .add(
-            LocalShare::new("Pub", "/srv/pub", glfos_panel_network_shares::local::domain::Access::Guest),
+            LocalShare::new(
+                "Pub",
+                "/srv/pub",
+                glfos_panel_network_shares::local::domain::Access::Guest,
+            ),
             None,
         )
         .unwrap();
@@ -250,7 +286,10 @@ fn an_unreadable_nix_file_is_never_overwritten() {
 #[test]
 fn a_future_settings_version_is_refused() {
     let tree = tree_with_shares();
-    let json = tree.get_str(JSON).unwrap().replace("\"data_version\": 1", "\"data_version\": 9");
+    let json = tree
+        .get_str(JSON)
+        .unwrap()
+        .replace("\"data_version\": 1", "\"data_version\": 9");
     let b = load(&tree.with_file(JSON, json));
     assert!(matches!(b.availability(), Availability::Degraded(_)));
     assert!(b.contribution().is_err());
@@ -263,11 +302,23 @@ fn a_future_settings_version_is_refused() {
 #[test]
 fn a_comment_added_by_hand_is_taken_over_without_data_loss() {
     let tree = tree_with_shares();
-    let edited = tree.get_str(NIX).unwrap().replacen("{\n", "{\n  # ma note\n", 1);
+    let edited = tree
+        .get_str(NIX)
+        .unwrap()
+        .replacen("{\n", "{\n  # ma note\n", 1);
     let b = load(&tree.clone().with_file(NIX, edited));
     assert_eq!(b.features().remote.items().len(), 1);
     assert!(b.has_pending_changes(), "le fichier doit être régénéré");
-    let rewritten = apply(&tree.with_file(NIX, tree_with_shares().get_str(NIX).unwrap().replacen("{\n", "{\n  # ma note\n", 1)), &b);
+    let rewritten = apply(
+        &tree.with_file(
+            NIX,
+            tree_with_shares()
+                .get_str(NIX)
+                .unwrap()
+                .replacen("{\n", "{\n  # ma note\n", 1),
+        ),
+        &b,
+    );
     assert_eq!(rewritten.get_str(NIX), tree_with_shares().get_str(NIX));
 }
 
@@ -280,7 +331,13 @@ fn a_share_added_by_hand_is_taken_over() {
         1,
     );
     let b = load(&tree.with_file(NIX, nix));
-    let mounts: Vec<_> = b.features().remote.items().iter().map(|s| s.mount_path.clone()).collect();
+    let mounts: Vec<_> = b
+        .features()
+        .remote
+        .items()
+        .iter()
+        .map(|s| s.mount_path.clone())
+        .collect();
     assert!(mounts.contains(&"/media/hand".to_owned()), "{mounts:?}");
     assert!(mounts.contains(&"/media/nas".to_owned()));
 }
@@ -312,7 +369,10 @@ fn generation_is_deterministic() {
     let a = tree_with_shares();
     let b = tree_with_shares();
     assert_eq!(a, b);
-    assert_eq!(load(&a).contribution().unwrap().files, load(&b).contribution().unwrap().files);
+    assert_eq!(
+        load(&a).contribution().unwrap().files,
+        load(&b).contribution().unwrap().files
+    );
 }
 
 #[test]

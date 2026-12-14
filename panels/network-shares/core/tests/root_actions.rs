@@ -17,9 +17,7 @@ use glfos_panel_api::{
     Phase, PrivilegedAction, PrivilegedHandler, Secret, SecretId, SecretStore, VecEventSink,
 };
 use glfos_panel_network_shares::privileged::{NetworkSharesHandler, SambaAction, SMBPASSWD};
-use glfos_panel_network_shares::shared::{
-    SambaUser, CREDENTIALS_DIR, PENDING_PASSWORDS_DIR,
-};
+use glfos_panel_network_shares::shared::{SambaUser, CREDENTIALS_DIR, PENDING_PASSWORDS_DIR};
 use secrecy::SecretString;
 use serde_json::{json, Value};
 
@@ -123,7 +121,10 @@ fn hostile_credentials_file_names_are_refused() {
         "a;b",
         &"a".repeat(101),
     ] {
-        assert!(parse(&credentials(bad, "alice", ""), &s).is_err(), "{bad:?}");
+        assert!(
+            parse(&credentials(bad, "alice", ""), &s).is_err(),
+            "{bad:?}"
+        );
     }
     for good in ["nas", "smb-credentials", "a.b_c", "_x", "9nas"] {
         assert!(parse(&credentials(good, "alice", ""), &s).is_ok(), "{good}");
@@ -229,13 +230,13 @@ fn credentials_file_is_0600_in_a_0755_directory() {
     assert!(files[0].0.ends_with("etc/samba/credentials/nas"));
     // Sans domaine, pas de ligne `domain=`.
     run(&credentials("other", "bob", ""), &s, &root);
-    assert!(!root.read(&format!("{CREDENTIALS_DIR}/other")).unwrap().contains("domain="));
+    assert!(!root
+        .read(&format!("{CREDENTIALS_DIR}/other"))
+        .unwrap()
+        .contains("domain="));
     // Idempotence : recréer remplace, sans doublon.
     run(&credentials("nas", "alice", "HOME"), &s, &root);
-    assert_eq!(
-        root.read(&path).unwrap().matches("password=").count(),
-        1
-    );
+    assert_eq!(root.read(&path).unwrap().matches("password=").count(), 1);
     // Aucun programme lancé pour écrire un fichier d'identifiants.
     assert!(root.calls.borrow().is_empty());
 }
@@ -244,7 +245,10 @@ fn credentials_file_is_0600_in_a_0755_directory() {
 fn set_password_gives_it_on_stdin_only() {
     let root = DirRoot::new();
     // Le compte existe : /etc/passwd le déclare.
-    root.write_file_for_test("/etc/passwd", "root:x:0:0::/root:/bin/sh\ndocs:x:990:990::/:/bin/nologin\n");
+    root.write_file_for_test(
+        "/etc/passwd",
+        "root:x:0:0::/root:/bin/sh\ndocs:x:990:990::/:/bin/nologin\n",
+    );
     let s = store(&[("samba:docs", SENTINEL)]);
     let sink = run(&set_password("docs"), &s, &root);
     let calls = root.calls.borrow();
@@ -304,7 +308,9 @@ fn a_pending_password_is_removed_once_applied() {
     run(&set_password("docs"), &s, &root); // en attente
     root.write_file_for_test("/etc/passwd", "docs:x:990:990::/:/bin/nologin\n");
     run(&set_password("docs"), &s, &root); // le compte existe maintenant
-    assert!(root.read(&format!("{PENDING_PASSWORDS_DIR}/docs")).is_none());
+    assert!(root
+        .read(&format!("{PENDING_PASSWORDS_DIR}/docs"))
+        .is_none());
     assert_eq!(root.calls.borrow().len(), 1);
 }
 
@@ -316,7 +322,9 @@ fn remove_account_is_idempotent_and_clears_the_pending_file() {
     let remove = json!({"type": "remove_samba_account", "user": "docs"});
     run(&remove, &s, &root);
     run(&remove, &s, &root); // deuxième fois : aucune erreur
-    assert!(root.read(&format!("{PENDING_PASSWORDS_DIR}/docs")).is_none());
+    assert!(root
+        .read(&format!("{PENDING_PASSWORDS_DIR}/docs"))
+        .is_none());
     let calls = root.calls.borrow();
     assert_eq!(calls.len(), 2);
     assert!(calls[0].program.ends_with("pdbedit"));
@@ -333,7 +341,11 @@ fn removing_an_unknown_entry_is_not_an_error() {
     let mut root = DirRoot::new();
     root.status = 1; // pdbedit : entrée absente
     let s = store(&[]);
-    let action = parse(&json!({"type": "remove_samba_account", "user": "ghost"}), &s).unwrap();
+    let action = parse(
+        &json!({"type": "remove_samba_account", "user": "ghost"}),
+        &s,
+    )
+    .unwrap();
     action.run(&root, &mut VecEventSink::default()).unwrap();
 }
 
@@ -342,11 +354,21 @@ fn actions_serialize_to_the_documented_shape() {
     let user = SambaUser::new("docs").unwrap();
     let id = SambaAction::password_secret_id(&user).unwrap();
     assert_eq!(id.as_str(), "samba:docs");
-    let v = SambaAction::SetSambaPassword { user: user.clone(), secret: id }.to_value();
-    assert_eq!(v, json!({"type": "set_samba_password", "user": "docs", "secret": "samba:docs"}));
+    let v = SambaAction::SetSambaPassword {
+        user: user.clone(),
+        secret: id,
+    }
+    .to_value();
+    assert_eq!(
+        v,
+        json!({"type": "set_samba_password", "user": "docs", "secret": "samba:docs"})
+    );
     assert_eq!(
         SambaAction::RemoveSambaAccount { user }.to_value(),
         json!({"type": "remove_samba_account", "user": "docs"})
     );
-    assert_eq!(SambaAction::credentials_secret_id().as_str(), "credentials-password");
+    assert_eq!(
+        SambaAction::credentials_secret_id().as_str(),
+        "credentials-password"
+    );
 }

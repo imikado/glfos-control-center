@@ -250,9 +250,11 @@ fn files_using_lib_and_pkgs_are_read_not_emptied() {
     assert!(parsed.foreign.is_empty(), "{:?}", parsed.foreign);
     assert!(parsed.shares.is_empty());
     // Les prérequis sont reconnus (ils étaient perdus par l'évaluation factice).
-    assert!(glfos_panel_network_shares::requirements::domain::missing(&setup)
-        .unwrap()
-        .is_empty());
+    assert!(
+        glfos_panel_network_shares::requirements::domain::missing(&setup)
+            .unwrap()
+            .is_empty()
+    );
     // Un montage dans un fichier qui prend `lib`, `config`, `pkgs` : lu.
     let with_args = "{ lib, config, pkgs, ... }:\n{\n  environment.systemPackages = [ pkgs.cifs-utils ];\n  fileSystems.\"/media/x\" = {\n    device = \"//h/s\";\n    fsType = \"cifs\";\n    options = [ \"nofail\" ];\n  };\n}\n";
     let parsed = read_client(with_args).unwrap();
@@ -318,7 +320,10 @@ fn generated_client(name: &str) -> (Vec<RemoteShare>, String) {
         b.features_mut().remote.add(s.clone()).unwrap();
     }
     let c = b.contribution().unwrap();
-    (shares, written(&c.files, "network-shares/samba.nix").unwrap())
+    (
+        shares,
+        written(&c.files, "network-shares/samba.nix").unwrap(),
+    )
 }
 
 #[test]
@@ -424,10 +429,7 @@ fn generated_server_files_match_the_old_ones() {
             let (share, password) = local_of(entry);
             b.features_mut()
                 .local
-                .add(
-                    share,
-                    password.map(secrecy::SecretString::from),
-                )
+                .add(share, password.map(secrecy::SecretString::from))
                 .unwrap();
         }
         let c = b.contribution();
@@ -451,7 +453,9 @@ fn generated_server_files_match_the_old_ones() {
         assert_eq!(a, o, "{name}");
         // Le mot de passe de test de la fixture n'est écrit nulle part.
         assert!(!nix.contains("secret-de-test"));
-        assert!(!written(&c.files, "settings.json").unwrap().contains("secret-de-test"));
+        assert!(!written(&c.files, "settings.json")
+            .unwrap()
+            .contains("secret-de-test"));
     }
 }
 
@@ -480,7 +484,10 @@ fn legacy_samba_imports_are_detected_like_the_old_application() {
             // Écart voulu : un `default.nix` dont le corps n'est pas un attribut
             // simple est refusé proprement (mode dégradé), jamais modifié.
             assert!(migrations.is_empty(), "{name}");
-            assert!(matches!(b.availability(), Availability::Degraded(_)), "{name}");
+            assert!(
+                matches!(b.availability(), Availability::Degraded(_)),
+                "{name}"
+            );
             assert!(b.contribution().is_err());
             continue;
         }

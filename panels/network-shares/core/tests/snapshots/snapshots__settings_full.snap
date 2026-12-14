@@ -1,0 +1,108 @@
+---
+source: panels/network-shares/core/tests/snapshots.rs
+expression: json
+---
+{
+  "panel": "network-shares",
+  "data_version": 1,
+  "generated": {
+    "samba-server.nix": {
+      "sha256": "d9ae924d86c52bd1e3459a801f5f8f07a927140e6288ed8e051e86a4eee90154",
+      "generator": "glfos-control-center 0.1.0"
+    },
+    "samba.nix": {
+      "sha256": "f3ad1fd8f4d11c3fc41e1ca804dbdc128d2ef7271e19a382fbab5d3f7487a035",
+      "generator": "glfos-control-center 0.1.0"
+    }
+  },
+  "settings": {
+    "local": {
+      "items": [
+        {
+          "access": {
+            "mode": "guest"
+          },
+          "comment": "Accès invité",
+          "force_user": "glfuser",
+          "name": "Public",
+          "path": "/srv/public",
+          "read_only": true
+        },
+        {
+          "access": {
+            "mode": "users",
+            "users": [
+              "glfuser",
+              "alice"
+            ]
+          },
+          "comment": "",
+          "force_user": "",
+          "name": "Famille",
+          "path": "/home/glfuser/Partage",
+          "read_only": false
+        },
+        {
+          "access": {
+            "account": "jeux-share",
+            "mode": "dedicated"
+          },
+          "comment": "",
+          "force_user": "glfuser",
+          "name": "Jeux",
+          "path": "/srv/jeux",
+          "read_only": false
+        }
+      ]
+    },
+    "remote": {
+      "items": [
+        {
+          "address": "//nas.example/photos",
+          "behavior": "on_access",
+          "credentials": "/etc/samba/credentials/nas",
+          "device_timeout": "5s",
+          "extra_options": [],
+          "gid": 100,
+          "idle_timeout": "60",
+          "label": "Photos du NAS",
+          "mount_path": "/media/nas-photos",
+          "mount_timeout": "5s",
+          "show_on_desktop": false,
+          "uid": 1000
+        },
+        {
+          "address": "//192.0.2.10/Public Docs",
+          "behavior": "boot",
+          "credentials": "",
+          "device_timeout": "",
+          "extra_options": [
+            "guest",
+            "vers=3.0"
+          ],
+          "gid": null,
+          "idle_timeout": "",
+          "label": "Public",
+          "mount_path": "/media/partage public",
+          "mount_timeout": "",
+          "show_on_desktop": true,
+          "uid": null
+        },
+        {
+          "address": "//nas.example/${x}\\share",
+          "behavior": "on_access",
+          "credentials": "",
+          "device_timeout": "10s",
+          "extra_options": [],
+          "gid": null,
+          "idle_timeout": "300",
+          "label": "Libellé \"cité\"",
+          "mount_path": "/media/a\"b",
+          "mount_timeout": "10s",
+          "show_on_desktop": false,
+          "uid": null
+        }
+      ]
+    }
+  }
+}

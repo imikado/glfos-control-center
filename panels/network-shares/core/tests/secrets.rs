@@ -48,7 +48,10 @@ fn dedicated(account: &str) -> LocalShare {
 }
 
 fn assert_clean(what: &str, text: &str) {
-    assert!(!text.contains(SENTINEL), "{what} contient le secret :\n{text}");
+    assert!(
+        !text.contains(SENTINEL),
+        "{what} contient le secret :\n{text}"
+    );
 }
 
 #[test]
@@ -62,7 +65,10 @@ fn a_dedicated_account_password_only_travels_in_the_secret_store() {
 
     // État du panneau.
     assert_clean("Debug du panneau", &format!("{b:?}"));
-    assert_clean("résumé des changements", &format!("{:?}", b.pending_summary()));
+    assert_clean(
+        "résumé des changements",
+        &format!("{:?}", b.pending_summary()),
+    );
     assert_clean("santé", &format!("{:?}", b.health()));
     assert_clean("Debug des fonctionnalités", &format!("{:?}", b.features()));
 
@@ -118,7 +124,10 @@ fn discarding_or_reloading_forgets_the_passwords() {
 #[test]
 fn a_refused_password_is_not_echoed() {
     let mut b = load(&NixosTree::fresh_install());
-    for bad in [format!("{SENTINEL}\nsecond"), format!("{SENTINEL}{}", "x".repeat(300))] {
+    for bad in [
+        format!("{SENTINEL}\nsecond"),
+        format!("{SENTINEL}{}", "x".repeat(300)),
+    ] {
         let err = b
             .features_mut()
             .local
@@ -216,18 +225,19 @@ fn debug_of_the_small_types_hides_the_password() {
 fn credentials_file_names_are_listed_but_never_read() {
     // Le panneau liste `/etc/samba/credentials` : il ne lit jamais leur contenu.
     let t = TestPorts::new();
-    let dir = t.paths.resolve(std::path::Path::new("/etc/samba/credentials"));
+    let dir = t
+        .paths
+        .resolve(std::path::Path::new("/etc/samba/credentials"));
     t.fs.insert(dir.join("nas"), format!("password={SENTINEL}\n"));
     let b = load_with(&t);
     assert_eq!(b.features().credentials.files(), ["nas"]);
     assert_clean("Debug du panneau", &format!("{b:?}"));
     assert_clean("santé", &format!("{:?}", b.health()));
-    let read: Vec<String> = t
-        .fs
-        .paths_read()
-        .iter()
-        .map(|p| p.display().to_string())
-        .collect();
+    let read: Vec<String> =
+        t.fs.paths_read()
+            .iter()
+            .map(|p| p.display().to_string())
+            .collect();
     assert!(
         read.iter().all(|p| !p.ends_with("credentials/nas")),
         "{read:?}"

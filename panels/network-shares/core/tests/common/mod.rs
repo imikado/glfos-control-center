@@ -50,9 +50,7 @@ pub fn legacy_tree(client: Option<&str>, setup: Option<&str>, server: Option<&st
         (LEGACY_SERVER, server),
     ] {
         if let Some(c) = corpus {
-            t = t
-                .with_corpus_file(rel, &format!("samba/{c}.nix"))
-                .unwrap();
+            t = t.with_corpus_file(rel, &format!("samba/{c}.nix")).unwrap();
         }
     }
     t
@@ -112,7 +110,11 @@ impl DirRoot {
     }
 
     pub fn mode(&self, path: &str) -> u32 {
-        std::fs::metadata(self.real(path)).unwrap().permissions().mode() & 0o777
+        std::fs::metadata(self.real(path))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777
     }
 
     pub fn read(&self, path: &str) -> Option<String> {

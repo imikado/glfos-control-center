@@ -17,9 +17,8 @@ use std::sync::Mutex;
 use common::*;
 use glfos_panel_api::{PanelBackend, PrivilegedHandler, SecretStore};
 use glfos_panel_network_shares::discovery::domain::{
-    build_remote_address, list_shares,
-    resolve_auth, sort_hosts, split_remote_address, visible_shares, Auth, ListError, SambaHost,
-    ShareLister,
+    build_remote_address, list_shares, resolve_auth, sort_hosts, split_remote_address,
+    visible_shares, Auth, ListError, SambaHost, ShareLister,
 };
 use glfos_panel_network_shares::local::domain::{Access, LocalShare};
 use glfos_panel_network_shares::local::infrastructure::read as read_server;
@@ -181,7 +180,11 @@ fn account_actions_and_confirm() {
     // Édition : nouveau compte `docs2` (mot de passe `secret`).
     b2.features_mut()
         .local
-        .update(0, dedicated("Docs", "docs2", "alice"), Some(secret("secret")))
+        .update(
+            0,
+            dedicated("Docs", "docs2", "alice"),
+            Some(secret("secret")),
+        )
         .unwrap();
     let c = b2.contribution().unwrap();
     let kinds: Vec<(String, String)> = c
@@ -215,7 +218,10 @@ fn account_actions_and_confirm() {
     let applied = apply(&tree, &b2);
     let reloaded = load(&applied);
     assert!(reloaded.contribution().unwrap().actions.is_empty());
-    assert!(reloaded.features().local.is_account_available("docs2", Some("Docs")));
+    assert!(reloaded
+        .features()
+        .local
+        .is_account_available("docs2", Some("Docs")));
 }
 
 // ---------------------------------------------------------------------------
@@ -313,7 +319,12 @@ fn list_shares_uses_credentials_file() {
     .unwrap();
     assert_eq!(
         *lister.calls.lock().unwrap(),
-        [("nas".into(), "alice".into(), "p=ss word".into(), "HOME".into())]
+        [(
+            "nas".into(),
+            "alice".into(),
+            "p=ss word".into(),
+            "HOME".into()
+        )]
     );
 }
 
@@ -375,7 +386,10 @@ fn parse_credentials_aliases() {
 #[test]
 fn split_remote_address_cases() {
     let t = |a: &str| split_remote_address(a);
-    assert_eq!(t("//192.168.1.10/photos"), ("192.168.1.10".into(), "photos".into()));
+    assert_eq!(
+        t("//192.168.1.10/photos"),
+        ("192.168.1.10".into(), "photos".into())
+    );
     assert_eq!(t("//nas/share/sub"), ("nas".into(), "share/sub".into()));
     assert_eq!(t("//nas"), ("nas".into(), String::new()));
     assert_eq!(t("nas/share"), (String::new(), String::new()));
@@ -429,7 +443,9 @@ fn only_samba_setup_and_server_imports_are_found() {
     assert_eq!(got.len(), 2);
     assert!(got.iter().any(|i| i.ends_with("samba_setup.nix")));
     assert!(got.iter().any(|i| i.ends_with("samba-server.nix")));
-    assert!(!got.iter().any(|i| i.ends_with("/samba.nix") || i == "./samba.nix"));
+    assert!(!got
+        .iter()
+        .any(|i| i.ends_with("/samba.nix") || i == "./samba.nix"));
 }
 
 /// `test_is_requirements_valid_missing_samba_setup_nix`
@@ -466,7 +482,10 @@ fn imports_with_a_path_prefix_are_recognized() {
     ));
     // `./samba_setup.nix` est toujours reconnu ; le préfixe ne doit jamais
     // faire retirer un import étranger.
-    assert!(got.iter().any(|i| i.ends_with("samba_setup.nix")), "{got:?}");
+    assert!(
+        got.iter().any(|i| i.ends_with("samba_setup.nix")),
+        "{got:?}"
+    );
     assert!(got.len() <= 2);
 }
 
@@ -477,16 +496,21 @@ fn prerequisites_are_written_in_the_managed_client_file() {
     let mut b = load(&NixosTree::fresh_install());
     b.features_mut()
         .remote
-        .add(glfos_panel_network_shares::remote::domain::RemoteShare::new(
-            "/media/nas",
-            "NAS",
-            "//nas/data",
-        ))
+        .add(
+            glfos_panel_network_shares::remote::domain::RemoteShare::new(
+                "/media/nas",
+                "NAS",
+                "//nas/data",
+            ),
+        )
         .unwrap();
     let c = b.contribution().unwrap();
     let client = written(&c.files, "network-shares/samba.nix").expect("samba.nix");
     assert!(client.contains("cifs-utils"), "{client}");
-    assert!(client.contains("security.wrappers.\"mount.cifs\""), "{client}");
+    assert!(
+        client.contains("security.wrappers.\"mount.cifs\""),
+        "{client}"
+    );
     assert!(client.contains("setuid = true"), "{client}");
     assert_eq!(missing(&client).unwrap(), Vec::<Missing>::new());
 }

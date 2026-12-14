@@ -21,11 +21,21 @@ fn suite() -> glfos_panel_testkit::ContractSuite<glfos_panel_network_shares::Bac
         share.credentials = "/etc/samba/credentials/contract".into();
         share.uid = Some(1000);
         // Fixe l'état : appliqué deux fois, même résultat.
-        if b.features().remote.items().iter().all(|s| s.mount_path != share.mount_path) {
+        if b.features()
+            .remote
+            .items()
+            .iter()
+            .all(|s| s.mount_path != share.mount_path)
+        {
             let _ = b.features_mut().remote.add(share);
         }
         let local = LocalShare::new("Contract", "/srv/contract", Access::Guest);
-        if b.features().local.items().iter().all(|s| s.name != local.name) {
+        if b.features()
+            .local
+            .items()
+            .iter()
+            .all(|s| s.name != local.name)
+        {
             let _ = b.features_mut().local.add(local, None);
         }
     })
@@ -42,11 +52,17 @@ fn suite() -> glfos_panel_testkit::ContractSuite<glfos_panel_network_shares::Bac
     .legacy(
         "glfos-nix-samba",
         NixosTree::fresh_install()
-            .with_corpus_file("customConfig/samba.nix", "samba/nix-samba-generated-remote-shares.nix")
+            .with_corpus_file(
+                "customConfig/samba.nix",
+                "samba/nix-samba-generated-remote-shares.nix",
+            )
             .unwrap()
             .with_corpus_file("customConfig/samba_setup.nix", "samba/samba_setup.nix")
             .unwrap()
-            .with_corpus_file("customConfig/samba-server.nix", "samba/nix-samba-generated-server-dedicated-user.nix")
+            .with_corpus_file(
+                "customConfig/samba-server.nix",
+                "samba/nix-samba-generated-server-dedicated-user.nix",
+            )
             .unwrap()
             .with_corpus_file(
                 "customConfig/default.nix",

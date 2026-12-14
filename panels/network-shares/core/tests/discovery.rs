@@ -6,7 +6,8 @@
     clippy::unwrap_used,
     clippy::expect_used,
     clippy::panic,
-    clippy::disallowed_methods
+    clippy::disallowed_methods,
+    clippy::type_complexity
 )]
 
 mod common;
@@ -45,10 +46,20 @@ fn the_listing_keeps_disk_shares_with_accented_names() {
     // Imprimantes, serveurs, groupes de travail et IPC ne sont pas des partages.
     assert_eq!(
         all,
-        ["photos", "Musique é", "Vidéos à voir", "IPC$", "admin$", "photos"]
+        [
+            "photos",
+            "Musique é",
+            "Vidéos à voir",
+            "IPC$",
+            "admin$",
+            "photos"
+        ]
     );
     // Partages spéciaux masqués, doublons retirés, tri sans tenir compte de la casse.
-    assert_eq!(visible_shares(all), ["Musique é", "photos", "Vidéos à voir"]);
+    assert_eq!(
+        visible_shares(all),
+        ["Musique é", "photos", "Vidéos à voir"]
+    );
 }
 
 #[test]
@@ -72,7 +83,15 @@ fn errors_are_classified() {
 
 #[test]
 fn malformed_listings_never_panic() {
-    for junk in ["|||", "Disk", "Disk|", "Disk||x", "\0\0", "Disk|a\nDisk", "é|é|é"] {
+    for junk in [
+        "|||",
+        "Disk",
+        "Disk|",
+        "Disk||x",
+        "\0\0",
+        "Disk|a\nDisk",
+        "é|é|é",
+    ] {
         let _ = parse_smbclient_listing(junk);
         let _ = classify_smbclient_error(junk);
     }
@@ -233,7 +252,10 @@ impl HostBrowser for FakeBrowser {
 }
 
 #[derive(Default)]
-struct Recorder(Mutex<Vec<(String, Option<(String, String, String)>)>>, Option<ListError>);
+struct Recorder(
+    Mutex<Vec<(String, Option<(String, String, String)>)>>,
+    Option<ListError>,
+);
 
 impl ShareLister for Recorder {
     fn list(&self, host: &str, auth: Option<&Auth>) -> Result<Vec<String>, ListError> {
@@ -277,18 +299,36 @@ fn discovered_servers_are_sorted_without_regard_to_case() {
         address: "192.0.2.1".into(),
     };
     let b = backend_with(&t, Ok(vec![host("zeta"), host("Alpha")]), Arc::default());
-    let names: Vec<_> = b.discover_job()().unwrap().into_iter().map(|h| h.name).collect();
+    let names: Vec<_> = b.discover_job()()
+        .unwrap()
+        .into_iter()
+        .map(|h| h.name)
+        .collect();
     assert_eq!(names, ["Alpha", "zeta"]);
     // Pas de serveur : liste vide, pas d'erreur ; échec mDNS : propagé tel quel.
-    assert!(backend_with(&t, Ok(vec![]), Arc::default()).discover_job()().unwrap().is_empty());
-    let down = backend_with(&t, Err(ListError::Unavailable("mdns".into())), Arc::default());
-    assert_eq!(down.discover_job()(), Err(ListError::Unavailable("mdns".into())));
+    assert!(
+        backend_with(&t, Ok(vec![]), Arc::default()).discover_job()()
+            .unwrap()
+            .is_empty()
+    );
+    let down = backend_with(
+        &t,
+        Err(ListError::Unavailable("mdns".into())),
+        Arc::default(),
+    );
+    assert_eq!(
+        down.discover_job()(),
+        Err(ListError::Unavailable("mdns".into()))
+    );
 }
 
 #[test]
 fn listing_with_a_credentials_file_of_the_user() {
     let t = TestPorts::new();
-    t.fs.insert(t.paths.resolve(Path::new("/home/glfuser/.smb")), "user=alice\npass=p=ss\nworkgroup=HOME\n");
+    t.fs.insert(
+        t.paths.resolve(Path::new("/home/glfuser/.smb")),
+        "user=alice\npass=p=ss\nworkgroup=HOME\n",
+    );
     let rec = Arc::new(Recorder::default());
     let b = backend_with(&t, Ok(vec![]), rec.clone());
     let shares = b.list_shares_job(
@@ -318,7 +358,10 @@ fn a_root_only_credentials_file_asks_for_a_typed_login() {
         "/etc/samba/credentials/nas".into(),
     )();
     assert_eq!(r, Err(ListError::AccessDenied));
-    assert!(rec.0.lock().unwrap().is_empty(), "smbclient ne doit pas être lancé");
+    assert!(
+        rec.0.lock().unwrap().is_empty(),
+        "smbclient ne doit pas être lancé"
+    );
     // Avec une saisie : elle l'emporte et le fichier n'est pas nécessaire.
     let ok = b.list_shares_job(
         "nas".into(),
@@ -336,11 +379,20 @@ fn a_root_only_credentials_file_asks_for_a_typed_login() {
 #[test]
 fn errors_of_the_lister_reach_the_caller() {
     let t = TestPorts::new();
-    for e in [ListError::AccessDenied, ListError::Unreachable, ListError::Timeout] {
+    for e in [
+        ListError::AccessDenied,
+        ListError::Unreachable,
+        ListError::Timeout,
+    ] {
         let rec = Arc::new(Recorder(Mutex::default(), Some(e.clone())));
         let b = backend_with(&t, Ok(vec![]), rec);
         assert_eq!(
-            b.list_shares_job("nas".into(), String::new(), SecretString::from(String::new()), String::new())(),
+            b.list_shares_job(
+                "nas".into(),
+                String::new(),
+                SecretString::from(String::new()),
+                String::new()
+            )(),
             Err(e)
         );
     }
