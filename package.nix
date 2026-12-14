@@ -32,6 +32,9 @@
   e2fsprogs,
   samba,
   mkpasswd,
+  systemd,
+  procps,
+  coreutils,
 }:
 
 let
@@ -52,6 +55,13 @@ let
     GLFOS_CC_MKFS_EXT4 = "${e2fsprogs}/bin/mkfs.ext4";
     GLFOS_CC_SMBPASSWD = "${samba}/bin/smbpasswd";
     GLFOS_CC_MKPASSWD = "${mkpasswd}/bin/mkpasswd";
+    # Panneau Utilisateurs : suppression d'un compte et de son dossier.
+    GLFOS_CC_LOGINCTL = "${systemd}/bin/loginctl";
+    GLFOS_CC_PKILL = "${procps}/bin/pkill";
+    GLFOS_CC_PGREP = "${procps}/bin/pgrep";
+    GLFOS_CC_UMOUNT = "${util-linux}/bin/umount";
+    GLFOS_CC_STAT = "${coreutils}/bin/stat";
+    GLFOS_CC_RM = "${coreutils}/bin/rm";
   };
 
   appId = "org.glfos.ControlCenter";
