@@ -21,4 +21,8 @@ glfos_panels! {
     network_shares => glfos_panel_network_shares, glfos_panel_network_shares_ui;
     #[cfg(feature = "customization")]
     customization => glfos_panel_customization, glfos_panel_customization_ui;
+    #[cfg(feature = "users")]
+    users => glfos_panel_users, glfos_panel_users_ui;
+    #[cfg(feature = "about")]
+    about => glfos_panel_about, glfos_panel_about_ui;
 }

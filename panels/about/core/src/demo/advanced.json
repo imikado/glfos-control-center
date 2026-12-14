@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "gate": ["glf", "advanced", "enable"],
+  "entries": [
+    {
+      "id": "hostname",
+      "label": "Computer name",
+      "type": "text",
+      "status": "available",
+      "activation": "switch",
+      "risk": "low",
+      "persistent": true,
+      "option": ["networking", "hostName"],
+      "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+    }
+  ]
+}
