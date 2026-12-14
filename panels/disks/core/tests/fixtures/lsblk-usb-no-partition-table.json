@@ -1,0 +1,3 @@
+{"blockdevices":[
+{"name":"sdb","path":"/dev/sdb","type":"disk","size":16008609792,"fstype":"ext4","label":"KEY","uuid":"00000000-0000-4000-8000-0000000000c1","mountpoints":[null],"model":"USB-ANON","serial":"SERIAL-ANON-2","rm":true,"ro":false,"pkname":null,"tran":"usb"},
+{"name":"sdc","path":"/dev/sdc","type":"disk","size":1000204886016,"fstype":null,"label":null,"uuid":null,"mountpoints":[null],"model":"EMPTY-ANON","serial":"SERIAL-ANON-3","rm":false,"ro":false,"pkname":null,"tran":"sata"}]}

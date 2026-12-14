@@ -1,0 +1,52 @@
+---
+source: panels/disks/core/tests/generation.rs
+---
+{
+  "panel": "disks",
+  "data_version": 1,
+  "generated": {
+    "disks.nix": {
+      "sha256": "[sha256]",
+      "generator": "glfos-control-center [version]"
+    }
+  },
+  "settings": {
+    "mounts": {
+      "items": [
+        {
+          "device": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000005",
+          "fs_type": "ext4",
+          "mount_point": "/media/cle",
+          "options": [
+            "defaults",
+            "nofail",
+            "x-gvfs-show"
+          ]
+        },
+        {
+          "device": "/dev/disk/by-uuid/00000000-0000-4000-8000-000000000005",
+          "fs_type": "ext4",
+          "mount_point": "/media/cle-bis",
+          "options": [
+            "defaults",
+            "nofail",
+            "x-gvfs-show"
+          ]
+        },
+        {
+          "device": "/dev/disk/by-uuid/0000000000000F03",
+          "fs_type": "ntfs",
+          "mount_point": "/media/windows",
+          "options": [
+            "defaults",
+            "nofail",
+            "x-gvfs-show",
+            "uid=1000",
+            "gid=100",
+            "umask=022"
+          ]
+        }
+      ]
+    }
+  }
+}
