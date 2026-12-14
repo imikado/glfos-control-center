@@ -853,6 +853,7 @@ dependencies = [
  "glfos-nix",
  "glfos-panel-api",
  "glfos-panel-testkit",
+ "proptest",
  "serde",
  "serde_json",
  "thiserror",

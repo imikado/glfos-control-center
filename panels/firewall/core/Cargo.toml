@@ -19,6 +19,7 @@ thiserror.workspace = true
 
 [dev-dependencies]
 glfos-panel-testkit.workspace = true
+proptest = "1"
 
 [lints]
 workspace = true
