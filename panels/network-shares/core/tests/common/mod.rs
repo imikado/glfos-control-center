@@ -67,3 +67,148 @@ pub fn written(files: &[FileOp], suffix: &str) -> Option<String> {
         _ => None,
     })
 }
+
+// ---------------------------------------------------------------------------
+// Système root simulé : vrai dossier temporaire, programmes jamais lancés.
+// ---------------------------------------------------------------------------
+
+use std::cell::RefCell;
+use std::ffi::OsString;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+
+use glfos_panel_api::{ActionError, CommandOutput, RootSystem};
+use glfos_panel_testkit::Sandbox;
+
+/// Un appel de programme enregistré (jamais exécuté).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Call {
+    pub program: PathBuf,
+    pub args: Vec<String>,
+    pub stdin: Option<Vec<u8>>,
+}
+
+/// `RootSystem` qui écrit sous un dossier temporaire (droits réels, vérifiables)
+/// et enregistre les programmes demandés sans les lancer. Ni `smbpasswd` ni
+/// aucun autre programme du système n'est appelé.
+pub struct DirRoot {
+    pub sandbox: Sandbox,
+    pub calls: RefCell<Vec<Call>>,
+    /// Code de sortie rendu pour tout programme.
+    pub status: i32,
+}
+
+impl DirRoot {
+    pub fn new() -> Self {
+        DirRoot {
+            sandbox: Sandbox::new().unwrap(),
+            calls: RefCell::new(Vec::new()),
+            status: 0,
+        }
+    }
+
+    pub fn real(&self, path: &str) -> PathBuf {
+        self.resolve(Path::new(path))
+    }
+
+    pub fn mode(&self, path: &str) -> u32 {
+        std::fs::metadata(self.real(path)).unwrap().permissions().mode() & 0o777
+    }
+
+    pub fn read(&self, path: &str) -> Option<String> {
+        std::fs::read_to_string(self.real(path)).ok()
+    }
+
+    /// Tous les fichiers créés sous la racine, avec leur contenu.
+    pub fn all_files(&self) -> Vec<(PathBuf, String)> {
+        fn walk(dir: &Path, out: &mut Vec<(PathBuf, String)>) {
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let p = entry.unwrap().path();
+                if p.is_dir() {
+                    walk(&p, out);
+                } else {
+                    out.push((p.clone(), std::fs::read_to_string(&p).unwrap_or_default()));
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(self.sandbox.root(), &mut out);
+        out
+    }
+}
+
+impl RootSystem for DirRoot {
+    fn dry_run(&self) -> bool {
+        false
+    }
+
+    fn read_file(&self, path: &Path) -> Result<Option<Vec<u8>>, ActionError> {
+        Ok(std::fs::read(self.resolve(path)).ok())
+    }
+
+    fn write_file(
+        &self,
+        path: &Path,
+        contents: &[u8],
+        mode: u32,
+        _owner: Option<(u32, u32)>,
+    ) -> Result<(), ActionError> {
+        let real = self.resolve(path);
+        let io = |e: std::io::Error| ActionError::Other(e.to_string());
+        if let Some(parent) = real.parent() {
+            std::fs::create_dir_all(parent).map_err(io)?;
+        }
+        std::fs::write(&real, contents).map_err(io)?;
+        std::fs::set_permissions(&real, std::fs::Permissions::from_mode(mode)).map_err(io)
+    }
+
+    fn remove_file(&self, path: &Path) -> Result<(), ActionError> {
+        match std::fs::remove_file(self.resolve(path)) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(ActionError::Other(e.to_string())),
+        }
+    }
+
+    fn create_dir_all(&self, path: &Path, mode: u32) -> Result<(), ActionError> {
+        let real = self.resolve(path);
+        let io = |e: std::io::Error| ActionError::Other(e.to_string());
+        std::fs::create_dir_all(&real).map_err(io)?;
+        std::fs::set_permissions(&real, std::fs::Permissions::from_mode(mode)).map_err(io)
+    }
+
+    fn run(
+        &self,
+        program: &Path,
+        args: &[OsString],
+        stdin: Option<&[u8]>,
+    ) -> Result<CommandOutput, ActionError> {
+        self.calls.borrow_mut().push(Call {
+            program: program.to_path_buf(),
+            args: args
+                .iter()
+                .map(|a| a.to_string_lossy().into_owned())
+                .collect(),
+            stdin: stdin.map(<[u8]>::to_vec),
+        });
+        Ok(CommandOutput {
+            status: Some(self.status),
+            stdout: Vec::new(),
+            stderr: b"fake".to_vec(),
+        })
+    }
+
+    fn resolve(&self, path: &Path) -> PathBuf {
+        self.sandbox
+            .root()
+            .join(path.strip_prefix("/").unwrap_or(path))
+    }
+}
+
+impl DirRoot {
+    /// Pose un fichier dans le système simulé (préparation d'un test).
+    pub fn write_file_for_test(&self, path: &str, content: &str) {
+        self.write_file(Path::new(path), content.as_bytes(), 0o644, None)
+            .unwrap();
+    }
+}
