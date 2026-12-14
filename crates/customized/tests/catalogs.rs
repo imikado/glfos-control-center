@@ -1,6 +1,13 @@
 //! Parité : catalogue `catalog.json` (domain/catalog.rs, 5 tests) et catalogue
 //! avancé `advanced.json` (domain/advanced.rs, 11 tests) de glf-customizer,
 //! sur les catalogues du corpus (`tests/corpus/customizer-catalog/`).
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::disallowed_methods,
+    clippy::disallowed_types
+)]
 
 mod common;
 
@@ -77,7 +84,10 @@ fn apps_by_section_keeps_declared_order_and_unsectioned_first_in_the_real_catalo
     let layout = gaming.apps_by_section();
     // Les applications sans section d'abord, puis chaque section dans l'ordre déclaré.
     assert!(layout[0].0.is_none() || !gaming.sections.is_empty());
-    let labels: Vec<_> = layout.iter().filter_map(|(h, _)| h.map(|l| l.msgid())).collect();
+    let labels: Vec<_> = layout
+        .iter()
+        .filter_map(|(h, _)| h.map(|l| l.msgid()))
+        .collect();
     let declared: Vec<_> = gaming.sections.iter().map(|s| s.label.msgid()).collect();
     let in_declared_order: Vec<_> = declared.iter().filter(|d| labels.contains(d)).collect();
     assert_eq!(labels.iter().collect::<Vec<_>>(), in_declared_order);
@@ -120,8 +130,7 @@ fn a_broken_catalog_is_an_error_not_an_empty_catalog() {
 
 #[test]
 fn contract_catalog_is_read_in_order() {
-    let (c, skipped) =
-        AdvancedCatalog::parse(&corpus("customizer-catalog/advanced.json")).unwrap();
+    let (c, skipped) = AdvancedCatalog::parse(&corpus("customizer-catalog/advanced.json")).unwrap();
     assert!(skipped.is_empty(), "{skipped:?}");
     let ids: Vec<_> = c.entries.iter().map(|e| e.id.as_str()).collect();
     assert_eq!(
@@ -155,7 +164,10 @@ fn contract_persistent_entries_are_read() {
     assert_eq!(text.option_path(), "networking.hostName");
     let (_, accounts) = c.accounts_entry().unwrap();
     assert!(accounts.has_group("video"));
-    assert!(!accounts.has_group("wheel"), "wheel n'est pas dans la liste fermée");
+    assert!(
+        !accounts.has_group("wheel"),
+        "wheel n'est pas dans la liste fermée"
+    );
     // Sans entrée de comptes : le catalogue l'admet.
     assert!(advanced().accounts_entry().is_none());
 }
@@ -195,9 +207,15 @@ fn invalid_catalog_hides_the_mode() {
 fn persistent_entries_are_written_whatever_the_checkbox() {
     let c = advanced();
     for mode in [Some(true), Some(false)] {
-        let a = c.assignments(&sel(mode, &[("plymouth-theme", "rising"), ("update-level", "fast")]));
+        let a = c.assignments(&sel(
+            mode,
+            &[("plymouth-theme", "rising"), ("update-level", "fast")],
+        ));
         let paths: Vec<_> = a.iter().map(|(p, _)| p.as_str()).collect();
-        assert!(paths.contains(&"glf.boot.plymouth.theme"), "{mode:?}: {paths:?}");
+        assert!(
+            paths.contains(&"glf.boot.plymouth.theme"),
+            "{mode:?}: {paths:?}"
+        );
         assert_eq!(
             paths.contains(&"glf.update.level"),
             mode == Some(true),
@@ -210,10 +228,15 @@ fn persistent_entries_are_written_whatever_the_checkbox() {
 fn region_assignments_follow_the_checkbox() {
     let c = advanced();
     // Case jamais connue : rien.
-    assert!(c.assignments(&sel(None, &[("update-level", "fast")])).is_empty());
+    assert!(c
+        .assignments(&sel(None, &[("update-level", "fast")]))
+        .is_empty());
     // Décochée : la porte seule (les valeurs dorment dans l'état durable).
     let off = c.assignments(&sel(Some(false), &[("update-level", "discreet")]));
-    assert_eq!(off, vec![("glf.advanced.enable".to_owned(), "false".to_owned())]);
+    assert_eq!(
+        off,
+        vec![("glf.advanced.enable".to_owned(), "false".to_owned())]
+    );
     // Cochée : porte puis valeurs, dans l'ordre du catalogue.
     let on = c.assignments(&sel(
         Some(true),
@@ -224,7 +247,10 @@ fn region_assignments_follow_the_checkbox() {
         vec![
             ("glf.advanced.enable".to_owned(), "true".to_owned()),
             ("glf.update.level".to_owned(), "\"discreet\"".to_owned()),
-            ("glf.boot.plymouth.theme".to_owned(), "\"rising\"".to_owned()),
+            (
+                "glf.boot.plymouth.theme".to_owned(),
+                "\"rising\"".to_owned()
+            ),
         ]
     );
 }
@@ -240,7 +266,10 @@ fn writer_never_receives_a_value_outside_the_choices() {
             ("not-an-entry", "x"),
         ],
     ));
-    assert_eq!(a, vec![("glf.advanced.enable".to_owned(), "true".to_owned())]);
+    assert_eq!(
+        a,
+        vec![("glf.advanced.enable".to_owned(), "true".to_owned())]
+    );
     assert!(!c.accepts("update-level", "slow"));
     assert!(c.accepts("update-level", "balanced"));
     assert!(!c.accepts("hostname", "Glf-Host"));
@@ -256,7 +285,18 @@ fn text_entry_is_validated_with_the_catalog_pattern() {
         ok,
         Some(("networking.hostName".to_owned(), "glf-laptop".to_owned()))
     );
-    for bad in ["", "-a", "a-", "A", "a_b", "a b", "a\"b", &"a".repeat(64), "a\nb", "${x}"] {
+    for bad in [
+        "",
+        "-a",
+        "a-",
+        "A",
+        "a_b",
+        "a b",
+        "a\"b",
+        &"a".repeat(64),
+        "a\nb",
+        "${x}",
+    ] {
         assert_eq!(
             c.text_assignment(&sel(Some(true), &[("hostname", bad)])),
             None,
@@ -277,18 +317,33 @@ fn startup_animation_stays_written_and_requires_a_restart() {
 #[test]
 fn boot_is_required_only_by_a_changed_boot_entry() {
     let c = advanced();
-    let base = sel(Some(true), &[("plymouth-theme", "rising"), ("update-level", "fast")]);
+    let base = sel(
+        Some(true),
+        &[("plymouth-theme", "rising"), ("update-level", "fast")],
+    );
     // Identique : jamais de redémarrage.
     assert!(!c.boot_required(&base, &base.clone()));
     // Entrée `switch` modifiée : pas de redémarrage.
-    let other = sel(Some(true), &[("plymouth-theme", "rising"), ("update-level", "discreet")]);
+    let other = sel(
+        Some(true),
+        &[("plymouth-theme", "rising"), ("update-level", "discreet")],
+    );
     assert!(!c.boot_required(&base, &other));
     // Entrée `boot` modifiée : redémarrage.
-    let theme = sel(Some(true), &[("plymouth-theme", "pulsar"), ("update-level", "fast")]);
+    let theme = sel(
+        Some(true),
+        &[("plymouth-theme", "pulsar"), ("update-level", "fast")],
+    );
     assert!(c.boot_required(&base, &theme));
     // Valeur par défaut équivalente à une valeur absente : pas de changement.
     let implicit = sel(Some(true), &[("update-level", "fast")]);
-    let explicit = sel(Some(true), &[("update-level", "fast"), ("plymouth-theme", "star-chase-halo")]);
+    let explicit = sel(
+        Some(true),
+        &[
+            ("update-level", "fast"),
+            ("plymouth-theme", "star-chase-halo"),
+        ],
+    );
     assert!(!c.boot_required(&implicit, &explicit));
 }
 

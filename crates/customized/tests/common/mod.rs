@@ -31,7 +31,8 @@ pub fn corpus_names(dir: &str, extension: &str) -> Vec<String> {
         .unwrap()
         .filter_map(|e| {
             let name = e.unwrap().file_name().into_string().unwrap();
-            name.strip_suffix(&format!(".{extension}")).map(str::to_owned)
+            name.strip_suffix(&format!(".{extension}"))
+                .map(str::to_owned)
         })
         .collect();
     names.sort();
@@ -59,20 +60,21 @@ pub fn advanced_with_accounts() -> AdvancedCatalog {
 
 /// `State` sous la forme JSON des fichiers `expected/legacy/…/parse-*`.
 pub fn state_json(state: &State) -> Value {
-    let accounts = |m: &std::collections::BTreeMap<String, glfos_customized::accounts::ManagedAccount>| {
-        let mut out = serde_json::Map::new();
-        for (name, a) in m {
-            out.insert(
-                name.clone(),
-                json!({
-                    "admin": a.admin,
-                    "description": a.description,
-                    "groups": a.groups.iter().collect::<Vec<_>>(),
-                }),
-            );
-        }
-        Value::Object(out)
-    };
+    let accounts =
+        |m: &std::collections::BTreeMap<String, glfos_customized::accounts::ManagedAccount>| {
+            let mut out = serde_json::Map::new();
+            for (name, a) in m {
+                out.insert(
+                    name.clone(),
+                    json!({
+                        "admin": a.admin,
+                        "description": a.description,
+                        "groups": a.groups.iter().collect::<Vec<_>>(),
+                    }),
+                );
+            }
+            Value::Object(out)
+        };
     json!({
         "profile": state.profile,
         "desktop": state.desktop,

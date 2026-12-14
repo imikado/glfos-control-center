@@ -1,0 +1,15 @@
+---
+source: panels/customization/core/tests/behaviour.rs
+---
+# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.
+{
+  format = "glf-customizer-state-v1";
+  profile = "mini";
+  desktop = "plasma";
+  overrides = {
+    "internet.apps.firefox.enable" = true;
+    "internet.apps.freetube.enable" = false;
+    "internet.apps.thunderbird.enable" = false;
+    "internet.apps.transmission.enable" = false;
+  };
+}

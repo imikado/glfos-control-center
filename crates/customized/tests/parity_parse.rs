@@ -3,6 +3,13 @@
 //! `tests/corpus/expected/legacy/glf-customizer/` (TEST-00).
 //! Lignes de `TEST_PARITY.md` : `glf-customizer/parse-customized/*.json` (7),
 //! `glf-customizer/parse-state/*.json` (6).
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::disallowed_methods,
+    clippy::disallowed_types
+)]
 
 mod common;
 

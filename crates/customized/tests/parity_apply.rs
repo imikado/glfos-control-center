@@ -9,6 +9,13 @@
 //! ici on part de l'état final de l'ancienne application et on vérifie le texte.
 //! Écarts voulus (README de la crate) : `no-markers-replaced` et
 //! `hand-edited-region-preserved-outside` ont leur test dédié dans `legacy_bugs.rs`.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::disallowed_methods,
+    clippy::disallowed_types
+)]
 
 mod common;
 
@@ -61,7 +68,10 @@ fn write_customized(
             .and_then(region_hostname)
             .map(|name| (HOSTNAME_OPTION.to_owned(), name)),
     };
-    let body = persistent_body(hostname.as_ref().map(|(p, v)| (p.as_str(), v.as_str())), &accounts);
+    let body = persistent_body(
+        hostname.as_ref().map(|(p, v)| (p.as_str(), v.as_str())),
+        &accounts,
+    );
     write_persistent(&mid, body.as_deref())
 }
 
@@ -84,9 +94,7 @@ fn successful_scenarios_write_the_same_bytes_as_glf_customizer() {
         let scenario = corpus_json(&format!("{SCENARIOS}/{name}.json"));
         let legacy = corpus_json(&format!("{LEGACY}/{name}.json"));
         assert_eq!(legacy["exit_code"], 0, "{name}");
-        let existing = scenario["customized"]
-            .as_str()
-            .map(|p| corpus(p));
+        let existing = scenario["customized"].as_str().map(corpus);
         let catalog = scenario["advanced"]
             .as_str()
             .map(|p| AdvancedCatalog::parse(&corpus(p)).unwrap().0);
@@ -94,7 +102,11 @@ fn successful_scenarios_write_the_same_bytes_as_glf_customizer() {
         // Fichier d'état : l'état final de l'ancienne application se relit et se réécrit à l'octet près.
         let state_nix = legacy["state_nix"].as_str().unwrap();
         let final_state = parse_state(state_nix).unwrap_or_else(|e| panic!("{name}: {e}"));
-        assert_eq!(render_state(&final_state), state_nix, "{name} : état durable");
+        assert_eq!(
+            render_state(&final_state),
+            state_nix,
+            "{name} : état durable"
+        );
 
         let expected_nix = legacy["customized_nix"].as_str().unwrap();
         let region_state = parse_customized(expected_nix, catalog.as_ref());
@@ -104,12 +116,8 @@ fn successful_scenarios_write_the_same_bytes_as_glf_customizer() {
             &region_state,
             catalog.as_ref(),
         )
-            .unwrap_or_else(|e| panic!("{name}: {e}"));
-        assert_eq!(
-            written,
-            expected_nix,
-            "{name} : customized.nix"
-        );
+        .unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!(written, expected_nix, "{name} : customized.nix");
         assert_parses(&written);
     }
 }
@@ -181,7 +189,10 @@ fn refused_scenarios_are_refused_before_anything_is_written() {
 #[test]
 fn the_two_scenarios_with_a_deliberate_difference_are_listed() {
     // Garde-fou : tout scénario du corpus est soit identique, soit refusé, soit un écart documenté.
-    let documented = ["no-markers-replaced", "hand-edited-region-preserved-outside"];
+    let documented = [
+        "no-markers-replaced",
+        "hand-edited-region-preserved-outside",
+    ];
     let refused = [
         "future-state-refused",
         "hostname-invalid-refused",
@@ -190,7 +201,12 @@ fn the_two_scenarios_with_a_deliberate_difference_are_listed() {
         "unknown-profile-refused",
     ];
     let mut all: Vec<String> = SAME_BYTES.iter().map(|s| (*s).to_owned()).collect();
-    all.extend(documented.iter().chain(refused.iter()).map(|s| (*s).to_owned()));
+    all.extend(
+        documented
+            .iter()
+            .chain(refused.iter())
+            .map(|s| (*s).to_owned()),
+    );
     all.sort();
     assert_eq!(all, corpus_names(LEGACY, "json"));
 }

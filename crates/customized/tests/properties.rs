@@ -1,5 +1,12 @@
 //! Propriétés (`proptest`) : écriture de `customized.nix`, fusion des régions
 //! de plusieurs panneaux, état durable, comptes.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::disallowed_methods,
+    clippy::disallowed_types
+)]
 
 mod common;
 
@@ -9,7 +16,9 @@ use common::*;
 use glfos_customized::accounts::{
     is_account_name, is_description, is_hostname, is_reserved, Accounts, ManagedAccount,
 };
-use glfos_customized::state::{parse_customized, parse_state, render_state, State, HOSTNAME_OPTION};
+use glfos_customized::state::{
+    parse_customized, parse_state, render_state, State, HOSTNAME_OPTION,
+};
 use glfos_customized::writer::{
     analyze, parse_account_line, persistent_body, plan_managed, plan_persistent, AccountLine,
     ManagedInput,

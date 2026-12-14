@@ -5,6 +5,13 @@
 //! 2. une région à côté de réglages faits à la main donne un module valide ;
 //! 3. un module qui définit `config` lui-même est refusé ;
 //! 4. fins de ligne CRLF et absence de fin de ligne finale conservées à l'octet.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::disallowed_methods,
+    clippy::disallowed_types
+)]
 
 mod common;
 
@@ -66,7 +73,7 @@ fn the_region_is_read_back_from_a_file_that_had_no_markers() {
     let state = parse_customized(&out, None);
     assert_eq!(state.profile.as_deref(), Some("studio"));
     assert_eq!(state.desktop.as_deref(), Some("plasma"));
-    assert_eq!(state.overrides["gaming.enable"], true);
+    assert!(state.overrides["gaming.enable"]);
 }
 
 // ---------- 2. région à côté de réglages faits à la main ----------
@@ -83,7 +90,10 @@ fn a_region_next_to_hand_written_settings_is_a_valid_module() {
     assert!(out.contains("imports = [ ./my-extra.nix ];"));
     let a = analyze(&out).unwrap();
     assert_eq!(a.style(), Style::Flat);
-    assert!(!a.foreign_config, "aucun `config =` ne doit apparaître à côté d'autres réglages");
+    assert!(
+        !a.foreign_config,
+        "aucun `config =` ne doit apparaître à côté d'autres réglages"
+    );
 }
 
 #[test]
@@ -105,7 +115,14 @@ fn the_classic_form_is_kept_when_the_module_has_no_other_settings() {
         let a = analyze(text).unwrap();
         assert_eq!(a.style(), Style::Classic, "{text}");
     }
-    let out = write_managed(Some("{ lib, options, ... }:\n{\n}\n"), "mini", "gnome", &[], &[]).unwrap();
+    let out = write_managed(
+        Some("{ lib, options, ... }:\n{\n}\n"),
+        "mini",
+        "gnome",
+        &[],
+        &[],
+    )
+    .unwrap();
     assert!(out.contains("config = lib.mkMerge ["));
     assert_nix_valid(&out);
 }
@@ -243,7 +260,10 @@ fn a_region_edit_touches_only_the_region_bytes() {
     };
     assert_eq!(*region, MANAGED_REGION);
     let out = edit.apply(Some(CRLF)).unwrap();
-    assert_eq!(outside_regions(&out).as_bytes(), outside_regions(CRLF).as_bytes());
+    assert_eq!(
+        outside_regions(&out).as_bytes(),
+        outside_regions(CRLF).as_bytes()
+    );
 }
 
 #[test]
@@ -265,7 +285,10 @@ fn a_persistent_region_edit_is_an_edit_region() {
     let edit = plan_persistent(Some(&with), Some(&body2)).unwrap().unwrap();
     assert!(matches!(edit, Edit::Region { region, .. } if region == PERSISTENT_REGION));
     let out = edit.apply(Some(&with)).unwrap();
-    assert_eq!(outside_regions(&out).as_bytes(), outside_regions(&with).as_bytes());
+    assert_eq!(
+        outside_regions(&out).as_bytes(),
+        outside_regions(&with).as_bytes()
+    );
     assert_eq!(
         glfos_customized::state::region_hostname(&out).as_deref(),
         Some("b")
@@ -290,8 +313,11 @@ fn every_corpus_customized_file_survives_a_rewrite_outside_its_regions() {
         let state = parse_customized(&text, None);
         let profile = state.profile.clone().unwrap_or_else(|| "mini".into());
         let desktop = state.desktop.clone().unwrap_or_else(|| "gnome".into());
-        let overrides: Vec<(String, bool)> =
-            state.overrides.iter().map(|(k, v)| (k.clone(), *v)).collect();
+        let overrides: Vec<(String, bool)> = state
+            .overrides
+            .iter()
+            .map(|(k, v)| (k.clone(), *v))
+            .collect();
         match write_managed(Some(&text), &profile, &desktop, &overrides, &[]) {
             Ok(out) => {
                 assert_eq!(
@@ -316,5 +342,8 @@ fn a_plain_attrset_module_gains_the_arguments_the_region_needs() {
     assert_parses(&out);
     let uses_lib = out.contains("lib.");
     let has_args = out.trim_start().starts_with("{ ") && out.contains("}:");
-    assert!(!uses_lib || has_args, "`lib` utilisé sans être déclaré :\n{out}");
+    assert!(
+        !uses_lib || has_args,
+        "`lib` utilisé sans être déclaré :\n{out}"
+    );
 }

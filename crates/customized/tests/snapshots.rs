@@ -1,5 +1,12 @@
 //! Snapshots `insta` du texte écrit par la crate, sur un jeu d'entrées
 //! représentatif. Chaque snapshot est aussi vérifié par `nix-instantiate --parse`.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::disallowed_methods,
+    clippy::disallowed_types
+)]
 
 mod common;
 
@@ -100,7 +107,10 @@ fn flat_form_next_to_hand_settings() {
         advanced: &[],
     };
     snap("managed-body-flat", &managed_body(&input, Style::Flat));
-    snap("managed-body-classic", &managed_body(&input, Style::Classic));
+    snap(
+        "managed-body-classic",
+        &managed_body(&input, Style::Classic),
+    );
 }
 
 #[test]
@@ -108,8 +118,14 @@ fn existing_files_after_a_rewrite() {
     let hand = corpus("customized/hand-edited-outside-region-foreign-imports.nix");
     check(
         "hand-edited-rewritten",
-        &write_managed(Some(&hand), "studio", "gnome", &overrides(&[("gaming.enable", true)]), &[])
-            .unwrap(),
+        &write_managed(
+            Some(&hand),
+            "studio",
+            "gnome",
+            &overrides(&[("gaming.enable", true)]),
+            &[],
+        )
+        .unwrap(),
     );
     let none = corpus("customized/no-markers.nix");
     // Le doublon `glf.profile` du fichier d'origine est le sujet de BUG-TEST-13-001 :
