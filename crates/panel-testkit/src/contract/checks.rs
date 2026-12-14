@@ -6,6 +6,7 @@ use glfos_core::entity::{
     decode_helper_input, encode_helper_input, ApplyPlan, ApplyRequest, HelperCommand, PanelPlan,
     PlanLimits,
 };
+use glfos_core::usecase::Whitelist;
 use glfos_panel_api::secrecy::{ExposeSecret, SecretString};
 use glfos_panel_api::{
     Contribution, FileOp, Fingerprint, PanelBackend, PanelError, SecretStore, GLF_APPS_DIR,
@@ -15,7 +16,7 @@ use super::session::{load, Observation, Session};
 use super::{Check, ContractSuite, CANARY_SECRET};
 use crate::apply::apply_ops;
 use crate::ports::TestPorts;
-use crate::tree::{hand_edit, NixosTree, DEFAULT_NIX};
+use crate::tree::{hand_edit, NixosTree};
 
 /// Fin anticipée d'une vérification.
 pub(super) enum Stop {
@@ -598,51 +599,13 @@ impl<B: PanelBackend> ContractSuite<B> {
         Ok(())
     }
 
-    /// Règle de liste blanche d'une opération (fichiers gérés, anciens
-    /// fichiers, import d'un ancien fichier dans `customConfig/default.nix`).
+    /// Règle de liste blanche d'une opération : celle du cœur
+    /// (`glfos_core::usecase::Whitelist`, tirée du descripteur), seule source
+    /// de vérité (BUG-TEST-13-003).
     fn op_allowed(&self, op: &FileOp, migration: bool) -> Result<(), String> {
-        let managed = self.managed();
-        let legacy = self.descriptor.legacy_files;
-        let path = op.path().as_str();
-        let is_managed = managed.iter().any(|m| m == path);
-        let is_legacy = legacy.contains(&path);
-        match op {
-            FileOp::Write { .. } if is_managed => Ok(()),
-            FileOp::Write { .. } => Err(format!(
-                "writes {path}, which is not in managed_files {:?}",
-                self.descriptor.managed_files
-            )),
-            FileOp::Delete { .. } | FileOp::EditRegion { .. } | FileOp::RemoveBlock { .. }
-                if is_managed || is_legacy =>
-            {
-                Ok(())
-            }
-            FileOp::RemoveImport { import, .. } if path == DEFAULT_NIX || is_legacy => {
-                let dir = path.rsplit_once('/').map(|(d, _)| d).unwrap_or("");
-                let target = import.trim_start_matches("./");
-                let resolved = if dir.is_empty() {
-                    target.to_owned()
-                } else {
-                    format!("{dir}/{target}")
-                };
-                if legacy.contains(&resolved.as_str()) {
-                    Ok(())
-                } else {
-                    Err(format!(
-                        "removes import {import} from {path}, but {resolved} is not in legacy_files {legacy:?}"
-                    ))
-                }
-            }
-            FileOp::AddImport { import, .. } => Err(format!(
-                "adds import {import} to {path}: the ./GLF-Apps wiring belongs to the pipeline, not to a panel"
-            )),
-            other => Err(format!(
-                "{} {path}: not in managed_files {:?} nor legacy_files {legacy:?}{}",
-                other.kind(),
-                self.descriptor.managed_files,
-                if migration { " (migration)" } else { "" }
-            )),
-        }
+        Whitelist::new(&[self.descriptor])
+            .check_panel(self.descriptor.id, op)
+            .map_err(|e| format!("{e}{}", if migration { " (migration)" } else { "" }))
     }
 
     fn managed_files(&self) -> Res {
@@ -658,6 +621,7 @@ impl<B: PanelBackend> ContractSuite<B> {
                 .files
                 .iter()
                 .filter(|op| matches!(op, FileOp::Write { .. }))
+                .filter(|op| op.path().is_under(GLF_APPS_DIR))
                 .map(|op| op.path().to_string())
                 .collect();
             if !written.is_empty() {
