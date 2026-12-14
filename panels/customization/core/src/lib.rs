@@ -341,7 +341,7 @@ impl PanelBackend for CustomizationBackend {
 
     fn contribution(&self) -> Result<Contribution, PanelError> {
         let ready = match &self.state {
-            State::NotLoaded | State::Hidden(_) => return Err(PanelError::NotLoaded),
+            State::NotLoaded | State::Hidden(_) => return Ok(Contribution::empty()),
             State::Degraded(issues) => return Err(PanelError::Degraded(issues.clone())),
             State::Ready(ready) => ready,
         };
