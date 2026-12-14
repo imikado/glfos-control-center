@@ -1,0 +1,10 @@
+Disk|photos|Photos du NAS
+Disk|Musique é|Médiathèque
+Disk|Vidéos à voir|
+Disk|IPC$|
+IPC|IPC$|IPC Service (nas server)
+Disk|admin$|Remote Admin
+Disk|photos|doublon
+Printer|HP-Laser|Imprimante
+Server|NAS|nas server
+Workgroup|WORKGROUP|NAS
