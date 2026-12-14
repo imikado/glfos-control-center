@@ -345,6 +345,8 @@ fn settings_added_by_hand_are_kept_in_a_valid_module() {
 
 #[test]
 fn a_no_markers_file_is_completed_not_replaced() {
+    // Le corpus règle déjà `glf.profile` hors région : refusé, la clé est nommée
+    // (BUG-TEST-13-001), le fichier n'est pas touché.
     let no_markers = corpus!("customized/no-markers.nix");
     let mut backend = loaded_from(&Files {
         customized: Some(no_markers),
@@ -352,8 +354,17 @@ fn a_no_markers_file_is_completed_not_replaced() {
         ..Files::default()
     });
     backend.features_mut().desktop.select("plasma");
+    let errors = backend.validate().unwrap_err();
+    assert!(format!("{errors:?}").contains("glf.profile"));
+    // Sans réglage qui recoupe la région : complété, le reste est conservé.
+    let mut backend = loaded_from(&Files {
+        customized: Some("{ lib, ... }:\n{\n  services.flatpak.enable = true;\n}\n"),
+        state: None,
+        ..Files::default()
+    });
+    backend.features_mut().desktop.select("plasma");
     let customized = written(&backend.contribution().unwrap(), "customized.nix");
-    assert!(customized.contains("glf.features.gaming.enable = lib.mkForce false;\n"));
+    assert!(customized.contains("services.flatpak.enable = true;\n"));
     assert!(customized.contains(">>> glf-customizer managed >>>"));
 }
 
