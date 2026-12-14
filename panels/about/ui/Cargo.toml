@@ -1,6 +1,6 @@
 [package]
 name = "glfos-panel-about-ui"
-description = "GLF OS Control Center: about panel, GTK pages"
+description = "GLF OS Control Center: About panel, GTK pages"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,8 +11,14 @@ publish.workspace = true
 
 [dependencies]
 glfos-panel-about.workspace = true
+glfos-core.workspace = true
 glfos-panel-api.workspace = true
 glfos-panel-view.workspace = true
+glfos-ui-kit.workspace = true
+glfos-customized.workspace = true
+gtk.workspace = true
+adw.workspace = true
+gettext-rs.workspace = true
 
 [lints]
 workspace = true
