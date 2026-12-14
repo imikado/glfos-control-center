@@ -72,7 +72,6 @@ fn applicable_checks_pass() {
 /// `usecase::whitelist` ; `managed_files` reste vide). Le contrat doit
 /// admettre les régions partagées.
 #[test]
-#[ignore = "BUG-TEST-13-003"]
 fn managed_files_check_accepts_the_shared_files() {
     suite().run(Check::ManagedFiles);
 }
