@@ -139,9 +139,24 @@ pub fn pre_evaluate(
         log.log(&format!(
             "evaluating nixosConfigurations.\"{configuration}\" on a copy of /etc/nixos"
         ));
-        ctx.ports
-            .nix
-            .toplevel_drv_path(&dir, &configuration)
+        // Cache de nix isolé : l'état de `/root/.cache/nix` (SQLite abîmé par une
+        // coupure) n'influence ni la sécurité ni la fiabilité (BUG-TEST-20-003).
+        let isolated;
+        let nix: &dyn glfos_core::contract::NixEvaluator = match &ctx.settings.nix_tools {
+            Some(tools) => {
+                use std::os::unix::fs::DirBuilderExt;
+                let cache = work.path().join("xdg-cache");
+                std::fs::DirBuilder::new()
+                    .mode(0o700)
+                    .create(&cache)
+                    .map_err(|e| Outcome::internal(format!("{}: {e}", cache.display())))?;
+                isolated = glfos_system::nix_eval::NixCli::with_tools(tools.clone())
+                    .env("XDG_CACHE_HOME", &cache);
+                &isolated
+            }
+            None => &*ctx.ports.nix,
+        };
+        nix.toplevel_drv_path(&dir, &configuration)
             .map(|drv| log.log(&format!("evaluation succeeded: {drv}")))
             .map_err(|e| failed(e.to_string()))
     })();
