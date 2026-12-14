@@ -1,0 +1,370 @@
+//! Tests internes du panneau : contrat de `PanelBackend` (§4.3), sans E/S,
+//! sur le corpus de `tests/corpus/` (catalogues et fichiers réels anonymisés).
+
+use super::*;
+use glfos_core::SystemPaths;
+use glfos_panel_api::{ExpectedFile, FileOp, RebuildMode};
+
+macro_rules! corpus {
+    ($path:literal) => {
+        include_str!(concat!("../../../../tests/corpus/", $path))
+    };
+}
+
+const CATALOG: &str = corpus!("customizer-catalog/catalog.json");
+const ADVANCED: &str = corpus!("customizer-catalog/advanced-without-accounts.json");
+const FLAKE: &str = corpus!("flake/glfos-schema2-main.nix");
+const CUSTOMIZED: &str = corpus!("customized/glf-customizer-0.3-real-advanced.nix");
+const STATE: &str = corpus!("customizer-state/v1-real-advanced.nix");
+
+fn ports(mode: RunMode) -> Ports {
+    let mut ports = Ports::unimplemented(SystemPaths::under_root("/nonexistent"));
+    ports.mode = mode;
+    ports
+}
+
+/// Fichiers lus : `None` = absent.
+struct Files<'a> {
+    catalog: Option<&'a str>,
+    advanced: Option<&'a str>,
+    customized: Option<&'a str>,
+    state: Option<&'a str>,
+    flake: Option<&'a str>,
+}
+
+impl Default for Files<'static> {
+    fn default() -> Self {
+        Files {
+            catalog: Some(CATALOG),
+            advanced: Some(ADVANCED),
+            customized: Some(CUSTOMIZED),
+            state: Some(STATE),
+            flake: Some(FLAKE),
+        }
+    }
+}
+
+fn snapshot(files: &Files<'_>) -> Snapshot {
+    let mut s = files::demo_snapshot(&SystemPaths::under_root("/nonexistent")).unwrap();
+    let set = |file: &mut files::ReadFile, content: Option<&str>| {
+        file.content = content.map(|c| c.as_bytes().to_vec());
+        file.expected = ExpectedFile::from_content(file.content.as_deref());
+    };
+    set(&mut s.customized, files.customized);
+    set(&mut s.state, files.state);
+    set(&mut s.flake, files.flake);
+    s.catalog.content = files.catalog.map(|c| c.as_bytes().to_vec());
+    s.advanced.content = files.advanced.map(|c| c.as_bytes().to_vec());
+    s
+}
+
+fn loaded_from(files: &Files<'_>) -> Backend {
+    let mut backend = backend(&ports(RunMode::System));
+    backend.on_loaded(Loaded::new(snapshot(files))).unwrap();
+    backend
+}
+
+fn loaded() -> Backend {
+    loaded_from(&Files::default())
+}
+
+fn region_body(contribution: &Contribution) -> String {
+    contribution
+        .files
+        .iter()
+        .find_map(|op| match op {
+            FileOp::EditRegion { content, .. } => Some(content.clone()),
+            _ => None,
+        })
+        .unwrap()
+}
+
+fn written(contribution: &Contribution, name: &str) -> String {
+    contribution
+        .files
+        .iter()
+        .find_map(|op| match op {
+            FileOp::Write { path, content, .. } if path.as_str() == name => Some(content.clone()),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("no write of {name}"))
+}
+
+#[test]
+fn descriptor_is_valid_and_manages_no_glf_apps_file() {
+    DESCRIPTOR.check().unwrap();
+    assert_eq!(descriptor().id, "customization");
+    assert!(DESCRIPTOR.managed_files.is_empty());
+    assert!(privileged_handler().is_none());
+}
+
+#[test]
+fn not_loaded_refuses_to_contribute() {
+    let backend = backend(&ports(RunMode::System));
+    assert!(!backend.has_pending_changes());
+    assert_eq!(backend.contribution().unwrap_err(), PanelError::NotLoaded);
+}
+
+#[test]
+fn demo_data_loads_and_has_nothing_to_apply() {
+    let mut backend = backend(&ports(RunMode::Demo));
+    let data = backend.load_job()().unwrap();
+    backend.on_loaded(data).unwrap();
+    assert_eq!(backend.availability(), Availability::Available);
+    assert!(!backend.has_pending_changes());
+    assert!(backend.contribution().unwrap().is_empty());
+    assert_eq!(backend.features().profile.choice().current(), "standard");
+    assert!(backend.features().advanced.choices().available());
+}
+
+#[test]
+fn the_real_corpus_loads_with_its_stored_choices() {
+    let backend = loaded();
+    assert_eq!(backend.availability(), Availability::Available);
+    assert!(!backend.has_pending_changes());
+    let f = backend.features();
+    assert_eq!(f.profile.choice().current(), "mini");
+    assert_eq!(f.desktop.choice().current(), "gnome");
+    assert_eq!(f.channel.choice().current(), Some("main"));
+    assert_eq!(f.advanced.choices().mode(), Some(true));
+    assert_eq!(
+        f.advanced.choices().choice("plymouth-theme"),
+        Some("rising")
+    );
+    for feature in f.all() {
+        assert!(!feature.has_pending_changes(), "{}", feature.name());
+        assert!(feature.validate().is_empty(), "{}", feature.name());
+    }
+}
+
+#[test]
+fn an_application_change_edits_the_managed_region_and_the_state() {
+    let mut backend = loaded();
+    backend.features_mut().modules.set_group("gaming", true);
+    assert!(backend.has_pending_changes());
+    assert!(!backend.pending_summary().is_empty());
+    let contribution = backend.contribution().unwrap();
+    assert_eq!(contribution.rebuild, RebuildMode::Switch);
+    let body = region_body(&contribution);
+    assert!(body.contains("glf.features.gaming.enable = lib.mkForce true;"));
+    // Le mode avancé connu est réécrit tel quel.
+    assert!(body.contains("glf.boot.plymouth.theme = lib.mkForce \"rising\";"));
+    let state = written(&contribution, "glf-customizer-state.nix");
+    assert!(state.contains("format = \"glf-customizer-state-v1\";"));
+    assert!(state.contains("\"mode\" = true;"));
+}
+
+#[test]
+fn desktop_and_channel_changes_need_a_boot_rebuild() {
+    let mut backend = loaded();
+    assert!(backend.features_mut().desktop.select("plasma"));
+    assert_eq!(backend.contribution().unwrap().rebuild, RebuildMode::Boot);
+    backend.discard();
+    assert!(!backend.has_pending_changes());
+
+    assert!(backend.features_mut().channel.select("testing"));
+    let contribution = backend.contribution().unwrap();
+    assert_eq!(contribution.rebuild, RebuildMode::Boot);
+    // Seul le flake change : pas de réécriture de customized.nix.
+    assert_eq!(contribution.files.len(), 1);
+    let flake = written(&contribution, "flake.nix");
+    assert!(flake.contains("ref=testing"));
+    assert!(flake.starts_with("# GLF-FLAKE-SCHEMA: 2"));
+}
+
+#[test]
+fn a_boot_entry_of_the_advanced_mode_needs_a_boot_rebuild() {
+    let mut backend = loaded();
+    assert!(backend
+        .features_mut()
+        .advanced
+        .set_value("update-level", "balanced"));
+    assert_eq!(backend.contribution().unwrap().rebuild, RebuildMode::Switch);
+    assert!(backend
+        .features_mut()
+        .advanced
+        .set_value("plymouth-theme", "rising"));
+    let value = backend
+        .features()
+        .advanced
+        .choices()
+        .choice("plymouth-theme");
+    assert_eq!(value, Some("rising"));
+}
+
+#[test]
+fn changing_the_profile_restarts_from_its_presets() {
+    let mut backend = loaded();
+    assert!(!backend.set_profile("nope"));
+    assert!(backend.set_profile("studio"));
+    assert!(backend.has_pending_changes());
+    let summary = backend.pending_summary();
+    assert!(summary.iter().any(|c| c.summary.starts_with("Profile:")));
+    let body = region_body(&backend.contribution().unwrap());
+    assert!(body.contains("glf.profile = \"studio\";"));
+    backend.discard();
+    assert_eq!(backend.features().profile.choice().current(), "mini");
+    assert!(!backend.has_pending_changes());
+}
+
+#[test]
+fn written_files_are_read_back_unchanged() {
+    let mut backend = loaded();
+    backend.set_profile("standard");
+    backend
+        .features_mut()
+        .modules
+        .set_app("internet", "firefox", false);
+    let contribution = backend.contribution().unwrap();
+    let mut customized = CUSTOMIZED.to_owned();
+    for op in &contribution.files {
+        if let FileOp::EditRegion { content, .. } = op {
+            customized = glfos_nix::regions::replace(
+                &customized,
+                glfos_nix::regions::RegionKind::Managed,
+                &glfos_nix::regions::render(glfos_nix::regions::RegionKind::Managed, content),
+            )
+            .unwrap();
+        }
+    }
+    let state = written(&contribution, "glf-customizer-state.nix");
+    let reread = loaded_from(&Files {
+        customized: Some(&customized),
+        state: Some(&state),
+        ..Files::default()
+    });
+    assert!(!reread.has_pending_changes());
+    assert_eq!(reread.features().profile.choice().current(), "standard");
+    assert!(!reread
+        .features()
+        .modules
+        .set()
+        .app_enabled("internet", "firefox"));
+    // Le nom de la machine et les comptes de l'état ne sont pas touchés.
+    assert!(state.contains("plymouth-theme"));
+}
+
+#[test]
+fn a_fresh_system_creates_both_files() {
+    let mut backend = loaded_from(&Files {
+        customized: None,
+        state: None,
+        ..Files::default()
+    });
+    assert!(!backend.has_pending_changes());
+    backend.features_mut().desktop.select("plasma");
+    let contribution = backend.contribution().unwrap();
+    let customized = written(&contribution, "customized.nix");
+    assert!(customized.contains("glf.environment.type = lib.mkForce \"plasma\";"));
+    assert!(customized.contains("{ lib, options, ... }:"));
+    assert!(written(&contribution, "glf-customizer-state.nix").contains("desktop = \"plasma\";"));
+}
+
+#[test]
+fn unreadable_or_future_files_degrade_the_panel() {
+    let future = corpus!("customizer-state/v2-future-format.nix");
+    let missing = corpus!("customizer-state/missing-format.nix");
+    for files in [
+        Files {
+            state: Some(future),
+            ..Files::default()
+        },
+        Files {
+            state: Some(missing),
+            ..Files::default()
+        },
+        Files {
+            catalog: Some("{ not json"),
+            ..Files::default()
+        },
+    ] {
+        let backend = loaded_from(&files);
+        assert!(matches!(backend.availability(), Availability::Degraded(_)));
+        assert!(matches!(
+            backend.contribution(),
+            Err(PanelError::Degraded(_))
+        ));
+        assert!(!backend.has_pending_changes());
+    }
+}
+
+#[test]
+fn without_a_catalog_the_panel_is_hidden() {
+    let backend = loaded_from(&Files {
+        catalog: None,
+        ..Files::default()
+    });
+    assert!(matches!(backend.availability(), Availability::Hidden(_)));
+}
+
+#[test]
+fn a_broken_advanced_catalog_only_hides_the_advanced_mode() {
+    let backend = loaded_from(&Files {
+        advanced: Some("{ not json"),
+        ..Files::default()
+    });
+    assert_eq!(backend.availability(), Availability::Available);
+    assert!(!backend.features().advanced.choices().available());
+    assert!(!backend.health().is_empty());
+}
+
+#[test]
+fn a_customized_file_that_cannot_be_edited_blocks_the_application() {
+    let own_config = "{ lib, options, ... }:\n{\n  config.services.x.enable = true;\n  # >>> glf-customizer managed >>>\n  # <<< glf-customizer managed <<<\n}\n";
+    let mut backend = loaded_from(&Files {
+        customized: Some(own_config),
+        ..Files::default()
+    });
+    assert!(backend
+        .health()
+        .iter()
+        .any(|i| i.message.contains("`config`")));
+    backend.features_mut().modules.set_group("gaming", true);
+    assert!(backend.validate().is_err());
+    assert!(matches!(
+        backend.contribution(),
+        Err(PanelError::Invalid(_))
+    ));
+}
+
+#[test]
+fn settings_added_by_hand_are_kept_in_a_valid_module() {
+    let hand = corpus!("customized/hand-edited-outside-region-foreign-imports.nix");
+    let mut backend = loaded_from(&Files {
+        customized: Some(hand),
+        state: None,
+        ..Files::default()
+    });
+    assert_eq!(backend.features().profile.choice().current(), "studio");
+    backend.features_mut().modules.set_group("gaming", true);
+    let contribution = backend.contribution().unwrap();
+    let body = region_body(&contribution);
+    assert!(!body.contains("config = lib.mkMerge"));
+    assert!(body.contains("  glf.profile = \"studio\";\n"));
+}
+
+#[test]
+fn a_no_markers_file_is_completed_not_replaced() {
+    let no_markers = corpus!("customized/no-markers.nix");
+    let mut backend = loaded_from(&Files {
+        customized: Some(no_markers),
+        state: None,
+        ..Files::default()
+    });
+    backend.features_mut().desktop.select("plasma");
+    let customized = written(&backend.contribution().unwrap(), "customized.nix");
+    assert!(customized.contains("glf.features.gaming.enable = lib.mkForce false;\n"));
+    assert!(customized.contains(">>> glf-customizer managed >>>"));
+}
+
+#[test]
+fn load_failure_degrades_and_never_empties() {
+    let mut backend = loaded();
+    backend.on_load_failed(PanelError::Read {
+        path: "/etc/nixos/customized.nix".into(),
+        message: "permission denied".into(),
+    });
+    assert!(matches!(backend.availability(), Availability::Degraded(_)));
+    assert!(!backend.health().is_empty());
+    assert!(!backend.is_ready());
+}

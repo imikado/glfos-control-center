@@ -15,4 +15,6 @@ glfos_panels! {
     firewall => glfos_panel_firewall, glfos_panel_firewall_ui;
     #[cfg(feature = "scheduler")]
     scheduler => glfos_panel_scheduler, glfos_panel_scheduler_ui;
+    #[cfg(feature = "customization")]
+    customization => glfos_panel_customization, glfos_panel_customization_ui;
 }

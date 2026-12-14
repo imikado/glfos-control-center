@@ -1,0 +1,84 @@
+{
+  "profiles": {
+    "mini": ["internet"],
+    "standard": ["internet", "office", "communication", "media"],
+    "studio": ["internet", "office", "communication", "media", "photo"],
+    "studio-pro": ["internet", "office", "communication", "media", "photo", "video-production"],
+    "streamers": ["internet", "communication", "media", "gaming", "streaming"]
+  },
+  "desktops": {
+    "gnome": { "label": "GNOME" },
+    "plasma": { "label": "KDE Plasma" }
+  },
+  "groups": {
+    "internet": {
+      "label": "Internet",
+      "description": "Browse the web and read your mail",
+      "apps": {
+        "firefox": { "label": "Firefox" },
+        "brave": { "label": "Brave", "default": false },
+        "thunderbird": { "label": "Thunderbird" }
+      }
+    },
+    "office": {
+      "label": "Office",
+      "apps": {
+        "libreoffice": { "label": "LibreOffice" },
+        "onlyoffice": { "label": "ONLYOFFICE Desktop Editors (suite bureautique compatible avec Microsoft Office)", "default": false }
+      }
+    },
+    "communication": {
+      "label": "Communication",
+      "apps": {
+        "discord": { "label": "Discord" },
+        "telegram": { "label": "Telegram" },
+        "signal": { "label": "Signal", "default": false }
+      }
+    },
+    "media": {
+      "label": "Multimedia",
+      "apps": {
+        "vlc": { "label": "VLC" },
+        "spotify": { "label": "Spotify", "default": false }
+      }
+    },
+    "photo": {
+      "label": "Photography",
+      "apps": {
+        "gimp": { "label": "GIMP" },
+        "darktable": { "label": "Darktable" }
+      }
+    },
+    "video-production": {
+      "label": "Vidéo et étalonnage",
+      "apps": {
+        "kdenlive": { "label": "Kdenlive" },
+        "davinci-resolve": { "label": "DaVinci Resolve", "default": false }
+      }
+    },
+    "gaming": {
+      "label": "Gaming",
+      "description": "Play on your computer",
+      "sections": [
+        { "id": "launchers", "label": "Launchers" },
+        { "id": "overlays", "label": "Overlays" }
+      ],
+      "apps": {
+        "steam": { "label": "Steam", "section": "launchers" },
+        "lutris": { "label": "Lutris", "section": "launchers" },
+        "heroic": { "label": "Heroic Games Launcher", "section": "launchers", "default": false },
+        "mangohud": { "label": "MangoHud", "section": "overlays" },
+        "protonup": { "label": "ProtonUp-Qt" }
+      }
+    },
+    "streaming": {
+      "label": "Streaming",
+      "apps": {
+        "obs-studio": { "label": "OBS Studio" }
+      }
+    }
+  },
+  "profileAppOverrides": {
+    "streamers": { "gaming": { "heroic": true } }
+  }
+}

@@ -278,7 +278,9 @@ impl StatePatch {
             state.desktop = Some(desktop.clone());
         }
         if let Some(overrides) = &self.overrides {
-            state.overrides.retain(|key, _| !catalog.knows_override(key));
+            state
+                .overrides
+                .retain(|key, _| !catalog.knows_override(key));
             state.overrides.extend(overrides.iter().cloned());
         }
         if let Some(advanced) = &self.advanced {
@@ -529,7 +531,10 @@ mod patch_tests {
 
     #[test]
     fn a_patch_touches_only_its_own_keys() {
-        let mut state = parse_state(include_str!("../../../tests/corpus/customizer-state/v1-advanced-accounts-hostname.nix")).unwrap();
+        let mut state = parse_state(include_str!(
+            "../../../tests/corpus/customizer-state/v1-advanced-accounts-hostname.nix"
+        ))
+        .unwrap();
         state.overrides.insert("future.apps.x.enable".into(), true);
         let patch = StatePatch {
             profile: Some("mini".into()),
@@ -546,7 +551,9 @@ mod patch_tests {
         assert_eq!(state.desktop.as_deref(), Some("plasma"));
         // Connue du catalogue : remplacée ; inconnue : gardée.
         assert!(!state.overrides.contains_key("gaming.enable"));
-        assert!(state.overrides["future.apps.x.enable"] && state.overrides["gaming.apps.steam.enable"]);
+        assert!(
+            state.overrides["future.apps.x.enable"] && state.overrides["gaming.apps.steam.enable"]
+        );
         // Les clés des autres panneaux sont intactes.
         assert_eq!(state.advanced.values["hostname"], "glf-laptop");
         assert_eq!(state.advanced.values["accounts"], "alice,bob");
