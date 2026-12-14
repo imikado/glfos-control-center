@@ -17,3 +17,6 @@ glfos-panel-api.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+glfos-panel-testkit.workspace = true

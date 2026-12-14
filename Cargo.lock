@@ -758,6 +758,7 @@ name = "glfos-customized"
 version = "0.1.0"
 dependencies = [
  "glfos-nix",
+ "glfos-panel-testkit",
  "serde",
  "serde_json",
  "thiserror",
@@ -815,6 +816,7 @@ dependencies = [
  "glfos-customized",
  "glfos-nix",
  "glfos-panel-api",
+ "glfos-panel-testkit",
 ]
 
 [[package]]
