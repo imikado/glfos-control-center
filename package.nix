@@ -111,7 +111,7 @@ rustPlatform.buildRustPackage {
     export NIX_REMOTE=dummy://
     mkdir -p "$HOME" "$NIX_STATE_DIR" "$NIX_LOG_DIR"
     # Pas de /usr/bin/env dans le bac à sable : faux programmes sur le bash du store.
-    patchShebangs tests/fixtures/bin
+    patchShebangs tests/fixtures/bin panels/network-shares/core/tests/fixtures/smbclient
   '';
 
   nativeBuildInputs = [
