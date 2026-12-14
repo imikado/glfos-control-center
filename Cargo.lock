@@ -826,6 +826,7 @@ dependencies = [
  "glfos-nix",
  "glfos-panel-api",
  "glfos-panel-testkit",
+ "serde_json",
 ]
 
 [[package]]
