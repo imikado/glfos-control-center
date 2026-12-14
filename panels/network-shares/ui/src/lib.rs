@@ -11,6 +11,7 @@ mod forms;
 mod local;
 mod remote;
 mod requirements;
+mod shared;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -66,6 +67,7 @@ fn groups(
         remote::group(&shared),
         local::group(&shared),
         credentials::group(&shared),
+        discovery::group(),
         bookmarks::group(),
         // xtask:groups (cargo xtask new-feature)
     ]

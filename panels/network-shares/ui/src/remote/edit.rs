@@ -181,7 +181,7 @@ pub(super) fn open(inner: &Rc<Inner>, index: Option<usize>) {
         browse.connect_clicked(move |_| {
             let form = Rc::clone(&form);
             let credentials = form.read().credentials;
-            crate::discovery::pick(&inner.shared, credentials, move |address, name| {
+            crate::shared::pick(&inner.shared, credentials, move |address, name| {
                 form.address.set_text(&address);
                 if form.label.text().is_empty() {
                     form.label.set_text(&name);
