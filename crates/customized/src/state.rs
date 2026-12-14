@@ -16,6 +16,7 @@ use glfos_nix::regions::RegionKind;
 
 use crate::accounts::{self, Accounts};
 use crate::advanced::{AdvancedCatalog, Selection, MODE_KEY};
+use crate::catalog::Catalog;
 use crate::writer::{self, AccountLine};
 
 /// Format de l'état durable.
@@ -237,6 +238,60 @@ pub fn parse_state(content: &str) -> Result<State, StateError> {
         }
     }
     Ok(state)
+}
+
+/// Changement apporté à l'état durable par **un** panneau : seules ses clés sont
+/// touchées, celles des autres (nom de machine, comptes) sont gardées.
+/// Voir `REQ-IMPL-14-001`.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct StatePatch {
+    /// Nouveau profil.
+    pub profile: Option<String>,
+    /// Nouveau bureau.
+    pub desktop: Option<String>,
+    /// Surcharges `glf.features.*` : remplace toutes celles que le catalogue
+    /// connaît, garde les autres (applications inconnues d'un ancien GLF OS).
+    pub overrides: Option<Vec<(String, bool)>>,
+    /// Bloc `advanced`.
+    pub advanced: Option<AdvancedPatch>,
+}
+
+/// Changement du bloc `advanced`.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct AdvancedPatch {
+    /// Case du mode avancé, si elle est connue.
+    pub mode: Option<bool>,
+    /// Clés retirées.
+    pub remove: Vec<String>,
+    /// Clés écrites.
+    pub set: BTreeMap<String, String>,
+}
+
+impl StatePatch {
+    /// Applique le changement. Un bloc `advanced` modifié est réécrit en
+    /// entier (le bloc recopié tel quel ne l'est que sans choix avancé).
+    pub fn apply(&self, state: &mut State, catalog: &Catalog) {
+        if let Some(profile) = &self.profile {
+            state.profile = Some(profile.clone());
+        }
+        if let Some(desktop) = &self.desktop {
+            state.desktop = Some(desktop.clone());
+        }
+        if let Some(overrides) = &self.overrides {
+            state.overrides.retain(|key, _| !catalog.knows_override(key));
+            state.overrides.extend(overrides.iter().cloned());
+        }
+        if let Some(advanced) = &self.advanced {
+            if advanced.mode.is_some() {
+                state.advanced.mode = advanced.mode;
+            }
+            for key in &advanced.remove {
+                state.advanced.values.remove(key);
+            }
+            state.advanced.values.extend(advanced.set.clone());
+            state.advanced_block = None;
+        }
+    }
 }
 
 fn region_begins(line: &str) -> bool {
@@ -461,5 +516,42 @@ mod tests {
             Some("studio")
         );
         assert_eq!(configuration_value(content, "glf.environment.nope"), None);
+    }
+}
+
+#[cfg(test)]
+mod patch_tests {
+    use super::*;
+
+    fn catalog() -> Catalog {
+        Catalog::parse(r#"{"groups":{"gaming":{"label":"G","apps":{"steam":{"label":"S"}}}},"profiles":{"mini":[]}}"#).unwrap()
+    }
+
+    #[test]
+    fn a_patch_touches_only_its_own_keys() {
+        let mut state = parse_state(include_str!("../../../tests/corpus/customizer-state/v1-advanced-accounts-hostname.nix")).unwrap();
+        state.overrides.insert("future.apps.x.enable".into(), true);
+        let patch = StatePatch {
+            profile: Some("mini".into()),
+            overrides: Some(vec![("gaming.apps.steam.enable".into(), true)]),
+            advanced: Some(AdvancedPatch {
+                mode: Some(true),
+                remove: vec!["plymouth-theme".into()],
+                set: [("update-level".to_owned(), "fast".to_owned())].into(),
+            }),
+            ..StatePatch::default()
+        };
+        patch.apply(&mut state, &catalog());
+        assert_eq!(state.profile.as_deref(), Some("mini"));
+        assert_eq!(state.desktop.as_deref(), Some("plasma"));
+        // Connue du catalogue : remplacée ; inconnue : gardée.
+        assert!(!state.overrides.contains_key("gaming.enable"));
+        assert!(state.overrides["future.apps.x.enable"] && state.overrides["gaming.apps.steam.enable"]);
+        // Les clés des autres panneaux sont intactes.
+        assert_eq!(state.advanced.values["hostname"], "glf-laptop");
+        assert_eq!(state.advanced.values["accounts"], "alice,bob");
+        assert_eq!(state.advanced.values["update-level"], "fast");
+        assert!(!state.advanced.values.contains_key("plymouth-theme"));
+        assert_eq!(state.advanced.mode, Some(true));
     }
 }
