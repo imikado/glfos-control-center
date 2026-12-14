@@ -27,7 +27,13 @@ use glfos_panel_testkit::proptest;
 use glfos_panel_testkit::proptest::prelude::*;
 
 fn ident() -> impl Strategy<Value = String> {
-    "[a-z][a-z0-9-]{0,10}"
+    // Les mots-clés de Nix (`in`, `if`, `or`…) ne sont pas des segments d'attribut valides.
+    "[a-z][a-z0-9-]{0,10}".prop_filter("mot-clé Nix", |s| {
+        ![
+            "if", "then", "else", "let", "in", "rec", "with", "assert", "inherit", "or",
+        ]
+        .contains(&s.as_str())
+    })
 }
 
 fn override_path() -> impl Strategy<Value = String> {

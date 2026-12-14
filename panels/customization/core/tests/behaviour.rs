@@ -119,15 +119,14 @@ fn a_broken_advanced_catalog_only_hides_the_advanced_mode() {
 
 #[test]
 fn a_file_without_markers_is_completed_not_replaced() {
-    let t = tree_with(Some("customized/no-markers.nix"), None);
+    let t = tree_with(Some("customized/no-markers.nix"), None).edited(CUSTOMIZED, |s| {
+        s.replace("glf.profile = \"mini\";", "services.flatpak.enable = true;")
+    });
     let mut b = load(&t);
     b.features_mut().modules.set_group("internet", true);
     let out = applied(&t, &b.contribution().unwrap());
     let text = out.get_str(CUSTOMIZED).unwrap();
-    assert!(
-        text.contains("glf.features.gaming.enable = lib.mkForce false;"),
-        "{text}"
-    );
+    assert!(text.contains("services.flatpak.enable = true;"), "{text}");
     assert!(text.contains("# >>> glf-customizer managed >>>"));
 }
 
@@ -298,4 +297,17 @@ fn snapshot_of_a_fresh_install() {
         insta::assert_snapshot!("customized-fresh", out.get_str(CUSTOMIZED).unwrap());
         insta::assert_snapshot!("state-fresh", out.get_str(STATE).unwrap());
     });
+}
+
+#[test]
+fn a_setting_defined_by_hand_and_by_the_region_blocks_the_application() {
+    // BUG-TEST-13-001 : `no-markers.nix` règle `glf.profile` ; la région l'écrirait en double.
+    let t = tree_with(Some("customized/no-markers.nix"), None);
+    let mut b = load(&t);
+    b.features_mut().modules.set_group("internet", true);
+    let errors = b.validate().unwrap_err();
+    assert!(errors
+        .iter()
+        .any(|e| format!("{e:?}").contains("glf.profile")));
+    assert!(b.contribution().is_err());
 }

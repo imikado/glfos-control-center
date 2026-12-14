@@ -127,9 +127,7 @@ fn existing_files_after_a_rewrite() {
         )
         .unwrap(),
     );
-    let none = corpus("customized/no-markers.nix");
-    // Le doublon `glf.profile` du fichier d'origine est le sujet de BUG-TEST-13-001 :
-    // on fige ici la forme actuelle sans la valider avec Nix.
+    let none = no_markers_variant();
     let out = write_managed(Some(&none), "mini", "gnome", &[], &[]).unwrap();
     assert_parses(&out);
     snap("no-markers-rewritten", &out);

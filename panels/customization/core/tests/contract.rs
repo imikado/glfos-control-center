@@ -68,7 +68,8 @@ fn applicable_checks_pass() {
 
 /// Le panneau écrit `customized.nix`, l'état durable et `flake.nix` : fichiers
 /// partagés hors de `managed_files`, que la liste blanche du contrat refuse.
-/// BUG-TEST-13-003 : soit le descripteur doit les déclarer, soit le contrat doit
+/// BUG-TEST-13-003 (tranché par INTEG-00 : à corriger dans le testkit par TEST-01, liste blanche de
+/// `usecase::whitelist` ; `managed_files` reste vide). Le contrat doit
 /// admettre les régions partagées.
 #[test]
 #[ignore = "BUG-TEST-13-003"]

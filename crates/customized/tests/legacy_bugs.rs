@@ -31,7 +31,7 @@ fn ov() -> Vec<(String, bool)> {
 
 #[test]
 fn a_file_without_markers_is_not_replaced() {
-    let existing = corpus("customized/no-markers.nix");
+    let existing = no_markers_variant();
     let out = write_managed(Some(&existing), "standard", "gnome", &ov(), &[]).unwrap();
     // Chaque ligne que l'utilisateur avait écrite est toujours là, dans l'ordre.
     let mut from = 0;
@@ -46,11 +46,19 @@ fn a_file_without_markers_is_not_replaced() {
 }
 
 #[test]
-#[ignore = "BUG-TEST-13-001"]
-fn a_file_without_markers_gives_a_module_nix_accepts_even_when_a_setting_is_duplicated() {
-    // `no-markers.nix` règle déjà `glf.profile` et `glf.features.gaming.enable` à la main.
-    // La région écrit les mêmes attributs : Nix refuse un attribut défini deux fois.
+fn a_setting_defined_by_hand_and_by_the_region_is_refused_not_duplicated() {
+    // `no-markers.nix` règle déjà `glf.profile` à la main : la région l'écrirait en double
+    // (Nix : « attribute already defined »). BUG-TEST-13-001 : écriture refusée, clé nommée.
     let existing = corpus("customized/no-markers.nix");
+    assert_eq!(
+        write_managed(Some(&existing), "standard", "gnome", &ov(), &[]),
+        Err(EditError::DuplicateSetting("glf.profile".into()))
+    );
+}
+
+#[test]
+fn a_file_without_markers_gives_a_module_nix_accepts() {
+    let existing = no_markers_variant();
     let out = write_managed(Some(&existing), "standard", "gnome", &ov(), &[]).unwrap();
     assert_parses(&out);
     assert_nix_valid(&out);
@@ -58,7 +66,7 @@ fn a_file_without_markers_gives_a_module_nix_accepts_even_when_a_setting_is_dupl
 
 #[test]
 fn a_file_without_markers_is_stable_once_the_region_is_added() {
-    let existing = corpus("customized/no-markers.nix");
+    let existing = no_markers_variant();
     let once = write_managed(Some(&existing), "standard", "gnome", &ov(), &[]).unwrap();
     let twice = write_managed(Some(&once), "standard", "gnome", &ov(), &[]).unwrap();
     assert_eq!(once, twice);
@@ -68,7 +76,7 @@ fn a_file_without_markers_is_stable_once_the_region_is_added() {
 
 #[test]
 fn the_region_is_read_back_from_a_file_that_had_no_markers() {
-    let existing = corpus("customized/no-markers.nix");
+    let existing = no_markers_variant();
     let out = write_managed(Some(&existing), "studio", "plasma", &ov(), &[]).unwrap();
     let state = parse_customized(&out, None);
     assert_eq!(state.profile.as_deref(), Some("studio"));
@@ -327,13 +335,13 @@ fn every_corpus_customized_file_survives_a_rewrite_outside_its_regions() {
                 );
                 assert_parses(&out);
             }
+            Err(EditError::DuplicateSetting(_)) if name == "no-markers" => {}
             Err(e) => panic!("{name}: {e}"),
         }
     }
 }
 
 #[test]
-#[ignore = "BUG-TEST-13-002"]
 fn a_plain_attrset_module_gains_the_arguments_the_region_needs() {
     // Un module sans en-tête de fonction n'a ni `lib` ni `options` : la région écrite
     // les utilise (`lib.mkForce`, `options`), le fichier doit donc gagner un en-tête.

@@ -172,3 +172,20 @@ pub fn outside_regions(text: &str) -> String {
     }
     out
 }
+
+/// `no-markers.nix` sans les lignes `glf.*` que la région écrit aussi : même forme
+/// (fichier sans marqueurs, réglages à la main), sans doublon (BUG-TEST-13-001,
+/// corrigé par un refus).
+pub fn no_markers_variant() -> String {
+    let text = corpus("customized/no-markers.nix");
+    let out: String = text
+        .lines()
+        .map(|l| match l.trim_start() {
+            t if t.starts_with("glf.profile") => "  services.flatpak.enable = true;",
+            t if t.starts_with("glf.") => "  programs.git.enable = true;",
+            _ => l,
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    format!("{out}\n")
+}

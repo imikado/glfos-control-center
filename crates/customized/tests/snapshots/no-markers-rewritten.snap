@@ -5,8 +5,8 @@ source: crates/customized/tests/snapshots.rs
 # glf-customizer remplace alors tout le fichier par son modèle.
 { lib, ... }:
 {
-  glf.profile = "mini";
-  glf.features.gaming.enable = lib.mkForce false;
+  services.flatpak.enable = true;
+  programs.git.enable = true;
   # >>> glf-customizer managed >>>
   glf.profile = "mini";
   glf.environment.type = lib.mkForce "gnome";
