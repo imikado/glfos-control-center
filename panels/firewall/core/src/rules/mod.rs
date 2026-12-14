@@ -114,6 +114,9 @@ impl crate::Feature for Rules {
             None => RulesSettings::default(),
             Some(value) => serde_json::from_value(value.clone()).map_err(|e| e.to_string())?,
         };
+        if settings.items.iter().any(|r| r.name.contains('\0')) {
+            return Err("a rule name contains a NUL character".into());
+        }
         self.loaded = Some(settings.clone());
         self.current = Some(settings);
         Ok(())
