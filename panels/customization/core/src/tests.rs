@@ -99,10 +99,10 @@ fn descriptor_is_valid_and_manages_no_glf_apps_file() {
 }
 
 #[test]
-fn not_loaded_refuses_to_contribute() {
+fn not_loaded_contributes_nothing() {
     let backend = backend(&ports(RunMode::System));
     assert!(!backend.has_pending_changes());
-    assert_eq!(backend.contribution().unwrap_err(), PanelError::NotLoaded);
+    assert!(backend.contribution().unwrap().is_empty());
 }
 
 #[test]
