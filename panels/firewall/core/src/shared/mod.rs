@@ -233,6 +233,51 @@ impl Rule {
     }
 }
 
+/// Taille maximale d'un fichier lu (1 Mio) : au-delà, le panneau est
+/// `Degraded` sans l'analyser.
+pub const MAX_FILE_SIZE: usize = 1024 * 1024;
+/// Nombre de lignes d'un détail affiché, au plus.
+pub const EXCERPT_LINES: usize = 12;
+/// Nombre de caractères d'un détail affiché, au plus.
+pub const EXCERPT_CHARS: usize = 1200;
+
+/// Début d'un texte lu dans un fichier, pour un détail affiché : quelques
+/// lignes, bornées, sans caractère de contrôle autre que le retour à la ligne
+/// (jamais d'octet NUL dans une chaîne destinée à l'interface).
+pub fn excerpt(text: &str) -> String {
+    let lines: Vec<&str> = text.lines().collect();
+    let joined = lines
+        .iter()
+        .take(EXCERPT_LINES)
+        .copied()
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut truncated = lines.len() > EXCERPT_LINES;
+    let mut out = String::new();
+    for (count, c) in joined.chars().enumerate() {
+        if count == EXCERPT_CHARS {
+            truncated = true;
+            break;
+        }
+        out.push(if c.is_control() && c != '\n' {
+            '\u{fffd}'
+        } else {
+            c
+        });
+    }
+    if truncated {
+        out.push_str("\n[...]");
+    }
+    out
+}
+
+/// Valeur lue dans un fichier, pour un message : échappée et tronquée.
+pub fn printable(value: &str) -> String {
+    let shown: String = value.chars().take(40).collect();
+    let more = if shown.len() < value.len() { "..." } else { "" };
+    format!("{shown:?}{more}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

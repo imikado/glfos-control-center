@@ -331,3 +331,98 @@ fn add_presets_creates_rules_once() {
     let nix_text = written(&json_contribution, nix::NIX_FILE);
     assert!(nix_text.contains("from = 1714;"), "{nix_text}");
 }
+
+fn nix_with(trusted: &str) -> String {
+    format!("{{ ... }}:\n{{\n  networking.firewall.enable = true;\n  networking.firewall.trustedInterfaces = [ {trusted} ];\n}}\n")
+}
+
+fn assert_degraded_without_write(backend: &Backend) {
+    let Availability::Degraded(issues) = backend.availability() else {
+        panic!("Degraded attendu");
+    };
+    for issue in &issues {
+        let detail = issue.detail.clone().unwrap_or_default();
+        assert!(!detail.contains('\0') && !issue.message.contains('\0'));
+        assert!(
+            detail.lines().count() <= shared::EXCERPT_LINES + 3,
+            "{detail}"
+        );
+    }
+    assert!(!backend.has_pending_changes());
+    assert!(matches!(
+        backend.contribution(),
+        Err(PanelError::Degraded(_))
+    ));
+}
+
+// BUG-QA-03-001 : un nom d'interface piégé, dans le `.nix` seul, dans le
+// `.nix` repris à la main, dans `settings.json` ou dans l'ancien fichier.
+#[test]
+fn hostile_interface_names_degrade_in_every_source() {
+    for bad in [
+        "a;reboot;#",
+        "`reboot`",
+        "a&b",
+        "a|b",
+        "..",
+        "-p",
+        "0123456789abcdef",
+    ] {
+        let nix = nix_with(&format!("\"{bad}\""));
+        assert_degraded_without_write(&loaded_from(None, Some(&nix)));
+        assert_degraded_without_write(&loaded_from3(None, None, Some(&nix)));
+        // Repris à la main : `settings.json` valide, `.nix` modifié.
+        let settings = std::str::from_utf8(
+            &files::demo_snapshot(&SystemPaths::under_root("/x"))
+                .unwrap()
+                .settings
+                .content
+                .unwrap(),
+        )
+        .unwrap()
+        .to_owned();
+        let backend = loaded_from(Some(&settings), Some(&nix));
+        assert_degraded_without_write(&backend);
+        // `settings.json` lui-même.
+        let tampered = settings.replace("docker0", &bad.replace('\\', "\\\\"));
+        assert_degraded_without_write(&loaded_from(Some(&tampered), None));
+    }
+}
+
+#[test]
+fn wildcard_interface_is_read() {
+    let backend = loaded_from(None, Some(&nix_with("\"eth+\"")));
+    assert_eq!(backend.features().interfaces.trusted(), ["eth+"]);
+}
+
+// BUG-QA-03-002 : octet NUL.
+#[test]
+fn nul_byte_degrades_with_a_clean_message() {
+    for text in ["{ ... }:\n{ x = \"a\0b\"; }\n", "\0\0\0binary"] {
+        assert_degraded_without_write(&loaded_from(None, Some(text)));
+        assert_degraded_without_write(&loaded_from3(None, None, Some(text)));
+    }
+}
+
+// BUG-QA-03-003 : fichier trop gros, détail tronqué.
+#[test]
+fn big_files_are_refused_and_details_are_short() {
+    let big = "#".repeat(shared::MAX_FILE_SIZE + 1);
+    let backend = loaded_from(None, Some(&big));
+    assert_degraded_without_write(&backend);
+    let long = "# comment line\n".repeat(20_000);
+    let backend = loaded_from(None, Some(&long));
+    assert_degraded_without_write(&backend);
+    let Availability::Degraded(issues) = backend.availability() else {
+        panic!()
+    };
+    assert!(issues[0].detail.as_ref().unwrap().len() < 2_000);
+}
+
+#[test]
+fn excerpt_is_bounded_and_clean() {
+    assert_eq!(shared::excerpt("a\nb"), "a\nb");
+    let out = shared::excerpt(&"x\0\n".repeat(100));
+    assert!(!out.contains('\0') && out.ends_with("[...]"));
+    assert!(shared::excerpt(&"y".repeat(100_000)).len() < 1_300);
+}

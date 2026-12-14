@@ -12,8 +12,6 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gettextrs::gettext;
-use glfos_panel_api::{Availability, PanelBackend};
 use glfos_panel_firewall::Backend;
 use glfos_panel_view::{PanelView, ViewContext};
 
@@ -49,7 +47,6 @@ fn groups(
 pub fn view(backend: Rc<RefCell<Backend>>) -> Box<dyn PanelView> {
     Box::new(HomeView {
         backend,
-        status: RefCell::new(None),
         groups: Rc::new(RefCell::new(Vec::new())),
     })
 }
@@ -57,13 +54,11 @@ pub fn view(backend: Rc<RefCell<Backend>>) -> Box<dyn PanelView> {
 /// Page d'accueil du panneau.
 struct HomeView {
     backend: Rc<RefCell<Backend>>,
-    status: RefCell<Option<adw::Banner>>,
     groups: Groups,
 }
 
 impl PanelView for HomeView {
     fn build(&self, ctx: &ViewContext) -> gtk::Widget {
-        let status = adw::Banner::new("");
         let page = adw::PreferencesPage::new();
         let weak = Rc::downgrade(&self.groups);
         let refresh_all: RefreshAll = Rc::new(move || {
@@ -80,29 +75,16 @@ impl PanelView for HomeView {
             }
         }
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content.append(&status);
         content.append(&page);
         page.set_vexpand(true);
-        *self.status.borrow_mut() = Some(status);
         *self.groups.borrow_mut() = built;
         self.refresh();
         content.upcast()
     }
 
     fn refresh(&self) {
-        if let Some(status) = self.status.borrow().as_ref() {
-            match self.backend.borrow().availability() {
-                Availability::Degraded(issues) => {
-                    let title = issues
-                        .first()
-                        .map(|i| gettext(&i.message))
-                        .unwrap_or_default();
-                    status.set_title(&title);
-                    status.set_revealed(true);
-                }
-                _ => status.set_revealed(false),
-            }
-        }
+        // Le message `Degraded` est affiché par la liste des problèmes de
+        // l'application : pas de bannière propre au panneau (BUG-QA-01-002).
         for group in self.groups.borrow().iter() {
             group.refresh();
         }
@@ -114,6 +96,7 @@ mod tests {
     use super::*;
     use glfos_core::contract::Ports;
     use glfos_core::SystemPaths;
+    use glfos_panel_api::PanelBackend;
 
     /// Construire la vue n'ouvre aucun affichage : seul `build()` en a besoin
     /// (tests d'interface sans affichage : équipe Tests, §8.2).

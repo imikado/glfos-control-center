@@ -85,3 +85,25 @@ côté interface (`gettext(&message)`).
 - `ui/` (`glfos-panel-firewall-ui`) : page d'accueil (`src/lib.rs`), pages
   `src/{rules,presets,interfaces}/`.
 - `data/` : fragment `.desktop`.
+
+## Validation des entrées qui finissent dans le Nix (sécurité)
+
+NixOS insère les noms d'interface de confiance **sans guillemets** dans le
+script iptables exécuté en root : seule une liste blanche est acceptée
+(`interfaces::domain::validate_name`), à la saisie, à la relecture d'un
+`firewall.nix` ou de `settings.json`, et dans la migration v0. Un nom invalide
+dans un fichier existant met le panneau en `Degraded` (jamais d'écriture).
+
+- 1 à 15 **octets**, caractères ASCII `[A-Za-z0-9_.+-]` uniquement ;
+- ni `.` ni `..`, pas de `-` en tête (iptables le lirait comme une option) ;
+- `+` accepté **seulement en dernière position** : c'est le joker d'iptables
+  (`eth+` = toute interface commençant par `eth`) ; le `+` seul (toutes les
+  interfaces) est refusé ;
+- pas de `/`, d'espace, de `;`, backtick, `&`, `|`, `*`, `$`, quote, etc.
+
+Les ports sont des entiers `u16` et les noms de règles ne vont jamais dans le
+Nix (seulement `settings.json`) : aucune autre voie d'injection.
+
+Lecture des fichiers : au-delà de 1 Mio, ou avec un octet NUL, le fichier est
+refusé sans analyse (`Degraded`) ; le détail affiché est limité à 12 lignes et
+1200 caractères, sans caractère de contrôle (`shared::excerpt`).

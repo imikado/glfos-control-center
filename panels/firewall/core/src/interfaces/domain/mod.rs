@@ -27,22 +27,38 @@ fn error(text: &str) -> ValidationError {
     ValidationError::new(text).at("interfaces", "name")
 }
 
-/// Valide un nom d'interface : non vide, au plus 15 caractères, sans espace
-/// ni `/`, `"` ou `\`.
+/// Valide un nom d'interface. NixOS réinjecte le nom, **sans guillemets**,
+/// dans le script iptables exécuté en root : seule une liste blanche passe.
+///
+/// - 1 à 15 **octets**, caractères ASCII `[A-Za-z0-9_.+-]` ;
+/// - ni `.` ni `..` ; pas de `-` en tête (iptables le lirait comme une option) ;
+/// - `+` seulement en dernière position : c'est le joker d'iptables
+///   (`eth+` = toute interface commençant par `eth`), accepté. Un `+` ailleurs
+///   n'a pas de sens pour iptables ; le `+` seul (toutes les interfaces) est
+///   refusé : ce serait ouvrir le pare-feu en grand.
 pub fn validate_name(name: &str) -> Result<(), ValidationError> {
     if name.is_empty() {
         return Err(error("The interface name cannot be empty"));
     }
-    if name.chars().count() > MAX_NAME_LEN {
+    if name.len() > MAX_NAME_LEN {
         return Err(error(
             "The interface name is too long (15 characters at most)",
         ));
     }
-    if name
-        .chars()
-        .any(|c| c.is_whitespace() || c.is_control() || matches!(c, '/' | '"' | '\\' | '$'))
-    {
-        return Err(error("The interface name contains forbidden characters"));
+    let allowed = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-' | '+');
+    if !name.chars().all(allowed) {
+        return Err(error(
+            "The interface name can only contain letters, digits and . _ - +",
+        ));
+    }
+    if name == "." || name == ".." || name.starts_with('-') {
+        return Err(error("The interface name is not valid"));
+    }
+    let body = name.strip_suffix('+').unwrap_or(name);
+    if body.is_empty() || body.contains('+') {
+        return Err(error(
+            "The interface name is not valid (+ is only allowed at the end, after a prefix)",
+        ));
     }
     Ok(())
 }
@@ -72,6 +88,68 @@ mod tests {
         assert!(validate_name("a b").is_err());
         assert!(validate_name("a\"b").is_err());
         assert!(validate_name("0123456789abcdef").is_err());
+    }
+
+    #[test]
+    fn hostile_names_are_refused() {
+        let emoji = "\u{1F600}".repeat(8);
+        let accents = "\u{e9}".repeat(8);
+        for bad in [
+            "a;reboot;#",
+            "`reboot`",
+            "x&y",
+            "a|b",
+            "eth*",
+            "a'b",
+            "..",
+            ".",
+            "a:b",
+            "-p",
+            "a{b}",
+            "a#b",
+            "a$b",
+            "a\\b",
+            "a/b",
+            "a\0b",
+            "a\nb",
+            &emoji,
+            &accents,
+            "a\u{202e}b",
+            "a\u{200b}b",
+            "+",
+            "a+b",
+            "++",
+            "--x",
+            "\u{e9}12345678901234",
+        ] {
+            assert!(validate_name(bad).is_err(), "{bad:?}");
+        }
+        assert!(validate_name("eth+").is_ok());
+        assert!(validate_name("a.b_c-d").is_ok());
+        assert!(validate_name("123456789012345").is_ok());
+    }
+
+    proptest::proptest! {
+        #[test]
+        fn accepted_names_are_safe_for_a_shell(name in "\\PC{0,24}") {
+            if validate_name(&name).is_ok() {
+                proptest::prop_assert!(name.len() <= MAX_NAME_LEN);
+                proptest::prop_assert!(name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "_.+-".contains(c)));
+                proptest::prop_assert!(!name.starts_with('-') && name != "." && name != "..");
+            }
+        }
+
+        #[test]
+        fn shell_metacharacters_are_refused(
+            prefix in "[a-z0-9]{0,6}",
+            meta in "[;`&|$(){}<>*?!#'\"\\\\ \n/:\0]",
+            suffix in "[a-z0-9]{0,6}",
+        ) {
+            let name = format!("{prefix}{meta}{suffix}");
+            proptest::prop_assert!(validate_name(&name).is_err());
+        }
     }
 
     #[test]

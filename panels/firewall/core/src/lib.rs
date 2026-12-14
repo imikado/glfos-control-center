@@ -32,6 +32,7 @@ use files::{ReadFile, Snapshot};
 use migration::LegacyFirewallMigration;
 use nix::reader;
 use nix::{Model, SettingsError};
+use shared::{excerpt, printable, MAX_FILE_SIZE};
 
 /// Descripteur du panneau (§4.3). Titre et mots-clés sont des msgids
 /// gettext, en anglais (§8.4).
@@ -206,7 +207,7 @@ impl FirewallBackend {
 fn issue(message: &str, file: &ReadFile, detail: String) -> Vec<Issue> {
     vec![Issue::error(message)
         .with_path(file.real_path.clone())
-        .with_detail(detail)]
+        .with_detail(excerpt(&detail))]
 }
 
 /// Ce que donne l'interprétation des fichiers lus.
@@ -228,6 +229,46 @@ impl Interpreted {
     }
 }
 
+/// Noms d'interface lus dans un fichier : les mêmes règles que la saisie (le
+/// nom finit non quoté dans un script shell exécuté en root).
+fn check_trusted(trusted: &[String]) -> Result<(), String> {
+    match trusted
+        .iter()
+        .find(|n| interfaces::domain::validate_name(n).is_err())
+    {
+        Some(bad) => Err(format!(
+            "Invalid trusted interface name {}: only letters, digits and . _ - + are allowed, 15 bytes at most.",
+            printable(bad)
+        )),
+        None => Ok(()),
+    }
+}
+
+/// Refuse sans l'analyser un fichier trop gros ou contenant un octet NUL.
+fn guard_files(snapshot: &Snapshot) -> Result<(), Vec<Issue>> {
+    let files = [&snapshot.settings, &snapshot.nix, &snapshot.legacy];
+    for file in files.into_iter().chain(snapshot.default_nix.as_ref()) {
+        let Some(bytes) = file.content.as_deref() else {
+            continue;
+        };
+        if bytes.len() > MAX_FILE_SIZE {
+            return Err(issue(
+                "The file is too large to be read (1 MiB at most); nothing will be overwritten",
+                file,
+                format!("{} bytes", bytes.len()),
+            ));
+        }
+        if bytes.contains(&0) {
+            return Err(issue(
+                "The file contains a NUL byte and cannot be understood; nothing will be overwritten",
+                file,
+                String::new(),
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Lit un `.nix` en refusant ce qu'on ne comprend pas : `Err` avec la
 /// description du problème (jamais une liste vide à la place, §4.5).
 fn read_model(text: &str) -> Result<(Model, reader::Parsed), String> {
@@ -238,6 +279,7 @@ fn read_model(text: &str) -> Result<(Model, reader::Parsed), String> {
             parsed.foreign.join(", ")
         ));
     }
+    check_trusted(&parsed.effective.trusted)?;
     let model = Model {
         enable: parsed.effective.enable,
         rules: reader::rebuild_rules(&parsed.effective, &parsed.names),
@@ -268,6 +310,7 @@ fn take_over(
             parsed.foreign.join(", ")
         )));
     }
+    check_trusted(&parsed.effective.trusted).map_err(refuse)?;
     let stored: rules::domain::RulesSettings = match file.settings.get(rules::SECTION) {
         Some(value) => serde_json::from_value(value.clone()).map_err(|e| refuse(e.to_string()))?,
         None => rules::domain::RulesSettings::default(),
@@ -312,7 +355,7 @@ fn take_over(
         regenerate: Some(message.into()),
         issues: vec![Issue::new(Severity::Info, message)
             .with_path(nix_file.real_path.clone())
-            .with_detail(text.to_owned())],
+            .with_detail(excerpt(text))],
         migration: None,
     })
 }
@@ -321,6 +364,7 @@ fn take_over(
 /// tout ce que le panneau ne sait pas relire le met en `Degraded`, et rien
 /// n'est écrasé.
 fn interpret(snapshot: &Snapshot) -> Result<Interpreted, Vec<Issue>> {
+    guard_files(snapshot)?;
     let nix_text = snapshot
         .nix
         .content

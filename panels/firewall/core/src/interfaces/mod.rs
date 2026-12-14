@@ -6,6 +6,7 @@ pub mod infrastructure;
 
 use glfos_panel_api::{ChangeDescription, ChangeKind, ValidationError};
 
+use crate::shared::printable;
 use domain::InterfacesSettings;
 
 /// Section de `settings.json` de la fonctionnalité.
@@ -63,6 +64,13 @@ impl crate::Feature for Interfaces {
             None => InterfacesSettings::default(),
             Some(value) => serde_json::from_value(value.clone()).map_err(|e| e.to_string())?,
         };
+        if let Some(bad) = settings
+            .trusted
+            .iter()
+            .find(|n| domain::validate_name(n).is_err())
+        {
+            return Err(format!("invalid interface name {}", printable(bad)));
+        }
         self.loaded = Some(settings.clone());
         self.current = Some(settings);
         Ok(())
