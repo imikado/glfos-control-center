@@ -1,0 +1,14 @@
+---
+source: crates/customized/tests/snapshots.rs
+---
+# Variante construite : customized.nix écrit à la main, sans marqueurs.
+# glf-customizer remplace alors tout le fichier par son modèle.
+{ lib, ... }:
+{
+  services.flatpak.enable = true;
+  programs.git.enable = true;
+  # >>> glf-customizer managed >>>
+  glf.profile = "mini";
+  glf.environment.type = lib.mkForce "gnome";
+  # <<< glf-customizer managed <<<
+}

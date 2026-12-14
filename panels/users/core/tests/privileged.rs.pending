@@ -1,0 +1,12 @@
+//! EN ATTENTE D'IMPL-15. Gardes de suppression côté root (spec §6.5, §8.1) : entrées hostiles
+//! envoyées au `PrivilegedHandler` en mode `testing`, avec les faux programmes de
+//! `tests/fixtures/bin/` ; jamais useradd, passwd ni mkpasswd réels.
+//!
+//! À couvrir (lignes `infrastructure/accounts.rs` de TEST_PARITY, partagées avec TEST-02 pour le helper) :
+//!  - refus de root, des comptes système (UID < 1000), de `nixbld*`, du compte courant, d'un nom invalide ;
+//!  - groupe hors de la liste fermée, `wheel` réclamé hors `admin: true` ;
+//!  - suppression : processus de l'UID réel seulement (jamais d'un autre), montages de session choisis par
+//!    type et préfixe strict, dossier personnel supprimé seulement si toutes les gardes tiennent
+//!    (pas un lien symbolique, sous /home, pas monté, aucun processus) ;
+//!  - empreintes `0600`, remplacent un lien symbolique au lieu de le suivre ;
+//!  - entrée standard malformée refusée sans être recopiée dans le message d'erreur.

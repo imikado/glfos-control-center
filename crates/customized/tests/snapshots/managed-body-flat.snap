@@ -1,0 +1,6 @@
+---
+source: crates/customized/tests/snapshots.rs
+---
+  glf.profile = "studio";
+  glf.environment.type = lib.mkForce "gnome";
+  glf.features.gaming.enable = lib.mkForce true;

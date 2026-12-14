@@ -1,0 +1,14 @@
+---
+source: crates/customized/tests/snapshots.rs
+---
+  config = lib.mkMerge [
+    (lib.optionalAttrs (lib.hasAttrByPath [ "glf" "profile" ] options) {
+      glf.profile = "studio";
+    })
+    (lib.optionalAttrs (lib.hasAttrByPath [ "glf" "environment" "type" ] options) {
+      glf.environment.type = lib.mkForce "gnome";
+    })
+    (lib.optionalAttrs (lib.hasAttrByPath [ "glf" "features" "gaming" "enable" ] options) {
+      glf.features.gaming.enable = lib.mkForce true;
+    })
+  ];

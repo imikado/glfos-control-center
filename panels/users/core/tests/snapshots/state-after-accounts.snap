@@ -1,0 +1,22 @@
+---
+source: panels/users/core/tests/parity.rs
+---
+# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.
+{
+  format = "glf-customizer-state-v1";
+  profile = "standard";
+  desktop = "plasma";
+  overrides = {
+    "communication.apps.discord.enable" = false;
+    "gaming.enable" = true;
+  };
+  advanced = {
+    "mode" = true;
+    "accounts" = "alice,bob,dave";
+    "groups.alice" = "video";
+    "groups.bob" = "audio";
+    "groups.dave" = "video";
+    "hostname" = "glf-laptop";
+    "plymouth-theme" = "rising";
+  };
+}
