@@ -20,7 +20,7 @@ use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};
 
 use crate::credentials::domain::name_problem;
-use crate::shared::{SambaUser, CREDENTIALS_DIR, PENDING_PASSWORDS_DIR};
+use crate::shared::{SambaUser, CREDENTIALS_DIR, DEDICATED_GROUP, PENDING_PASSWORDS_DIR};
 use crate::DESCRIPTOR;
 
 /// `smbpasswd` du paquet `samba`, chemin du store fixé à la compilation
@@ -154,6 +154,50 @@ impl PrivilegedHandler for NetworkSharesHandler {
     }
 }
 
+/// Refuse un compte existant qui n'est pas un compte dédié du panneau
+/// (BUG-TEST-12-001) : `root`, comptes de connexion (uid >= 1000) et, quand le
+/// groupe dédié existe, tout compte qui n'en fait pas partie. Un compte absent
+/// est accepté (créé à la reconstruction).
+fn ensure_dedicated(sys: &dyn RootSystem, user: &SambaUser) -> Result<(), ActionError> {
+    let refuse = |why: &str| {
+        ActionError::Other(format!(
+            "{} is not a dedicated Samba account: {why}",
+            user.as_str()
+        ))
+    };
+    let passwd = sys.read_file(Path::new("/etc/passwd"))?.unwrap_or_default();
+    let passwd = String::from_utf8_lossy(&passwd);
+    let prefix = format!("{}:", user.as_str());
+    let Some(line) = passwd.lines().find(|l| l.starts_with(&prefix)) else {
+        return Ok(());
+    };
+    let fields: Vec<&str> = line.split(':').collect();
+    let uid: u32 = fields
+        .get(2)
+        .and_then(|v| v.parse().ok())
+        .ok_or_else(|| refuse("unreadable uid"))?;
+    let gid: Option<u32> = fields.get(3).and_then(|v| v.parse().ok());
+    if uid == 0 || uid >= 1000 {
+        return Err(refuse("system or login account"));
+    }
+    let group = sys.read_file(Path::new("/etc/group"))?.unwrap_or_default();
+    let group = String::from_utf8_lossy(&group);
+    let dedicated = group.lines().find_map(|l| {
+        let f: Vec<&str> = l.split(':').collect();
+        (f.first() == Some(&DEDICATED_GROUP)).then(|| {
+            let members = f.get(3).copied().unwrap_or("");
+            (
+                f.get(2).and_then(|g| g.parse::<u32>().ok()),
+                members.split(',').any(|m| m == user.as_str()),
+            )
+        })
+    });
+    match dedicated {
+        Some((g, member)) if !member && g != gid => Err(refuse("not in the dedicated group")),
+        _ => Ok(()),
+    }
+}
+
 struct SetPassword {
     user: SambaUser,
     password: SecretString,
@@ -189,6 +233,7 @@ impl PrivilegedAction for SetPassword {
     }
 
     fn run(&self, sys: &dyn RootSystem, log: &mut dyn EventSink) -> Result<(), ActionError> {
+        ensure_dedicated(sys, &self.user)?;
         log.log(&self.describe());
         if self.account_exists(sys)? {
             let out = sys.run(
@@ -240,6 +285,7 @@ impl PrivilegedAction for RemoveAccount {
     }
 
     fn run(&self, sys: &dyn RootSystem, log: &mut dyn EventSink) -> Result<(), ActionError> {
+        ensure_dedicated(sys, &self.user)?;
         log.log(&self.describe());
         // Le compte Unix lui-même disparaît avec la reconstruction (il n'est
         // plus déclaré). Une entrée Samba absente n'est pas une erreur
@@ -419,6 +465,42 @@ mod tests {
         assert!(!format!("{:?}", log.events).contains("s3cret"));
     }
 
+    #[test]
+    fn system_and_login_accounts_are_refused() {
+        // Noms reserves : refus des l'analyse.
+        for name in ["root", "nobody", "nixbld1", "systemd-network"] {
+            assert!(parse(set_password(name), &store(&format!("samba:{name}"), "pw")).is_err());
+            assert!(parse(
+                serde_json::json!({"type": "remove_samba_account", "user": name}),
+                &store("x", "y")
+            )
+            .is_err());
+        }
+        // Compte existant de connexion (uid >= 1000) ou hors du groupe dedie : refus a l'execution.
+        let root = FakeRoot::default();
+        root.files.borrow_mut().insert(
+            "/etc/passwd".into(),
+            (b"alice:x:1000:100::/home/alice:/bin/sh\nsshd:x:993:993::/:/bin/nologin\ndocs:x:990:990::/:/bin/nologin\n".to_vec(), 0o644),
+        );
+        root.files.borrow_mut().insert(
+            "/etc/group".into(),
+            (b"nix-samba-share:x:990:\n".to_vec(), 0o644),
+        );
+        for name in ["alice", "sshd"] {
+            let set = parse(set_password(name), &store(&format!("samba:{name}"), "pw")).unwrap();
+            assert!(set.run(&root, &mut VecEventSink::default()).is_err());
+            let rm = parse(
+                serde_json::json!({"type": "remove_samba_account", "user": name}),
+                &store("x", "y"),
+            )
+            .unwrap();
+            assert!(rm.run(&root, &mut VecEventSink::default()).is_err());
+        }
+        assert!(root.commands.borrow().is_empty());
+        let ok = parse(set_password("docs"), &store("samba:docs", "pw")).unwrap();
+        ok.run(&root, &mut VecEventSink::default()).unwrap();
+        assert_eq!(root.commands.borrow().len(), 1);
+    }
     #[test]
     fn password_of_a_future_account_is_kept_for_the_next_boot() {
         let root = FakeRoot::default();

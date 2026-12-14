@@ -908,6 +908,7 @@ dependencies = [
  "glfos-core",
  "glfos-nix",
  "glfos-panel-api",
+ "glfos-panel-testkit",
  "mdns-sd",
  "secrecy",
  "serde",

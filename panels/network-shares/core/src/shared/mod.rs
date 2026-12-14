@@ -44,10 +44,19 @@ impl SambaUser {
             && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
     }
 
+    /// Nom réservé à un compte du système (jamais un compte dédié, BUG-TEST-12-001).
+    pub fn is_reserved(name: &str) -> bool {
+        matches!(name, "root" | "nobody" | "nogroup" | "daemon")
+            || name.starts_with("nixbld")
+            || name.starts_with("systemd-")
+    }
+
     /// Construit un compte, ou explique pourquoi le nom est refusé.
     pub fn new(name: impl Into<String>) -> Result<Self, String> {
         let name = name.into();
-        if Self::is_valid_name(&name) {
+        if Self::is_valid_name(&name) && Self::is_reserved(&name) {
+            Err("This name belongs to a system account".to_owned())
+        } else if Self::is_valid_name(&name) {
             Ok(SambaUser(name))
         } else {
             Err("Account name: lowercase letters, digits, \"-\" and \"_\" only".to_owned())
