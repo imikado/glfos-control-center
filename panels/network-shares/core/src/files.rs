@@ -113,20 +113,37 @@ pub fn read_snapshot(ports: &Ports) -> Result<Snapshot, PanelError> {
     } else {
         None
     };
-    let accounts = ports.users.users().unwrap_or_default();
-    let groups = ports.users.groups().unwrap_or_default();
+    // Comptes et groupes illisibles : la verification "nom deja pris" serait
+    // permissive sans le dire (BUG-TEST-12-002), donc `Degraded`.
+    let port_error = |what: &str, e: PortError| PanelError::Read {
+        path: PathBuf::from(what),
+        message: e.to_string(),
+    };
+    let accounts = ports
+        .users
+        .users()
+        .map_err(|e| port_error("/etc/passwd", e))?;
+    let groups = ports
+        .users
+        .groups()
+        .map_err(|e| port_error("/etc/group", e))?;
     let legacy_bookmarks = match (any_legacy, ports.users.current_user()) {
-        (true, Ok(me)) => fs
-            .read(&me.home.join(".config/gtk-3.0/bookmarks"))
-            .ok()
-            .flatten()
-            .map(|b| {
-                String::from_utf8_lossy(&b)
-                    .lines()
-                    .map(str::to_owned)
-                    .collect()
-            })
-            .unwrap_or_default(),
+        (true, Ok(me)) => {
+            // Absent : pas de libelles. Illisible : `Degraded` (BUG-TEST-12-002).
+            let bookmarks = me.home.join(".config/gtk-3.0/bookmarks");
+            fs.read(&bookmarks)
+                .map_err(|e| PanelError::Read {
+                    path: bookmarks.clone(),
+                    message: e.to_string(),
+                })?
+                .map(|b| {
+                    String::from_utf8_lossy(&b)
+                        .lines()
+                        .map(str::to_owned)
+                        .collect()
+                })
+                .unwrap_or_default()
+        }
         _ => Vec::new(),
     };
     let creds_dir = paths.resolve(Path::new(CREDENTIALS_DIR));
