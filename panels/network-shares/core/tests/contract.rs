@@ -75,7 +75,6 @@ fn suite() -> glfos_panel_testkit::ContractSuite<glfos_panel_network_shares::Bac
 
 /// Suite complète, y compris la lecture en échec des signets GTK de la migration.
 #[test]
-#[ignore = "BUG-TEST-12-002"]
 fn every_check_runs() {
     let report = suite().run_all();
     report.assert_passed();

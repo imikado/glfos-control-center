@@ -191,14 +191,69 @@ fn unknown_or_malformed_actions_are_refused() {
     }
 }
 
-/// Défense en profondeur : le helper accepte tout nom syntaxiquement valide,
-/// y compris `root` ou un compte de connexion. Voir BUG-TEST-12-001.
+/// Comptes visés par les actions : refus à l'exécution des comptes système et de
+/// connexion, acceptation des comptes dédiés (BUG-TEST-12-001, corrigé).
+const PASSWD: &str = "root:x:0:0::/root:/bin/sh\nnobody:x:65534:65534::/var/empty:/bin/nologin\ndaemon:x:2:2::/:/bin/nologin\nalice:x:1001:100::/home/alice:/bin/bash\njeux-share:x:990:990::/:/bin/nologin\n";
+const GROUP: &str = "root:x:0:\nnix-samba-share:x:990:jeux-share\n";
+
+fn try_run(action: &Value, user_secret: &str) -> Result<DirRoot, String> {
+    let root = DirRoot::new();
+    root.write_file_for_test("/etc/passwd", PASSWD);
+    root.write_file_for_test("/etc/group", GROUP);
+    let s = store(&[(user_secret, "pw")]);
+    let action = parse(action, &s)?;
+    action
+        .run(&root, &mut VecEventSink::default())
+        .map_err(|e| e.to_string())?;
+    Ok(root)
+}
+
 #[test]
-#[ignore = "BUG-TEST-12-001"]
-fn system_accounts_are_refused_by_the_handler() {
-    let s = store(&[("samba:root", "pw")]);
-    assert!(parse(&set_password("root"), &s).is_err());
-    assert!(parse(&json!({"type": "remove_samba_account", "user": "root"}), &s).is_err());
+fn system_and_login_accounts_are_refused_at_run_time() {
+    for user in ["root", "nobody", "daemon", "alice"] {
+        let set = try_run(&set_password(user), &format!("samba:{user}"));
+        assert!(set.is_err(), "set {user}");
+        let rm = try_run(&json!({"type": "remove_samba_account", "user": user}), "x");
+        assert!(rm.is_err(), "remove {user}");
+    }
+}
+
+#[test]
+fn dedicated_accounts_are_accepted() {
+    let root = try_run(&set_password("jeux-share"), "samba:jeux-share").unwrap();
+    assert_eq!(root.calls.borrow()[0].args, ["-s", "-a", "jeux-share"]);
+    // Compte dédié qui n'existe pas encore : mot de passe en attente.
+    assert!(try_run(&set_password("docs"), "samba:docs").is_ok());
+    assert!(try_run(
+        &json!({"type": "remove_samba_account", "user": "jeux-share"}),
+        "x"
+    )
+    .is_ok());
+}
+
+/// Parité nix-samba : pour « utilisateurs choisis », l'ancienne application ne
+/// posait AUCUN mot de passe Samba (elle affichait seulement « smbpasswd -a »).
+/// Le panneau n'émet donc aucune action de mot de passe pour ces comptes, et le
+/// helper refuse un compte de connexion : aucune régression.
+#[test]
+fn chosen_users_get_no_password_action_as_in_nix_samba() {
+    use glfos_panel_api::PanelBackend;
+    use glfos_panel_network_shares::local::domain::{Access, LocalShare};
+    let base = glfos_panel_testkit::NixosTree::fresh_install();
+    let mut b = load(&base);
+    let users = Access::Users {
+        users: vec!["glfuser".into(), "alice".into()],
+    };
+    b.features_mut()
+        .local
+        .add(LocalShare::new("Famille", "/srv/f", users), None)
+        .unwrap();
+    let c = b.contribution().unwrap();
+    assert!(
+        c.actions.is_empty() && c.secrets.is_empty(),
+        "{:?}",
+        c.actions
+    );
 }
 
 // ---------------------------------------------------------------------------
