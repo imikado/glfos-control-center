@@ -1,0 +1,18 @@
+{"blockdevices":[
+{"name":"sda","path":"/dev/sda","type":"disk","size":1000,"model":"SYS-ANON","serial":"A","rm":false,"ro":false,"mountpoints":[null],"children":[
+ {"name":"sda1","path":"/dev/sda1","type":"part","size":100,"fstype":"vfat","uuid":"AAAA-0001","mountpoints":["/boot"]},
+ {"name":"sda2","path":"/dev/sda2","type":"part","size":900,"fstype":"ext4","uuid":"00000000-0000-4000-8000-000000000001","mountpoints":["/","/nix/store"]}]},
+{"name":"sdb","path":"/dev/sdb","type":"disk","size":2000,"model":"MNT-ANON","serial":"B","rm":true,"ro":false,"mountpoints":[null],"children":[
+ {"name":"sdb1","path":"/dev/sdb1","type":"part","size":2000,"fstype":"ext4","uuid":"00000000-0000-4000-8000-000000000002","mountpoints":["/media/usb"]}]},
+{"name":"sdc","path":"/dev/sdc","type":"disk","size":3000,"model":"SWP-ANON","serial":"C","rm":false,"ro":false,"mountpoints":[null],"children":[
+ {"name":"sdc1","path":"/dev/sdc1","type":"part","size":3000,"fstype":"swap","uuid":"00000000-0000-4000-8000-000000000003","mountpoints":["[SWAP]"]}]},
+{"name":"sdd","path":"/dev/sdd","type":"disk","size":4000,"model":"RO-ANON","serial":"D","rm":true,"ro":true,"mountpoints":[null]},
+{"name":"sde","path":"/dev/sde","type":"disk","size":5000,"model":"FREE-ANON","serial":"E","rm":true,"ro":false,"mountpoints":[null],"children":[
+ {"name":"sde1","path":"/dev/sde1","type":"part","size":5000,"fstype":"ext4","uuid":"00000000-0000-4000-8000-000000000005","mountpoints":[null]}]},
+{"name":"sdf","path":"/dev/sdf","type":"disk","size":6000,"model":"BARE-ANON","serial":"F","rm":true,"ro":false,"mountpoints":[null]},
+{"name":"nvme0n1","path":"/dev/nvme0n1","type":"disk","size":7000,"model":"NVME-ANON","serial":"G","rm":false,"ro":false,"mountpoints":[null],"children":[
+ {"name":"nvme0n1p1","path":"/dev/nvme0n1p1","type":"part","size":7000,"fstype":"ntfs","uuid":"0000000000000F03","mountpoints":[null]}]},
+{"name":"sdg","path":"/dev/sdg","type":"disk","size":8000,"model":"LUKS-ANON","serial":"H","rm":false,"ro":false,"mountpoints":[null],"children":[
+ {"name":"sdg1","path":"/dev/sdg1","type":"part","size":8000,"fstype":"crypto_LUKS","mountpoints":[null],"children":[
+  {"name":"luks-h","path":"/dev/mapper/luks-h","type":"crypt","size":8000,"fstype":"ext4","uuid":"00000000-0000-4000-8000-000000000008","mountpoints":["/home"]}]}]}
+]}

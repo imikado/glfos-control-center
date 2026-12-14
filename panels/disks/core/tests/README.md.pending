@@ -1,8 +1,0 @@
-# Tests du panneau Disques (TEST-11), en attente d'IMPL-12
-
-Les fichiers `*.rs.pending` ne sont pas compilés : le panneau `disks` n'est
-qu'un squelette. Ils sont écrits d'après la spec (§6.2, §4.6, §5.6), `docs/TEST_PARITY.md`
-et `tests/corpus/expected/legacy/nix-disk/`. Les noms de l'API (`DisksState`,
-`parse_filesystems`, `render_disks_nix`, `migrate_hardware_configuration`,
-`validate_format`, `DisksHandler`) sont **supposés** : à adapter quand IMPL-12 publie son API,
-puis renommer en `.rs`. Fixtures lsblk : `fixtures/`, plus `tests/corpus/lsblk/`.
