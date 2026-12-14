@@ -201,7 +201,11 @@ impl FormatDisk {
         parse_lsblk(&String::from_utf8_lossy(&out.stdout)).map_err(refuse)
     }
 
-    fn check(&self, out: &glfos_panel_api::CommandOutput, program: &Path) -> Result<(), ActionError> {
+    fn check(
+        &self,
+        out: &glfos_panel_api::CommandOutput,
+        program: &Path,
+    ) -> Result<(), ActionError> {
         if out.success() {
             return Ok(());
         }
@@ -219,11 +223,7 @@ impl FormatDisk {
 
     /// Attend que `lsblk` montre la partition créée sous le disque ; refait le
     /// contrôle du disque à chaque lecture.
-    fn wait_for_partition(
-        &self,
-        sys: &dyn RootSystem,
-        partition: &str,
-    ) -> Result<(), ActionError> {
+    fn wait_for_partition(&self, sys: &dyn RootSystem, partition: &str) -> Result<(), ActionError> {
         for _ in 0..WAIT_TRIES {
             let disks = self.read_disks(sys)?;
             let disk = disks
@@ -357,7 +357,13 @@ mod tests {
         fn read_file(&self, _: &Path) -> Result<Option<Vec<u8>>, ActionError> {
             Err(ActionError::NotImplemented("read_file"))
         }
-        fn write_file(&self, _: &Path, _: &[u8], _: u32, _: Option<(u32, u32)>) -> Result<(), ActionError> {
+        fn write_file(
+            &self,
+            _: &Path,
+            _: &[u8],
+            _: u32,
+            _: Option<(u32, u32)>,
+        ) -> Result<(), ActionError> {
             Err(ActionError::NotImplemented("write_file"))
         }
         fn remove_file(&self, _: &Path) -> Result<(), ActionError> {
@@ -366,17 +372,32 @@ mod tests {
         fn create_dir_all(&self, _: &Path, _: u32) -> Result<(), ActionError> {
             Err(ActionError::NotImplemented("create_dir_all"))
         }
-        fn run(&self, program: &Path, args: &[OsString], _: Option<&[u8]>) -> Result<CommandOutput, ActionError> {
+        fn run(
+            &self,
+            program: &Path,
+            args: &[OsString],
+            _: Option<&[u8]>,
+        ) -> Result<CommandOutput, ActionError> {
             let name = program.file_name().unwrap().to_string_lossy().into_owned();
             let line = format!(
                 "{name} {}",
-                args.iter().map(|a| a.to_string_lossy()).collect::<Vec<_>>().join(" ")
+                args.iter()
+                    .map(|a| a.to_string_lossy())
+                    .collect::<Vec<_>>()
+                    .join(" ")
             );
             self.calls.borrow_mut().push(line);
             if self.fail_on == Some("sgdisk") && name == "sgdisk" {
-                return Ok(CommandOutput { status: Some(2), stdout: vec![], stderr: b"boom".to_vec() });
+                return Ok(CommandOutput {
+                    status: Some(2),
+                    stdout: vec![],
+                    stderr: b"boom".to_vec(),
+                });
             }
-            let mut out = CommandOutput { status: Some(0), ..CommandOutput::default() };
+            let mut out = CommandOutput {
+                status: Some(0),
+                ..CommandOutput::default()
+            };
             if name == "sgdisk" {
                 *self.sgdisk_done.borrow_mut() = true;
             }
@@ -418,7 +439,10 @@ mod tests {
         let root = FakeRoot::new();
         a.run(&root, &mut VecEventSink::default()).unwrap();
         let calls = root.calls.borrow();
-        assert_eq!(calls[0], "lsblk --json -b -o ".to_owned() + crate::shared::LSBLK_COLUMNS);
+        assert_eq!(
+            calls[0],
+            "lsblk --json -b -o ".to_owned() + crate::shared::LSBLK_COLUMNS
+        );
         assert!(calls.contains(&"sgdisk --zap-all /dev/sdb".to_owned()));
         assert!(calls.contains(&"sgdisk --clear --new=1:0:0 --typecode=1:8300 /dev/sdb".to_owned()));
         assert_eq!(
@@ -438,7 +462,10 @@ mod tests {
             v["serial"] = serde_json::Value::Null;
             let a = parse(v).unwrap();
             let root = FakeRoot::new();
-            assert!(a.run(&root, &mut VecEventSink::default()).is_err(), "{device}");
+            assert!(
+                a.run(&root, &mut VecEventSink::default()).is_err(),
+                "{device}"
+            );
             assert!(
                 root.calls.borrow().iter().all(|c| c.starts_with("lsblk")),
                 "{device}: {:?}",
@@ -449,7 +476,10 @@ mod tests {
         let mut v = action("/dev/sdb");
         v["size"] = 501.into();
         let root = FakeRoot::new();
-        let err = parse(v).unwrap().run(&root, &mut VecEventSink::default()).unwrap_err();
+        let err = parse(v)
+            .unwrap()
+            .run(&root, &mut VecEventSink::default())
+            .unwrap_err();
         assert!(err.to_string().contains("changed"), "{err}");
         assert_eq!(root.calls.borrow().len(), 1);
     }
@@ -475,8 +505,18 @@ mod tests {
     #[test]
     fn hostile_actions_are_refused_at_parse_time() {
         for device in [
-            "/dev/sda1", "../dev/sdb", "/dev/sdb ", "/dev/sdb\n", "/dev/null", "/etc/passwd", "sdb", "",
-            "/dev/mapper/root", "/dev/sdb; rm -rf /", "-rf", "/dev/disk/by-id/usb",
+            "/dev/sda1",
+            "../dev/sdb",
+            "/dev/sdb ",
+            "/dev/sdb\n",
+            "/dev/null",
+            "/etc/passwd",
+            "sdb",
+            "",
+            "/dev/mapper/root",
+            "/dev/sdb; rm -rf /",
+            "-rf",
+            "/dev/disk/by-id/usb",
         ] {
             assert!(parse(action(device)).is_err(), "{device:?}");
         }
@@ -503,7 +543,11 @@ mod tests {
             label: String::new(),
             owner_uid: 1000,
             owner_gid: 100,
-            identity: DiskIdentity { size: 1, model: None, serial: None },
+            identity: DiskIdentity {
+                size: 1,
+                model: None,
+                serial: None,
+            },
         };
         assert!(parse(DisksAction::format(&request).to_value()).is_ok());
     }

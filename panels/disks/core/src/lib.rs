@@ -89,7 +89,11 @@ pub fn backend(ports: &Ports) -> Backend {
             ports.clone(),
             Arc::new(if ports.paths.is_sandboxed() {
                 // Bac à sable : le `lsblk` (faux) de la racine simulée, jamais le réel.
-                LsblkSource::with_program(ports.paths.resolve(&Path::new(shared::programs::CURRENT_SYSTEM_BIN).join("lsblk")))
+                LsblkSource::with_program(
+                    ports
+                        .paths
+                        .resolve(&Path::new(shared::programs::CURRENT_SYSTEM_BIN).join("lsblk")),
+                )
             } else {
                 LsblkSource::system()
             }),
@@ -252,9 +256,10 @@ impl DisksBackend {
 
     /// Montages configurés dont la partition est absente (§6.2).
     pub fn missing_mounts(&self) -> Vec<MissingMount> {
-        self.features
-            .missing
-            .detect(self.features.mounts.items(), self.features.inventory.disks())
+        self.features.missing.detect(
+            self.features.mounts.items(),
+            self.features.inventory.disks(),
+        )
     }
 
     /// Cas d'usage : retire de la configuration les montages absents.
@@ -356,7 +361,11 @@ fn take_over(
     // Ordre de `settings.json` conservé, ajouts à la fin.
     let mut merged: Vec<MountEntry> = known
         .iter()
-        .filter_map(|k| read.iter().find(|r| r.mount_point == k.mount_point).cloned())
+        .filter_map(|k| {
+            read.iter()
+                .find(|r| r.mount_point == k.mount_point)
+                .cloned()
+        })
         .collect();
     merged.extend(
         read.iter()
@@ -417,9 +426,8 @@ fn interpret(snapshot: &Snapshot) -> Result<Interpreted, Vec<Issue>> {
                     format!("{detail}\n\n{text}"),
                 )
             })?;
-            let sections = sections(&mounts).map_err(|detail| {
-                issue("disks.nix cannot be understood", &snapshot.nix, detail)
-            })?;
+            let sections = sections(&mounts)
+                .map_err(|detail| issue("disks.nix cannot be understood", &snapshot.nix, detail))?;
             let mut out = Interpreted::plain(sections);
             out.regenerate =
                 Some("settings.json is missing and will be created from disks.nix".into());
@@ -489,10 +497,13 @@ impl PanelBackend for DisksBackend {
         let paths = self.ports.paths.clone();
         let mode = self.ports.mode;
         let source = self.source.clone();
+        let users = self.ports.users.clone();
         Box::new(move || {
             let snapshot = match mode {
                 RunMode::Demo => files::demo_snapshot(&paths)?,
-                RunMode::System => files::read_snapshot(fs.as_ref(), &paths, source.as_ref())?,
+                RunMode::System => {
+                    files::read_snapshot(fs.as_ref(), &paths, source.as_ref(), users.as_ref())?
+                }
             };
             Ok(Loaded::new(snapshot))
         })
@@ -515,6 +526,7 @@ impl PanelBackend for DisksBackend {
         }
         if errors.is_empty() {
             self.features.inventory.set(Some(snapshot.disks.clone()));
+            self.features.format.set_owners(snapshot.owners.clone());
             self.state = State::Ready(Box::new(Ready {
                 snapshot,
                 regenerate: found.regenerate,

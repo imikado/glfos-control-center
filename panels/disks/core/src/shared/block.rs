@@ -105,9 +105,7 @@ impl Block {
 
     /// Vrai si un montage du système (`/`, `/boot`, `/nix`…) est ici ou dessous.
     pub fn holds_critical_mount(&self) -> bool {
-        self.all_mountpoints()
-            .into_iter()
-            .any(|m| is_critical_mount(m))
+        self.all_mountpoints().into_iter().any(is_critical_mount)
     }
 
     /// Vrai si le bloc porte un système de fichiers qu'on peut monter.
@@ -183,9 +181,7 @@ fn number(value: &Value) -> u64 {
 }
 
 fn non_empty(value: Option<String>) -> Option<String> {
-    value
-        .map(|v| v.trim().to_owned())
-        .filter(|v| !v.is_empty())
+    value.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty())
 }
 
 impl Raw {

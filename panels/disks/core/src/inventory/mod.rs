@@ -39,9 +39,11 @@ impl Inventory {
 
     /// Le volume dont l'UUID est `uuid` (sans tenir compte de la casse).
     pub fn volume_by_uuid(&self, uuid: &str) -> Option<&Block> {
-        self.volumes()
-            .into_iter()
-            .find(|v| v.uuid.as_deref().is_some_and(|u| u.eq_ignore_ascii_case(uuid)))
+        self.volumes().into_iter().find(|v| {
+            v.uuid
+                .as_deref()
+                .is_some_and(|u| u.eq_ignore_ascii_case(uuid))
+        })
     }
 }
 

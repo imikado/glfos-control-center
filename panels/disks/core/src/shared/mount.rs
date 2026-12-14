@@ -108,9 +108,8 @@ impl DeviceRef {
     /// `Some(vrai)` si `block` est ce périphérique, `None` si la désignation
     /// ne se compare pas à `lsblk`.
     pub fn matches(&self, block: &Block) -> Option<bool> {
-        let eq = |a: &Option<String>, b: &str| {
-            a.as_deref().is_some_and(|a| a.eq_ignore_ascii_case(b))
-        };
+        let eq =
+            |a: &Option<String>, b: &str| a.as_deref().is_some_and(|a| a.eq_ignore_ascii_case(b));
         match self {
             DeviceRef::Uuid(v) => Some(eq(&block.uuid, v)),
             DeviceRef::Label(v) => Some(block.label.as_deref() == Some(v.as_str())),
@@ -130,7 +129,10 @@ mod tests {
     fn options_match_nix_disk() {
         let o = |fs, mp| default_options(fs, mp).join(" ");
         assert_eq!(o("ext4", "/media/a"), "defaults nofail x-gvfs-show");
-        assert_eq!(o("btrfs", "/media/a"), "defaults nofail x-gvfs-show compress=zstd");
+        assert_eq!(
+            o("btrfs", "/media/a"),
+            "defaults nofail x-gvfs-show compress=zstd"
+        );
         assert!(o("ntfs3", "/media/a").ends_with("uid=1000 gid=100 umask=022"));
         assert_eq!(o("ext4", "/"), "defaults nofail");
     }
@@ -151,7 +153,10 @@ mod tests {
             DeviceRef::parse("/dev/disk/by-uuid/AB"),
             DeviceRef::Uuid("AB".into())
         );
-        assert_eq!(DeviceRef::parse("/dev/sda1"), DeviceRef::Path("/dev/sda1".into()));
+        assert_eq!(
+            DeviceRef::parse("/dev/sda1"),
+            DeviceRef::Path("/dev/sda1".into())
+        );
         assert_eq!(DeviceRef::parse("/dev/disk/by-id/x"), DeviceRef::Unknown);
         assert_eq!(DeviceRef::parse("tmpfs"), DeviceRef::Unknown);
     }

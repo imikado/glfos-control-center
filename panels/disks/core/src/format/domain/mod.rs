@@ -35,6 +35,17 @@ impl DiskIdentity {
     }
 }
 
+/// Compte proposé comme propriétaire.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Owner {
+    /// Nom de connexion.
+    pub name: String,
+    /// UID.
+    pub uid: u32,
+    /// GID du groupe principal.
+    pub gid: u32,
+}
+
 /// Demande de formatage (GPT, une partition ext4).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FormatRequest {
@@ -95,7 +106,8 @@ pub fn check_disk(disk: &Disk) -> Result<(), Refusal> {
 /// Nom de périphérique accepté (`sda`, `vdb`, `nvme0n1`, `mmcblk0`…) : une
 /// liste fermée de formes de disques entiers, jamais un chemin libre.
 fn is_whole_disk_name(name: &str) -> bool {
-    let letters = |rest: &str| (1..=3).contains(&rest.len()) && rest.bytes().all(|b| b.is_ascii_lowercase());
+    let letters =
+        |rest: &str| (1..=3).contains(&rest.len()) && rest.bytes().all(|b| b.is_ascii_lowercase());
     let digits = |s: &str| !s.is_empty() && s.len() <= 4 && s.bytes().all(|b| b.is_ascii_digit());
     for prefix in ["sd", "vd", "xvd", "hd"] {
         if let Some(rest) = name.strip_prefix(prefix) {
@@ -145,7 +157,7 @@ pub fn validate_label(label: &str) -> Result<(), ValidationError> {
 pub fn validate_request(request: &FormatRequest) -> Result<(), ValidationError> {
     if !is_formattable_path(&request.device) {
         return Err(
-            ValidationError::new("This is not a disk that can be formatted").at("format", "device")
+            ValidationError::new("This is not a disk that can be formatted").at("format", "device"),
         );
     }
     validate_label(&request.label)?;
@@ -197,14 +209,44 @@ mod tests {
 
     #[test]
     fn only_whole_disk_names_are_accepted() {
-        for ok in ["/dev/sda", "/dev/sdab", "/dev/vdb", "/dev/nvme0n1", "/dev/mmcblk0", "/dev/xvda", "/dev/hdc"] {
+        for ok in [
+            "/dev/sda",
+            "/dev/sdab",
+            "/dev/vdb",
+            "/dev/nvme0n1",
+            "/dev/mmcblk0",
+            "/dev/xvda",
+            "/dev/hdc",
+        ] {
             assert!(is_formattable_path(ok), "{ok}");
         }
         for bad in [
-            "", "sda", "/dev/sda1", "/dev/nvme0n1p1", "/dev/mmcblk0p1", "/dev/", "/dev/sd", "/dev/../etc/passwd",
-            "/dev/sda ", "/dev/sda\n", "/dev/mapper/x", "/dev/disk/by-id/x", "/dev/null", "/dev/zero",
-            "/dev/loop0", "/dev/sr0", "/dev/dm-0", "/etc/passwd", "/dev/sda/../sdb", "/dev/SDA", "/dev/sdabcd",
-            "/dev/nvme0n", "/dev/nvmen1", "/dev/nvme0", "//dev/sda", "/dev//sda",
+            "",
+            "sda",
+            "/dev/sda1",
+            "/dev/nvme0n1p1",
+            "/dev/mmcblk0p1",
+            "/dev/",
+            "/dev/sd",
+            "/dev/../etc/passwd",
+            "/dev/sda ",
+            "/dev/sda\n",
+            "/dev/mapper/x",
+            "/dev/disk/by-id/x",
+            "/dev/null",
+            "/dev/zero",
+            "/dev/loop0",
+            "/dev/sr0",
+            "/dev/dm-0",
+            "/etc/passwd",
+            "/dev/sda/../sdb",
+            "/dev/SDA",
+            "/dev/sdabcd",
+            "/dev/nvme0n",
+            "/dev/nvmen1",
+            "/dev/nvme0",
+            "//dev/sda",
+            "/dev//sda",
         ] {
             assert!(!is_formattable_path(bad), "{bad:?}");
         }
@@ -246,7 +288,11 @@ mod tests {
             .iter()
             .find(|d| d.path == device)
             .map(DiskIdentity::of)
-            .unwrap_or(DiskIdentity { size: 0, model: None, serial: None });
+            .unwrap_or(DiskIdentity {
+                size: 0,
+                model: None,
+                serial: None,
+            });
         FormatRequest {
             device: device.into(),
             label: "Data".into(),
@@ -265,9 +311,15 @@ mod tests {
         assert_eq!(check_disk(by_path("/dev/sdc")), Err(Refusal::InUse));
         assert_eq!(check_disk(by_path("/dev/sdd")), Err(Refusal::ReadOnly));
         assert_eq!(check_disk(by_path("/dev/sde")), Ok(()));
-        assert_eq!(check_disk(&by_path("/dev/sde").children[0]), Err(Refusal::NotADisk));
+        assert_eq!(
+            check_disk(&by_path("/dev/sde").children[0]),
+            Err(Refusal::NotADisk)
+        );
         for device in ["/dev/sda", "/dev/sdb", "/dev/sdc", "/dev/sdd"] {
-            assert!(revalidate(&request(&disks, device), &disks).is_err(), "{device}");
+            assert!(
+                revalidate(&request(&disks, device), &disks).is_err(),
+                "{device}"
+            );
         }
         assert_eq!(revalidate(&request(&disks, "/dev/sde"), &disks), Ok(()));
     }

@@ -156,7 +156,10 @@ fn hand_edited_disks_nix_is_taken_over_or_refused() {
     assert_eq!(backend.features().mounts.items().len(), 5);
     assert!(backend.has_pending_changes());
     // Option inconnue : rien n'est écrasé.
-    let unknown = nix.replace("fileSystems = {", "networking.hostName = \"x\";\n  fileSystems = {");
+    let unknown = nix.replace(
+        "fileSystems = {",
+        "networking.hostName = \"x\";\n  fileSystems = {",
+    );
     assert_ne!(unknown, nix);
     let backend = loaded_from(Some(&settings), Some(&unknown), None);
     assert!(matches!(backend.availability(), Availability::Degraded(_)));
@@ -189,8 +192,17 @@ fn migration_proposes_every_non_system_mount() {
 fn migration_removes_blocks_and_writes_the_module() {
     let backend = loaded_from(None, None, Some(HARDWARE));
     let ops = backend.migrations()[0].operations(&[]).unwrap();
-    let nix = written(&Contribution { files: ops.clone(), ..Contribution::empty() }, "disks.nix");
-    assert!(nix.contains("/media/data") && nix.contains("/home"), "{nix}");
+    let nix = written(
+        &Contribution {
+            files: ops.clone(),
+            ..Contribution::empty()
+        },
+        "disks.nix",
+    );
+    assert!(
+        nix.contains("/media/data") && nix.contains("/home"),
+        "{nix}"
+    );
     let removed: Vec<_> = ops
         .iter()
         .filter_map(|op| match op {
@@ -201,7 +213,10 @@ fn migration_removes_blocks_and_writes_the_module() {
             _ => None,
         })
         .collect();
-    assert_eq!(removed, ["fileSystems.\"/media/data\"", "fileSystems.\"/home\""]);
+    assert_eq!(
+        removed,
+        ["fileSystems.\"/media/data\"", "fileSystems.\"/home\""]
+    );
     // Retrait réel : le reste du fichier est conservé à l'octet près.
     let mut text = HARDWARE.to_owned();
     for mp in ["/media/data", "/home"] {
@@ -218,8 +233,17 @@ fn an_unchecked_mount_stays_in_hardware_configuration() {
     let ops = backend.migrations()[0]
         .operations(&["/home".to_owned()])
         .unwrap();
-    let nix = written(&Contribution { files: ops.clone(), ..Contribution::empty() }, "disks.nix");
-    assert!(nix.contains("/media/data") && !nix.contains("/home"), "{nix}");
+    let nix = written(
+        &Contribution {
+            files: ops.clone(),
+            ..Contribution::empty()
+        },
+        "disks.nix",
+    );
+    assert!(
+        nix.contains("/media/data") && !nix.contains("/home"),
+        "{nix}"
+    );
     let removed = ops
         .iter()
         .filter(|op| matches!(op, FileOp::RemoveBlock { .. }))
@@ -232,8 +256,17 @@ fn migration_follows_the_user_edits() {
     let mut backend = loaded_from(None, None, Some(HARDWARE));
     backend.add_mount("/dev/sdd1", "/media/ssd").unwrap();
     let ops = backend.migrations()[0].operations(&[]).unwrap();
-    let nix = written(&Contribution { files: ops, ..Contribution::empty() }, "disks.nix");
-    assert!(nix.contains("/media/ssd") && nix.contains("/media/data"), "{nix}");
+    let nix = written(
+        &Contribution {
+            files: ops,
+            ..Contribution::empty()
+        },
+        "disks.nix",
+    );
+    assert!(
+        nix.contains("/media/ssd") && nix.contains("/media/data"),
+        "{nix}"
+    );
 }
 
 #[test]
@@ -282,11 +315,9 @@ fn contract_suite_passes() {
     let report = suite.run_all();
     report.assert_passed();
     assert!(
-        report
-            .outcomes
-            .iter()
-            .all(|(c, o)| *o == Outcome::Passed || format!("{c:?}") == "NoSecretLeak"
-                || format!("{c:?}") == "Actions"),
+        report.outcomes.iter().all(|(c, o)| *o == Outcome::Passed
+            || format!("{c:?}") == "NoSecretLeak"
+            || format!("{c:?}") == "Actions"),
         "{report}"
     );
 }

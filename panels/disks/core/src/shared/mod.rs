@@ -7,7 +7,7 @@ pub mod mount;
 pub mod programs;
 
 pub use block::{parse_lsblk, Block, BlockKind, Disk, LSBLK_COLUMNS};
-pub use programs::{lsblk_args, Programs};
 pub use mount::{
     by_uuid_path, default_options, is_critical_mount, DeviceRef, MountEntry, CRITICAL_MOUNT_POINTS,
 };
+pub use programs::{lsblk_args, Programs};

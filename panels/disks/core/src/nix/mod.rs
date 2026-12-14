@@ -131,8 +131,18 @@ mod tests {
 
     #[test]
     fn generation_is_deterministic_with_header() {
-        let a = mount("/media/b", "/dev/disk/by-uuid/2", "btrfs", &["defaults", "compress=zstd"]);
-        let b = mount("/media/a", "/dev/disk/by-uuid/1", "ext4", &["defaults", "nofail"]);
+        let a = mount(
+            "/media/b",
+            "/dev/disk/by-uuid/2",
+            "btrfs",
+            &["defaults", "compress=zstd"],
+        );
+        let b = mount(
+            "/media/a",
+            "/dev/disk/by-uuid/1",
+            "ext4",
+            &["defaults", "nofail"],
+        );
         let nix = render(&[a.clone(), b.clone()]);
         assert_eq!(nix, render(&[b, a]));
         assert!(nix.starts_with("# glfos-control-center: panel=disks version=1\n"));
@@ -143,7 +153,12 @@ mod tests {
 
     #[test]
     fn values_are_escaped() {
-        let nix = render(&[mount("/media/a", "/dev/disk/by-label/\"x\" ${y}", "ext4", &[])]);
+        let nix = render(&[mount(
+            "/media/a",
+            "/dev/disk/by-label/\"x\" ${y}",
+            "ext4",
+            &[],
+        )]);
         assert!(nix.contains("\\\"x\\\""), "{nix}");
         assert!(nix.contains("\\${y}"), "{nix}");
         assert!(!nix.contains("options"), "{nix}");

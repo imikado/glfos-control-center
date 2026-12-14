@@ -26,6 +26,7 @@ use domain::{DiskFormatter, FormatError, FormatRequest};
 #[derive(Clone)]
 pub struct Format {
     formatter: Arc<dyn DiskFormatter>,
+    owners: Vec<domain::Owner>,
 }
 
 impl std::fmt::Debug for Format {
@@ -37,7 +38,20 @@ impl std::fmt::Debug for Format {
 impl Format {
     /// Fonctionnalité utilisant ce formateur.
     pub fn new(formatter: Arc<dyn DiskFormatter>) -> Self {
-        Format { formatter }
+        Format {
+            formatter,
+            owners: Vec::new(),
+        }
+    }
+
+    /// Intègre les propriétaires possibles lus au chargement.
+    pub fn set_owners(&mut self, owners: Vec<domain::Owner>) {
+        self.owners = owners;
+    }
+
+    /// Comptes pouvant posséder le disque formaté.
+    pub fn owners(&self) -> &[domain::Owner] {
+        &self.owners
     }
 
     /// Le formateur, à emporter sur un thread de travail (le formatage ne

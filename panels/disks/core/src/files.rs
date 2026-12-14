@@ -41,6 +41,8 @@ pub struct Snapshot {
     pub hardware: ReadFile,
     /// Disques lus par `lsblk`.
     pub disks: Vec<Disk>,
+    /// Comptes pouvant être propriétaires d un disque formaté.
+    pub owners: Vec<crate::format::domain::Owner>,
 }
 
 fn path(rel: &str) -> Result<NixosPath, PanelError> {
@@ -77,17 +79,35 @@ fn read_disks(source: &dyn BlockSource) -> Result<Vec<Disk>, PanelError> {
     })
 }
 
-/// Lit les fichiers et l'inventaire du panneau.
+/// Comptes humains (UID 1000 à 59999) ; liste vide si la lecture échoue : le
+/// formatage n offre alors aucun propriétaire plutôt que d en inventer un.
+fn read_owners(users: &dyn glfos_core::contract::SystemUsers) -> Vec<crate::format::domain::Owner> {
+    users
+        .users()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|u| u.is_human())
+        .map(|u| crate::format::domain::Owner {
+            name: u.name,
+            uid: u.uid,
+            gid: u.gid,
+        })
+        .collect()
+}
+
+/// Lit les fichiers et l inventaire du panneau.
 pub fn read_snapshot(
     fs: &dyn FileSystem,
     paths: &SystemPaths,
     source: &dyn BlockSource,
+    users: &dyn glfos_core::contract::SystemUsers,
 ) -> Result<Snapshot, PanelError> {
     Ok(Snapshot {
         settings: read(fs, paths, managed(SETTINGS_FILE)?)?,
         nix: read(fs, paths, managed(NIX_FILE)?)?,
         hardware: read(fs, paths, path(LEGACY_FILE)?)?,
         disks: read_disks(source)?,
+        owners: read_owners(users),
     })
 }
 
@@ -138,9 +158,17 @@ fn demo_mounts() -> Vec<MountEntry> {
     };
     vec![
         entry("0000000000000001", "/media/jeux", "ntfs"),
-        entry("00000000-0000-4000-8000-000000000003", "/media/data", "ext4"),
+        entry(
+            "00000000-0000-4000-8000-000000000003",
+            "/media/data",
+            "ext4",
+        ),
         entry("00000000-0000-4000-8000-000000000003", "/srv/data", "ext4"),
-        entry("00000000-0000-4000-8000-0000000000ff", "/media/ancien-disque", "ext4"),
+        entry(
+            "00000000-0000-4000-8000-0000000000ff",
+            "/media/ancien-disque",
+            "ext4",
+        ),
     ]
 }
 
@@ -155,6 +183,18 @@ pub fn demo_snapshot(paths: &SystemPaths) -> Result<Snapshot, PanelError> {
         nix: present(paths, managed(NIX_FILE)?, &nix_text),
         hardware: absent(paths, path(LEGACY_FILE)?),
         disks: parse_lsblk(DEMO_LSBLK).map_err(PanelError::Other)?,
+        owners: vec![
+            crate::format::domain::Owner {
+                name: "glfuser".into(),
+                uid: 1000,
+                gid: 100,
+            },
+            crate::format::domain::Owner {
+                name: "alice".into(),
+                uid: 1001,
+                gid: 100,
+            },
+        ],
     })
 }
 

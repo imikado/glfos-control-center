@@ -32,7 +32,10 @@ impl Mounts {
     }
 
     /// Montages courants d'un périphérique (même `device`).
-    pub fn for_device<'a>(&'a self, device: &'a str) -> impl Iterator<Item = (usize, &'a MountEntry)> {
+    pub fn for_device<'a>(
+        &'a self,
+        device: &'a str,
+    ) -> impl Iterator<Item = (usize, &'a MountEntry)> {
         self.items()
             .iter()
             .enumerate()
@@ -158,7 +161,11 @@ impl crate::Feature for Mounts {
         let mut out = Vec::new();
         let change = |kind, text: String| ChangeDescription::new(kind, text).in_feature(SECTION);
         for new in &current.items {
-            match loaded.items.iter().find(|o| o.mount_point == new.mount_point) {
+            match loaded
+                .items
+                .iter()
+                .find(|o| o.mount_point == new.mount_point)
+            {
                 None => out.push(change(
                     ChangeKind::Added,
                     format!("Mount {} on {}", new.device, new.mount_point),
@@ -171,7 +178,11 @@ impl crate::Feature for Mounts {
             }
         }
         for old in &loaded.items {
-            if !current.items.iter().any(|n| n.mount_point == old.mount_point) {
+            if !current
+                .items
+                .iter()
+                .any(|n| n.mount_point == old.mount_point)
+            {
                 out.push(change(
                     ChangeKind::Removed,
                     format!("Stop mounting {} on {}", old.device, old.mount_point),
@@ -212,7 +223,9 @@ mod tests {
         let vol = &disks[0].children[0];
         let i = mounts.add(vol, &mounts.suggest(vol)).unwrap();
         assert_eq!(mounts.items()[i].mount_point, "/media/Data");
-        assert!(mounts.items()[i].options.contains(&"compress=zstd".to_owned()));
+        assert!(mounts.items()[i]
+            .options
+            .contains(&"compress=zstd".to_owned()));
         assert!(mounts.has_pending_changes());
         assert_eq!(mounts.pending_summary().len(), 1);
         // Plusieurs points par partition.

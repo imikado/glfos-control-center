@@ -29,7 +29,10 @@ pub fn validate_mount_point(mount_point: &str) -> Result<(), ValidationError> {
     if !mount_point.starts_with('/') {
         return bad("The mount point must be an absolute path");
     }
-    if mount_point.chars().any(|c| c.is_control() || c.is_whitespace()) {
+    if mount_point
+        .chars()
+        .any(|c| c.is_control() || c.is_whitespace())
+    {
         return bad("The mount point must not contain spaces or control characters");
     }
     if mount_point.contains('"') || mount_point.contains('\\') || mount_point.contains("${") {
@@ -38,7 +41,9 @@ pub fn validate_mount_point(mount_point: &str) -> Result<(), ValidationError> {
     if mount_point.len() > 1
         && (mount_point.ends_with('/')
             || mount_point.contains("//")
-            || mount_point.split('/').any(|part| part == "." || part == ".."))
+            || mount_point
+                .split('/')
+                .any(|part| part == "." || part == ".."))
     {
         return bad("The mount point must be a normalized path");
     }
@@ -53,14 +58,12 @@ pub fn validate_mount_point(mount_point: &str) -> Result<(), ValidationError> {
 }
 
 /// Contrôle une entrée contre les autres : point valide et unique.
-pub fn validate_entry(
-    entry: &MountEntry,
-    others: &[MountEntry],
-) -> Result<(), ValidationError> {
+pub fn validate_entry(entry: &MountEntry, others: &[MountEntry]) -> Result<(), ValidationError> {
     validate_mount_point(&entry.mount_point)?;
     if entry.device.is_empty() || entry.fs_type.is_empty() {
-        return Err(ValidationError::new("The mount has no device or file system")
-            .at(SECTION, "device"));
+        return Err(
+            ValidationError::new("The mount has no device or file system").at(SECTION, "device"),
+        );
     }
     if others.iter().any(|o| o.mount_point == entry.mount_point) {
         return Err(
@@ -139,8 +142,20 @@ mod tests {
             assert!(validate_mount_point(ok).is_ok(), "{ok}");
         }
         for bad in [
-            "", "media", "/", "/boot", "/boot/efi", "/nix/store", "/media/a b", "/media/a\n",
-            "/media/../etc", "/media/", "//media", "/media/\"x", "/run/media", "/dev",
+            "",
+            "media",
+            "/",
+            "/boot",
+            "/boot/efi",
+            "/nix/store",
+            "/media/a b",
+            "/media/a\n",
+            "/media/../etc",
+            "/media/",
+            "//media",
+            "/media/\"x",
+            "/run/media",
+            "/dev",
             "/media/${x}",
         ] {
             assert!(validate_mount_point(bad).is_err(), "{bad:?}");

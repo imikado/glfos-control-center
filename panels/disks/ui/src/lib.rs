@@ -8,6 +8,7 @@ mod format;
 mod inventory;
 mod missing;
 mod mounts;
+mod shared;
 
 use std::cell::RefCell;
 use std::rc::Rc;

@@ -41,7 +41,11 @@ fn interpret(block: &FileSystemBlock) -> Reading {
     let Some(Literal::AttrSet(map)) = &block.value else {
         return unsupported("the value is computed".into());
     };
-    if let Some(key) = map.keys().map(String::as_str).find(|k| !KNOWN_KEYS.contains(k)) {
+    if let Some(key) = map
+        .keys()
+        .map(String::as_str)
+        .find(|k| !KNOWN_KEYS.contains(k))
+    {
         return unsupported(format!("unsupported option {key:?}"));
     }
     let (Some(device), Some(fs_type)) = (block.device(), block.fs_type()) else {
@@ -107,15 +111,19 @@ pub fn read_mounts(source: &str) -> Result<Vec<MountEntry>, String> {
     }
 }
 
+/// Montages proposés, et blocs non repris (point de montage, raison).
+pub type Candidates = (Vec<MountEntry>, Vec<(String, String)>);
+
 /// Montages de `hardware-configuration.nix` proposés à la migration (§4.6) :
 /// tous sauf le système (`/`, `/boot`, `/nix` et leurs sous-points). Les
 /// blocs non reconnus sont renvoyés à part et restent dans le fichier.
-pub fn migration_candidates(source: &str) -> Result<(Vec<MountEntry>, Vec<(String, String)>), String> {
+pub fn migration_candidates(source: &str) -> Result<Candidates, String> {
     let mut mounts = Vec::new();
     let mut skipped = Vec::new();
     for reading in read_all(source)? {
         match reading {
-            Reading::Mount(m) if crate::shared::is_critical_mount(&m.mount_point) || m.mount_point == "/" => {}
+            Reading::Mount(m)
+                if crate::shared::is_critical_mount(&m.mount_point) || m.mount_point == "/" => {}
             Reading::Mount(m) => mounts.push(m),
             Reading::Unsupported {
                 mount_point,
