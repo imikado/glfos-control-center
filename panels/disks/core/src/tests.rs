@@ -321,3 +321,54 @@ fn contract_suite_passes() {
         "{report}"
     );
 }
+
+/// Migration sur tous les `hardware-configuration.nix` du corpus : les montages
+/// du système restent, le reste du fichier est conservé, le résultat se relit.
+#[allow(clippy::disallowed_methods)] // test : lecture du corpus du dépôt
+#[test]
+fn migration_passes_on_the_whole_corpus() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../tests/corpus/hardware-configuration");
+    let mut seen = 0;
+    for entry in std::fs::read_dir(&dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "nix") {
+            continue;
+        }
+        seen += 1;
+        let text = std::fs::read_to_string(&path).unwrap();
+        let backend = loaded_from(None, None, Some(&text));
+        assert!(backend.is_ready(), "{path:?}: {:?}", backend.health());
+        let migrations = backend.migrations();
+        let mut after = text.clone();
+        for migration in &migrations {
+            for op in migration.operations(&[]).unwrap() {
+                if let FileOp::RemoveBlock { block, .. } = op {
+                    let mp = block
+                        .strip_prefix("fileSystems.\"")
+                        .and_then(|b| b.strip_suffix('"'))
+                        .unwrap();
+                    assert!(!glfos_nix::blocks::is_system_mount(mp), "{path:?}: {mp}");
+                    after = glfos_nix::blocks::remove_file_systems(&after, &[mp]).unwrap();
+                }
+            }
+        }
+        // Rien de système n'a bougé, et le résultat se relit sans candidat.
+        let before_sys: Vec<_> = glfos_nix::blocks::file_systems(&text)
+            .unwrap()
+            .into_iter()
+            .filter(|b| b.is_system())
+            .map(|b| b.mount_point)
+            .collect();
+        let after_sys: Vec<_> = glfos_nix::blocks::file_systems(&after)
+            .unwrap()
+            .into_iter()
+            .filter(|b| b.is_system())
+            .map(|b| b.mount_point)
+            .collect();
+        assert_eq!(before_sys, after_sys, "{path:?}");
+        let again = loaded_from(None, None, Some(&after));
+        assert!(again.migrations().is_empty(), "{path:?}: not idempotent");
+    }
+    assert!(seen >= 5, "corpus not found");
+}
