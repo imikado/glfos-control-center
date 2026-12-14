@@ -129,3 +129,44 @@ pub fn assert_parses(text: &str) {
 pub fn is_whole(edit: &Edit) -> bool {
     matches!(edit, Edit::Whole(_))
 }
+
+/// Passe le texte à `nix-instantiate --parse` (détecte aussi les attributs
+/// définis deux fois, que l'analyseur de `glfos-nix` ne voit pas). `None` si
+/// `nix-instantiate` n'est pas disponible ; sinon `Ok(())` ou le message d'erreur.
+pub fn nix_parse(text: &str) -> Option<Result<(), String>> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("nix-instantiate")
+        .args(["--parse", "-"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .ok()?;
+    child.stdin.take()?.write_all(text.as_bytes()).ok()?;
+    let out = child.wait_with_output().ok()?;
+    Some(if out.status.success() {
+        Ok(())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).into_owned())
+    })
+}
+
+/// Échoue si `nix-instantiate --parse` refuse le texte (sans effet si l'outil manque).
+pub fn assert_nix_valid(text: &str) {
+    if let Some(Err(e)) = nix_parse(text) {
+        panic!("nix-instantiate --parse refuse le fichier :\n{e}\n---\n{text}");
+    }
+}
+
+/// Texte hors des régions gérées (marqueurs et contenu retirés).
+pub fn outside_regions(text: &str) -> String {
+    use glfos_nix::regions::{find, RegionKind};
+    let mut out = text.to_owned();
+    for kind in [RegionKind::Managed, RegionKind::Persistent] {
+        if let Some(r) = find(&out, kind) {
+            out.replace_range(r.range, "");
+        }
+    }
+    out
+}

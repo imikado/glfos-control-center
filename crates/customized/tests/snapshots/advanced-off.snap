@@ -1,0 +1,28 @@
+---
+source: crates/customized/tests/snapshots.rs
+---
+# Fichier de personnalisation gere par GLF Customizer.
+# La region balisee est reecrite automatiquement ; ne pas l'editer a la main.
+# Pour des reglages manuels libres, utiliser customConfig/default.nix.
+
+{ lib, options, ... }:
+
+{
+  # >>> glf-customizer managed >>>
+  config = lib.mkMerge [
+    (lib.optionalAttrs (lib.hasAttrByPath [ "glf" "profile" ] options) {
+      glf.profile = "mini";
+    })
+    (lib.optionalAttrs (lib.hasAttrByPath [ "glf" "environment" "type" ] options) {
+      glf.environment.type = lib.mkForce "gnome";
+    })
+    # advanced
+    (lib.optionalAttrs (lib.hasAttrByPath [ "glf" "advanced" "enable" ] options) {
+      glf.advanced.enable = lib.mkForce false;
+    })
+    (lib.optionalAttrs (lib.hasAttrByPath [ "glf" "boot" "plymouth" "theme" ] options) {
+      glf.boot.plymouth.theme = lib.mkForce "rising";
+    })
+  ];
+  # <<< glf-customizer managed <<<
+}
