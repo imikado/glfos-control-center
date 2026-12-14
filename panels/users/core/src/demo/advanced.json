@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "gate": ["glf", "advanced", "enable"],
+  "entries": [
+    {
+      "id": "hostname",
+      "label": "Computer name",
+      "type": "text",
+      "status": "available",
+      "activation": "switch",
+      "risk": "low",
+      "persistent": true,
+      "option": ["networking", "hostName"],
+      "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+    },
+    {
+      "id": "accounts",
+      "label": "User accounts",
+      "description": "Create or delete user accounts and choose their groups.",
+      "type": "accounts",
+      "status": "available",
+      "activation": "switch",
+      "risk": "high",
+      "persistent": true,
+      "groups": [
+        { "id": "audio", "label": "Audio devices" },
+        { "id": "video", "label": "Video devices" },
+        { "id": "input", "label": "Input devices" },
+        { "id": "render", "label": "GPU rendering" },
+        { "id": "scanner", "label": "Scanners" },
+        { "id": "docker", "label": "Containers" },
+        { "id": "networkmanager", "label": "Network settings" }
+      ]
+    }
+  ]
+}

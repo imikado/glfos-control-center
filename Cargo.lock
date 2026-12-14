@@ -785,16 +785,25 @@ name = "glfos-panel-about"
 version = "0.1.0"
 dependencies = [
  "glfos-core",
+ "glfos-customized",
+ "glfos-nix",
  "glfos-panel-api",
+ "glfos-panel-testkit",
 ]
 
 [[package]]
 name = "glfos-panel-about-ui"
 version = "0.1.0"
 dependencies = [
+ "gettext-rs",
+ "glfos-core",
+ "glfos-customized",
  "glfos-panel-about",
  "glfos-panel-api",
  "glfos-panel-view",
+ "glfos-ui-kit",
+ "gtk4",
+ "libadwaita",
 ]
 
 [[package]]
@@ -989,16 +998,28 @@ name = "glfos-panel-users"
 version = "0.1.0"
 dependencies = [
  "glfos-core",
+ "glfos-customized",
  "glfos-panel-api",
+ "glfos-panel-testkit",
+ "secrecy",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
 name = "glfos-panel-users-ui"
 version = "0.1.0"
 dependencies = [
+ "gettext-rs",
+ "glfos-core",
+ "glfos-customized",
  "glfos-panel-api",
  "glfos-panel-users",
  "glfos-panel-view",
+ "glfos-ui-kit",
+ "gtk4",
+ "libadwaita",
+ "secrecy",
 ]
 
 [[package]]
@@ -1015,6 +1036,7 @@ name = "glfos-registry"
 version = "0.1.0"
 dependencies = [
  "glfos-core",
+ "glfos-panel-about",
  "glfos-panel-api",
  "glfos-panel-customization",
  "glfos-panel-demo",
@@ -1022,6 +1044,7 @@ dependencies = [
  "glfos-panel-firewall",
  "glfos-panel-network-shares",
  "glfos-panel-scheduler",
+ "glfos-panel-users",
  "serde_json",
 ]
 
@@ -1030,6 +1053,7 @@ name = "glfos-registry-views"
 version = "0.1.0"
 dependencies = [
  "glfos-core",
+ "glfos-panel-about-ui",
  "glfos-panel-api",
  "glfos-panel-customization-ui",
  "glfos-panel-demo-ui",
@@ -1037,6 +1061,7 @@ dependencies = [
  "glfos-panel-firewall-ui",
  "glfos-panel-network-shares-ui",
  "glfos-panel-scheduler-ui",
+ "glfos-panel-users-ui",
  "glfos-panel-view",
  "glfos-registry",
 ]
