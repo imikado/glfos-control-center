@@ -10,12 +10,13 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["demo", "firewall", "scheduler", "disks"]
+default = ["demo", "firewall", "scheduler", "disks", "network-shares"]
 # Mêmes features que glfos-registry, une par panneau.
 demo = ["glfos-registry/demo", "dep:glfos-panel-demo-ui"]
 firewall = ["glfos-registry/firewall", "dep:glfos-panel-firewall-ui"]
 scheduler = ["glfos-registry/scheduler", "dep:glfos-panel-scheduler-ui"]
 disks = ["glfos-registry/disks", "dep:glfos-panel-disks-ui"]
+network-shares = ["glfos-registry/network-shares", "dep:glfos-panel-network-shares-ui"]
 
 [dependencies]
 glfos-core.workspace = true
@@ -26,6 +27,7 @@ glfos-panel-demo-ui = { workspace = true, optional = true }
 glfos-panel-firewall-ui = { workspace = true, optional = true }
 glfos-panel-scheduler-ui = { workspace = true, optional = true }
 glfos-panel-disks-ui = { workspace = true, optional = true }
+glfos-panel-network-shares-ui = { workspace = true, optional = true }
 
 [lints]
 workspace = true

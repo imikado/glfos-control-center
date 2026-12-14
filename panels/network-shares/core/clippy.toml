@@ -1,0 +1,46 @@
+# Garde-fous de la crate `core` du panneau (spec §4.7, §4.8), vérifiés par
+# `cargo clippy` et exigés par `cargo xtask check-architecture`.
+#
+# La crate ne fait aucune E/S directe : fichiers, commandes et réseau passent
+# par les ports de `glfos_core::contract` (`ports.fs`, `ports.executor`…). Un
+# adaptateur propre au panneau, dans `<fonctionnalité>/infrastructure/`, peut
+# lever l'interdiction localement avec
+# `#[allow(clippy::disallowed_methods, clippy::disallowed_types)]` et un
+# commentaire qui le justifie ; jamais dans `domain/` (check-architecture).
+
+# Reprise du clippy.toml racine : clippy ne lit que le fichier le plus proche.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+
+disallowed-methods = [
+    { path = "std::fs::read", reason = "no I/O in a panel core: read through ports.fs (FileSystem)" },
+    { path = "std::fs::read_to_string", reason = "no I/O in a panel core: read through ports.fs (FileSystem)" },
+    { path = "std::fs::read_dir", reason = "no I/O in a panel core: use ports.fs (FileSystem)" },
+    { path = "std::fs::write", reason = "files are written by the helper from the Contribution, never by a panel" },
+    { path = "std::fs::create_dir", reason = "files are written by the helper from the Contribution" },
+    { path = "std::fs::create_dir_all", reason = "files are written by the helper from the Contribution" },
+    { path = "std::fs::remove_file", reason = "files are deleted by the helper (FileOp::Delete)" },
+    { path = "std::fs::remove_dir", reason = "files are deleted by the helper (FileOp::Delete)" },
+    { path = "std::fs::remove_dir_all", reason = "files are deleted by the helper (FileOp::Delete)" },
+    { path = "std::fs::rename", reason = "files are written by the helper from the Contribution" },
+    { path = "std::fs::copy", reason = "files are written by the helper from the Contribution" },
+    { path = "std::fs::metadata", reason = "no I/O in a panel core: use ports.fs (FileSystem)" },
+    { path = "std::fs::symlink_metadata", reason = "no I/O in a panel core: use ports.fs (FileSystem)" },
+    { path = "std::fs::canonicalize", reason = "no I/O in a panel core: use ports.fs (FileSystem)" },
+    { path = "std::fs::File::open", reason = "no I/O in a panel core: read through ports.fs (FileSystem)" },
+    { path = "std::fs::File::create", reason = "files are written by the helper from the Contribution" },
+    { path = "std::fs::OpenOptions::new", reason = "no I/O in a panel core: use ports.fs (FileSystem)" },
+    { path = "std::process::Command::new", reason = "no process in a panel core: use a port (ports.executor, ports.nix) or an adapter in <feature>/infrastructure" },
+    { path = "std::process::exit", reason = "a panel never ends the process" },
+    { path = "std::net::TcpStream::connect", reason = "no network in a panel core: use an adapter in <feature>/infrastructure" },
+    { path = "std::net::UdpSocket::bind", reason = "no network in a panel core: use an adapter in <feature>/infrastructure" },
+]
+
+disallowed-types = [
+    { path = "std::fs::File", reason = "no I/O in a panel core: use ports.fs (FileSystem)" },
+    { path = "std::fs::OpenOptions", reason = "no I/O in a panel core: use ports.fs (FileSystem)" },
+    { path = "std::process::Command", reason = "no process in a panel core: use a port or an adapter in <feature>/infrastructure" },
+    { path = "std::process::Child", reason = "no process in a panel core: use a port or an adapter in <feature>/infrastructure" },
+    { path = "std::net::TcpStream", reason = "no network in a panel core: use an adapter in <feature>/infrastructure" },
+    { path = "std::net::UdpSocket", reason = "no network in a panel core: use an adapter in <feature>/infrastructure" },
+]

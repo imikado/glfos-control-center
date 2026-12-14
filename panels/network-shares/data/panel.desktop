@@ -1,0 +1,5 @@
+# Fragment du fichier .desktop du panneau `network-shares`, ajouté par
+# `cargo xtask desktop` à ce qui vient du descripteur (Name = titre,
+# Icon, Keywords = mots-clés, Exec = glfos-control-center --panel network-shares).
+# Clés traduisibles : Comment, et Keywords si vous les redéfinissez ici.
+Comment=Change the Network Shares settings of GLF OS

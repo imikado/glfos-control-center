@@ -10,7 +10,7 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["demo", "firewall", "scheduler", "disks"]
+default = ["demo", "firewall", "scheduler", "disks", "network-shares"]
 # Un panneau = une feature (§4.7), activée par défaut. Les mêmes features
 # existent dans `glfos-registry-views` (views/Cargo.toml).
 # `demo` : panneau de démonstration, exemple vivant du contrat. À retirer des
@@ -19,6 +19,7 @@ demo = ["dep:glfos-panel-demo"]
 firewall = ["dep:glfos-panel-firewall"]
 scheduler = ["dep:glfos-panel-scheduler"]
 disks = ["dep:glfos-panel-disks"]
+network-shares = ["dep:glfos-panel-network-shares"]
 
 [dependencies]
 glfos-core.workspace = true
@@ -27,6 +28,7 @@ glfos-panel-demo = { workspace = true, optional = true }
 glfos-panel-firewall = { workspace = true, optional = true }
 glfos-panel-scheduler = { workspace = true, optional = true }
 glfos-panel-disks = { workspace = true, optional = true }
+glfos-panel-network-shares = { workspace = true, optional = true }
 
 [lints]
 workspace = true
