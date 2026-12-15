@@ -180,8 +180,14 @@ fn number(value: &Value) -> u64 {
     }
 }
 
+/// Texte lu de `lsblk` (modèle, série, étiquette, UUID…) : sans caractère de
+/// contrôle (NUL compris, BUG-QA-03-004), que le périphérique peut y mettre
+/// et qui ne doit ni planter le panneau ni finir dans un fichier Nix.
 fn non_empty(value: Option<String>) -> Option<String> {
-    value.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty())
+    value
+        .map(|v| v.chars().filter(|c| !c.is_control()).collect::<String>())
+        .map(|v| v.trim().to_owned())
+        .filter(|v| !v.is_empty())
 }
 
 impl Raw {
@@ -250,6 +256,23 @@ mod tests {
         assert!(disk.holds_critical_mount());
         assert!(disk.is_in_use());
         assert_eq!(disk.volumes().len(), 1);
+    }
+
+    /// BUG-QA-03-004 : des NUL dans model, serial, label ne plantent pas et
+    /// ne survivent pas dans les données du panneau.
+    #[test]
+    fn nul_bytes_in_text_columns_are_removed() {
+        let json = r#"{"blockdevices":[{"name":"sdb","type":"disk","size":1,"model":"Mo\u0000del\u0000","serial":"\u0000S1","children":[
+          {"name":"sdb1","type":"part","size":1,"fstype":"ext4","uuid":"u\u00001","label":"\u0000\u0000"}]}]}"#;
+        let disks = parse_lsblk(json).unwrap();
+        assert_eq!(disks[0].model.as_deref(), Some("Model"));
+        assert_eq!(disks[0].serial.as_deref(), Some("S1"));
+        let vol = &disks[0].children[0];
+        assert_eq!(vol.uuid.as_deref(), Some("u1"));
+        assert_eq!(vol.label, None);
+        let entry = crate::shared::MountEntry::new(vol, "/media/x").unwrap();
+        assert!(!format!("{entry:?}").contains("\\u{0}"));
+        assert!(!entry.device.contains('\0'));
     }
 
     #[test]

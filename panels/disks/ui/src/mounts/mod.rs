@@ -156,7 +156,9 @@ fn mount_row(state: &Rc<State>, index: usize, entry: &MountEntry) -> adw::Action
         )))
         .build();
     row.add_prefix(&gtk::Image::from_icon_name("folder-symbolic"));
-    row.add_suffix(&marks::pending_tag());
+    if state.backend.borrow().features().mounts.is_pending(entry) {
+        row.add_suffix(&marks::pending_tag());
+    }
     let remove = gtk::Button::builder()
         .icon_name("user-trash-symbolic")
         .valign(gtk::Align::Center)
