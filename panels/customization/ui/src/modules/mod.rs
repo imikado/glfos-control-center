@@ -78,10 +78,10 @@ impl Inner {
     fn build_rows(self: &Rc<Self>, catalog: &Catalog) {
         for (group_id, group) in &catalog.groups {
             let expander = adw::ExpanderRow::builder()
-                .title(gtk::glib::markup_escape_text(&label_text(&group.label)).as_str())
+                .title(glfos_ui_kit::markup(&label_text(&group.label)).as_str())
                 .build();
             if let Some(description) = &group.description {
-                expander.set_subtitle(&gtk::glib::markup_escape_text(&label_text(description)));
+                expander.set_subtitle(&glfos_ui_kit::markup(&label_text(description)));
             }
             let switch = gtk::Switch::builder().valign(gtk::Align::Center).build();
             switch.update_property(&[gtk::accessible::Property::Label(&label_text(&group.label))]);
@@ -90,7 +90,7 @@ impl Inner {
             for (section, items) in group.apps_by_section() {
                 if let Some(section) = section {
                     let heading = adw::ActionRow::builder()
-                        .title(gtk::glib::markup_escape_text(&label_text(section)).as_str())
+                        .title(glfos_ui_kit::markup(&label_text(section)).as_str())
                         .activatable(false)
                         .css_classes(["heading"])
                         .build();
@@ -98,7 +98,7 @@ impl Inner {
                 }
                 for (app_id, app) in items {
                     let row = adw::SwitchRow::builder()
-                        .title(gtk::glib::markup_escape_text(&label_text(&app.label)).as_str())
+                        .title(glfos_ui_kit::markup(&label_text(&app.label)).as_str())
                         .build();
                     let weak = Rc::downgrade(self);
                     let (g, a) = (group_id.clone(), app_id.clone());
@@ -179,7 +179,7 @@ impl Inner {
                 .and_then(|g| g.description.as_ref())
                 .map(label_text);
             row.expander
-                .set_subtitle(&gtk::glib::markup_escape_text(&match description {
+                .set_subtitle(&glfos_ui_kit::markup(&match description {
                     Some(d) => format!("{d} — {counter}"),
                     None => counter,
                 }));

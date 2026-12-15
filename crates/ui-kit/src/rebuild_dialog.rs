@@ -296,7 +296,7 @@ impl RebuildDialog {
 
     /// Change la ligne d'état (ex. « Vérifications… »).
     pub fn set_status(&self, text: &str) {
-        self.status.set_label(text);
+        self.status.set_label(&crate::text::gtk_text(text));
     }
 
     /// Ajoute une ligne au journal (nettoyée des séquences ANSI).
@@ -329,7 +329,7 @@ impl RebuildDialog {
             Event::Step { id, label } => {
                 self.waiting.set_visible(false);
                 let text = step_label(id, label);
-                self.status.set_label(&text);
+                self.status.set_label(&crate::text::gtk_text(&text));
                 self.append_log(&format!("==> {text}"));
             }
             Event::Log { line, .. } => self.append_log(line),
@@ -339,7 +339,7 @@ impl RebuildDialog {
                 detail,
             } => {
                 let text = waiting_text(*reason, *since);
-                self.waiting.set_label(&text);
+                self.waiting.set_label(&crate::text::gtk_text(&text));
                 self.waiting.set_visible(true);
                 self.status
                     .set_label(&gettext("Waiting for the GLF OS update to finish"));
@@ -388,8 +388,8 @@ impl RebuildDialog {
         self.status_icon.set_icon_name(Some(icon));
         self.status_icon.add_css_class(class);
         self.status_icon.set_visible(true);
-        self.status.set_label(&end.title);
-        self.message.set_label(&end.message);
+        self.status.set_label(&crate::text::gtk_text(&end.title));
+        self.message.set_label(&crate::text::gtk_text(&end.message));
         self.message.set_visible(true);
         self.close_button.set_sensitive(true);
         if end.offer_reboot {
@@ -414,7 +414,8 @@ impl RebuildDialog {
                 end.detail.as_deref().unwrap_or(""),
                 tail.join("\n")
             );
-            *self.report.borrow_mut() = report_text(&end.title, &detail);
+            *self.report.borrow_mut() =
+                crate::text::gtk_text(&report_text(&end.title, &detail)).into_owned();
             self.copy_button.set_visible(true);
         }
     }

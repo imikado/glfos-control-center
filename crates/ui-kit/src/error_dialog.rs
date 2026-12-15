@@ -8,6 +8,8 @@
 use adw::prelude::*;
 use gettextrs::gettext;
 
+use crate::text::gtk_text;
+
 /// Texte du rapport copié dans le presse-papiers.
 pub fn report_text(title: &str, detail: &str) -> String {
     format!(
@@ -54,10 +56,11 @@ pub fn show_error(
     message: &str,
     detail: Option<&str>,
 ) {
-    let dialog = adw::AlertDialog::new(Some(title), Some(message));
+    let (title, message) = (gtk_text(title), gtk_text(message));
+    let dialog = adw::AlertDialog::new(Some(&title), Some(&message));
     if let Some(detail) = detail.filter(|d| !d.trim().is_empty()) {
         let label = gtk::Label::builder()
-            .label(detail)
+            .label(gtk_text(detail))
             .wrap(true)
             .wrap_mode(gtk::pango::WrapMode::WordChar)
             .selectable(true)
@@ -80,7 +83,11 @@ pub fn show_error(
     dialog.add_response("close", &gettext("_Close"));
     dialog.set_default_response(Some("close"));
     dialog.set_close_response("close");
-    let report = report_text(title, &format!("{message}\n\n{}", detail.unwrap_or("")));
+    let report = gtk_text(&report_text(
+        &title,
+        &format!("{message}\n\n{}", detail.unwrap_or("")),
+    ))
+    .into_owned();
     dialog.connect_response(Some("copy"), move |dialog, _| {
         dialog.clipboard().set_text(&report);
     });

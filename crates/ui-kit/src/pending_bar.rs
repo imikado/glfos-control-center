@@ -86,7 +86,8 @@ impl PendingBar {
             Some(reason) if !enabled => reason.to_owned(),
             _ => gettext("Apply all pending changes with a single authentication"),
         };
-        self.apply.set_tooltip_text(Some(&tooltip));
+        self.apply
+            .set_tooltip_text(Some(&crate::text::gtk_text(&tooltip)));
     }
 
     /// Clic sur **Voir**.

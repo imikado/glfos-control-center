@@ -48,8 +48,8 @@ impl Inner {
             Access::Dedicated { .. } => gettext("Dedicated account"),
         };
         let row = adw::ActionRow::builder()
-            .title(&share.name)
-            .subtitle(format!("{} ({access})", share.path))
+            .title(glfos_ui_kit::gtk_text(&share.name).as_ref())
+            .subtitle(glfos_ui_kit::gtk_text(&format!("{} ({access})", share.path)).as_ref())
             .use_markup(false)
             .activatable(true)
             .build();

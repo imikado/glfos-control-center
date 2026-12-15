@@ -84,7 +84,9 @@ impl Window {
         match issues.first() {
             Some(first) => {
                 // Le message dit déjà que l'application est impossible.
-                inner.wiring_banner.set_title(&first.message);
+                inner
+                    .wiring_banner
+                    .set_title(&glfos_ui_kit::gtk_text(&first.message));
                 inner.wiring_banner.set_revealed(true);
             }
             None => inner.wiring_banner.set_revealed(false),
@@ -169,7 +171,9 @@ impl Window {
                 }
             },
         };
-        inner.last_apply_banner.set_title(&title);
+        inner
+            .last_apply_banner
+            .set_title(&glfos_ui_kit::gtk_text(&title));
         if detail.is_empty() {
             inner
                 .last_apply_banner
@@ -210,9 +214,9 @@ impl Window {
         let inner = &self.0;
         match &status.running {
             Some(running) => {
-                inner
-                    .update_banner
-                    .set_title(&update_dialog::banner_text(running.since));
+                inner.update_banner.set_title(&glfos_ui_kit::gtk_text(
+                    &update_dialog::banner_text(running.since),
+                ));
                 inner.update_banner.set_revealed(true);
             }
             None => inner.update_banner.set_revealed(false),
