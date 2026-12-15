@@ -915,3 +915,143 @@ fn preevaluation_gives_nix_a_private_disposable_cache() {
     // Jetable : supprimé avec le dossier de travail.
     assert!(!cache.exists());
 }
+
+// ------------------------------------------- BUG-INTEG-00-005 : taille des fichiers
+
+#[test]
+fn oversized_file_is_refused_before_analysis() {
+    let sb = Sandbox::new(true);
+    let (request, secrets) = sb.plan_for(&changed_demo(&sb));
+    // Le fichier grossit après la lecture de l'interface : plus d'un Mio.
+    let huge = format!("{DEFAULT_NIX}# {}\n", "word ".repeat(1024 * 1024 / 5 + 10));
+    crate::host::Host::set_mode(&host(), &sb.etc("customConfig"), 0o755).unwrap();
+    std::fs::write(sb.etc("customConfig/default.nix"), &huge).unwrap();
+    crate::host::Host::set_mode(&host(), &sb.etc("customConfig"), 0o555).unwrap();
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Refused, "{events:#?}");
+    assert_eq!(
+        result(&events),
+        (ResultStatus::Refused, Some("invalid_plan".into()))
+    );
+    assert!(format!("{events:?}").contains("too large"), "{events:?}");
+    assert!(!sb.etc("customConfig/GLF-Apps").exists());
+    assert!(sb.log("calls.log").is_empty());
+}
+
+// ------------------------------- BUG-QA-03-005 : actions sous racine simulée
+
+mod sandboxed_actions {
+    use super::*;
+    use crate::root::ActionRoot;
+    use glfos_panel_api::{ActionError, RootSystem};
+    use std::ffi::OsString;
+
+    /// Programme introuvable où que ce soit : si le remappage échouait, rien de
+    /// réel ne serait lancé (jamais de vrai `rm`, `pkill` ou `smbpasswd`).
+    const STORE_RM: &str = "/nonexistent-store-glfos-cc/bin/rm";
+
+    fn os(args: &[&str]) -> Vec<OsString> {
+        args.iter().map(OsString::from).collect()
+    }
+
+    fn fake_bin(sb: &Sandbox, name: &str) -> PathBuf {
+        let dir = sb.paths.resolve(Path::new("/run/current-system/sw/bin"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let log = sb.bin.join(format!("{name}.log"));
+        write_exec(
+            &dir.join(name),
+            &format!("#!/bin/sh\necho \"$0 $*\" >> {}\n", log.display()),
+        );
+        log
+    }
+
+    #[test]
+    fn programs_and_path_arguments_stay_in_the_sandbox() {
+        let sb = Sandbox::new(false);
+        let ctx = sb.ctx();
+        let sys = ActionRoot::new(&ctx, false);
+        let log = fake_bin(&sb, "rm");
+        let root = sb.paths.resolve(Path::new("/"));
+        let out = sys
+            .run(
+                Path::new(STORE_RM),
+                &os(&[
+                    "-rf",
+                    "--one-file-system",
+                    "--",
+                    "/home/glfos-cc-no-such-user",
+                    "--target=/home/other",
+                ]),
+                None,
+            )
+            .unwrap();
+        assert!(out.success());
+        let seen = std::fs::read_to_string(log).unwrap();
+        let bin = sb.paths.resolve(Path::new("/run/current-system/sw/bin/rm"));
+        assert!(seen.starts_with(&bin.display().to_string()), "{seen}");
+        assert!(
+            seen.contains(&format!("{}/home/glfos-cc-no-such-user", root.display())),
+            "{seen}"
+        );
+        assert!(
+            seen.contains(&format!("--target={}/home/other", root.display())),
+            "{seen}"
+        );
+        // Aucun chemin réel : tout chemin vu est sous la racine du bac.
+        for word in seen.split_whitespace().filter(|w| w.contains('/')) {
+            let value = word.split_once('=').map_or(word, |(_, v)| v);
+            assert!(value.starts_with(&root.display().to_string()), "{word}");
+        }
+    }
+
+    #[test]
+    fn a_program_missing_from_the_sandbox_is_not_run_from_outside() {
+        let sb = Sandbox::new(false);
+        let ctx = sb.ctx();
+        let sys = ActionRoot::new(&ctx, false);
+        // Pas de faux `rm` posé : échec « not run », jamais le vrai programme.
+        let err = sys
+            .run(
+                Path::new(STORE_RM),
+                &os(&["-rf", "/home/glfos-cc-no-such-user"]),
+                None,
+            )
+            .unwrap_err();
+        match err {
+            ActionError::Command { program, .. } => {
+                assert!(
+                    program.starts_with(sb.paths.resolve(Path::new("/"))),
+                    "{program:?}"
+                )
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn dotdot_arguments_are_refused_and_dry_run_shows_the_sandbox_paths() {
+        let sb = Sandbox::new(false);
+        let ctx = sb.ctx();
+        let sys = ActionRoot::new(&ctx, false);
+        let log = fake_bin(&sb, "rm");
+        assert!(matches!(
+            sys.run(Path::new(STORE_RM), &os(&["/home/../etc"]), None),
+            Err(ActionError::Refused(_))
+        ));
+        assert!(!log.exists());
+
+        let dry = ActionRoot::new(&ctx, true);
+        dry.run(
+            Path::new(STORE_RM),
+            &os(&["/home/glfos-cc-no-such-user"]),
+            None,
+        )
+        .unwrap();
+        let mut sink = VecEventSink::default();
+        dry.flush(&mut sink);
+        let text = format!("{:?}", sink.events);
+        let root = sb.paths.resolve(Path::new("/"));
+        assert!(text.contains(&format!("{}/home/glfos-cc-no-such-user", root.display())));
+        assert!(!log.exists());
+    }
+}
