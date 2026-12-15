@@ -214,6 +214,9 @@ rustPlatform.buildRustPackage {
   '';
 
   postFixup = ''
+    # Le hook n'ajoute que les gsettings-schemas des buildInputs : les thèmes
+    # d'icônes sont ajoutés explicitement (BUG-TEST-20-002).
+    gappsWrapperArgs+=(--prefix XDG_DATA_DIRS : "${adwaita-icon-theme}/share:${hicolor-icon-theme}/share")
     wrapGApp $out/bin/glfos-control-center
   '';
 
