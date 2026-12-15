@@ -65,6 +65,8 @@ impl Root {
         };
         r.put("/etc/passwd", PASSWD);
         r.put("/etc/group", GROUP);
+        // Appelant connu (compte de service, jamais supprimé ici) : sans lui, la garde refuse (BUG-INTEG-00-008).
+        r.put("/proc/self/loginuid", "1500\n");
         r
     }
     fn put(&self, path: &str, content: &str) {
