@@ -27,6 +27,61 @@ pub use rowan::ast::AstNode;
 
 use crate::text;
 
+/// Nombre maximal de jetons consécutifs, sans séparateur, dans une même
+/// expression (application de fonction ou opérateurs binaires en chaîne).
+///
+/// `rowan` 0.17 (sous `rnix`) recalcule le hachage de tout le sous-arbre à
+/// chaque agrandissement de son cache de nœuds : une chaîne d'applications
+/// (`f a b c …`) ou d'opérateurs de `n` jetons coûte donc O(n²) (4000 mots :
+/// 7 s en debug). Cette borne plafonne ce coût par expression, donc rend
+/// [`NixDocument::parse`] linéaire en la taille du fichier. Aucun fichier réel
+/// de GLF OS n'approche cette valeur (les listes, qui n'ont pas ce défaut, ne
+/// sont pas comptées).
+pub const MAX_EXPRESSION_TOKENS: usize = 1000;
+
+/// Décalage du premier jeton qui dépasse [`MAX_EXPRESSION_TOKENS`], en un seul
+/// passage linéaire sur les jetons (sans construire l'arbre).
+fn oversized_expression(source: &str) -> Option<usize> {
+    use SyntaxKind::*;
+    // Pile des délimiteurs ouverts : `true` pour un `[` (les éléments d'une
+    // liste sont des expressions simples, jamais chaînées).
+    let mut stack: Vec<bool> = Vec::new();
+    let mut run = 0usize;
+    let mut offset = 0usize;
+    for (kind, text) in rnix::tokenize(source) {
+        let start = offset;
+        offset += text.len();
+        match kind {
+            TOKEN_WHITESPACE | TOKEN_COMMENT | TOKEN_STRING_CONTENT => {}
+            TOKEN_L_BRACK => {
+                stack.push(true);
+                run = 0;
+            }
+            TOKEN_L_BRACE | TOKEN_L_PAREN | TOKEN_INTERPOL_START => {
+                stack.push(false);
+                run = 0;
+            }
+            TOKEN_R_BRACK | TOKEN_R_BRACE | TOKEN_R_PAREN | TOKEN_INTERPOL_END => {
+                stack.pop();
+                run = 0;
+            }
+            TOKEN_SEMICOLON | TOKEN_COMMA | TOKEN_ASSIGN | TOKEN_COLON | TOKEN_LET | TOKEN_IN
+            | TOKEN_IF | TOKEN_THEN | TOKEN_ELSE | TOKEN_WITH | TOKEN_ASSERT | TOKEN_INHERIT => {
+                run = 0
+            }
+            _ => {
+                if stack.last() != Some(&true) {
+                    run += 1;
+                    if run > MAX_EXPRESSION_TOKENS {
+                        return Some(start);
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
 /// Erreur de syntaxe Nix, avec sa position (ligne et colonne à partir de 1).
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("Nix syntax error at line {line}, column {column}: {message}")]
@@ -82,6 +137,17 @@ impl NixDocument {
     /// Analyse `source`. Échoue à la première erreur de syntaxe : on ne lit
     /// ni ne modifie jamais un fichier mal formé.
     pub fn parse(source: &str) -> Result<Self, SyntaxError> {
+        if let Some(offset) = oversized_expression(source) {
+            let (line, column) = text::line_col(source, offset);
+            return Err(SyntaxError {
+                line,
+                column,
+                message: format!(
+                    "expression too long (more than {MAX_EXPRESSION_TOKENS} consecutive tokens \
+                     without separator)"
+                ),
+            });
+        }
         let parse = ast::Root::parse(source);
         if let Some(error) = parse.errors().first() {
             let offset = error_offset(error).unwrap_or(source.len());
@@ -630,5 +696,72 @@ mod tests {
     fn dynamic_keys_are_flagged() {
         let b = body(r#"{ ${name} = 1; "lit${x}" = 2; }"#);
         assert!(bindings(&b).iter().all(|b| b.dynamic));
+    }
+}
+
+#[cfg(test)]
+mod perf_tests {
+    use super::*;
+
+    /// REQ-IMPL-10-001 : une chaîne d'applications est bornée (déterministe,
+    /// sans mesure de temps), à la limite exacte.
+    #[test]
+    fn expression_chain_is_bounded() {
+        let ok = format!("{{ a = f{}; }}", " x".repeat(MAX_EXPRESSION_TOKENS - 2));
+        assert!(NixDocument::parse(&ok).is_ok());
+        let too_long = format!("{{ a = f{}; }}", " x".repeat(MAX_EXPRESSION_TOKENS + 1));
+        let err = NixDocument::parse(&too_long).unwrap_err();
+        assert_eq!(err.line, 1);
+        assert!(err.message.contains("expression too long"), "{err}");
+        let ops = format!("{{ a = 1{}; }}", " + 1".repeat(MAX_EXPRESSION_TOKENS));
+        assert!(NixDocument::parse(&ops).is_err());
+    }
+
+    /// Les listes, les attrsets et les séparateurs remettent le compteur à zéro.
+    #[test]
+    fn long_lists_and_many_bindings_are_accepted() {
+        let list = format!(
+            "{{ a = [{} ]; }}",
+            " word".repeat(10 * MAX_EXPRESSION_TOKENS)
+        );
+        assert!(NixDocument::parse(&list).is_ok());
+        let sets = "{ a = f x y; b = g z; }\n";
+        assert!(NixDocument::parse(sets).is_ok());
+    }
+
+    /// Fichier de plusieurs Mio : l'analyse reste linéaire. Marge très large
+    /// (plusieurs dizaines de fois le temps mesuré) pour ne pas être instable.
+    #[test]
+    fn multi_megabyte_file_parses_in_bounded_time() {
+        let mut src = String::from("{ pkgs, ... }:\n{\n");
+        let mut i = 0;
+        while src.len() < 3 * 1024 * 1024 {
+            src.push_str(&format!("  services.s{i}.opt = \"{}\";\n", "x".repeat(100)));
+            i += 1;
+        }
+        src.push_str("}\n");
+        let start = std::time::Instant::now();
+        let doc = NixDocument::parse(&src).unwrap();
+        let elapsed = start.elapsed();
+        assert_eq!(doc.source().len(), src.len());
+        assert!(
+            elapsed < std::time::Duration::from_secs(120),
+            "analyse trop lente : {elapsed:?}"
+        );
+    }
+
+    /// Pire cas accepté : une chaîne à la limite, répétée sur tout le fichier,
+    /// coûte `fichier / borne` fois le coût d'une chaîne, donc reste linéaire.
+    #[test]
+    fn repeated_max_chains_stay_linear() {
+        let chain = format!("f{}", " x".repeat(MAX_EXPRESSION_TOKENS - 2));
+        let mut src = String::from("{\n");
+        for i in 0..40 {
+            src.push_str(&format!("  a{i} = {chain};\n"));
+        }
+        src.push_str("}\n");
+        let start = std::time::Instant::now();
+        assert!(NixDocument::parse(&src).is_ok());
+        assert!(start.elapsed() < std::time::Duration::from_secs(60));
     }
 }
