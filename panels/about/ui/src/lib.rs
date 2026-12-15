@@ -5,7 +5,6 @@
 //! `core`. Les réglages sont **différés** : ils rejoignent les modifications
 //! en attente et s'appliquent avec le bouton Appliquer de la fenêtre.
 
-mod health;
 mod hostname;
 mod system_info;
 
@@ -30,7 +29,6 @@ pub(crate) trait FeatureGroup {
 /// Pages de toutes les fonctionnalités, dans l'ordre d'affichage.
 fn groups(backend: &Rc<RefCell<Backend>>, ctx: &ViewContext) -> Vec<Box<dyn FeatureGroup>> {
     vec![
-        health::group(backend),
         hostname::group(backend, ctx),
         system_info::group(backend),
         // xtask:groups (cargo xtask new-feature)
