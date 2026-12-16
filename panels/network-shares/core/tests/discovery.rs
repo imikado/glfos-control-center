@@ -410,3 +410,41 @@ fn demo_mode_lists_without_any_network() {
     assert!(hosts.iter().all(|h| h.address.starts_with("192.0.2.")));
     drop(b);
 }
+
+// ---------------------------------------------------------------------------
+// BUG-QA-03-006 : sortie non UTF-8 ou trop longue
+// ---------------------------------------------------------------------------
+
+#[test]
+fn a_share_name_that_is_not_utf8_does_not_hide_the_other_shares() {
+    let fake = FakeSmb::new("", "", 0);
+    let out = fake.dir.root().join("out.bin");
+    std::fs::write(&out, b"Disk|ok|c\nDisk|bad\xff\xfename|c\nDisk|fin|c\n").unwrap();
+    let env = fake.dir.root().join("capture.env");
+    let text = std::fs::read_to_string(&env).unwrap();
+    std::fs::write(
+        &env,
+        text.replace("FAKE_OUT=''", &format!("FAKE_OUT='{}'", out.display())),
+    )
+    .unwrap();
+    let shares = fake.lister().list("nas", None).unwrap();
+    assert_eq!(shares.len(), 3, "{shares:?}");
+}
+
+#[test]
+fn a_huge_listing_is_an_error_not_a_giant_list() {
+    let fake = FakeSmb::new("", "", 0);
+    let out = fake.dir.root().join("big.txt");
+    std::fs::write(&out, "Disk|share|c\n".repeat(200_000)).unwrap();
+    let env = fake.dir.root().join("capture.env");
+    let text = std::fs::read_to_string(&env).unwrap();
+    std::fs::write(
+        &env,
+        text.replace("FAKE_OUT=''", &format!("FAKE_OUT='{}'", out.display())),
+    )
+    .unwrap();
+    assert!(matches!(
+        fake.lister().list("nas", None),
+        Err(ListError::Failed(_))
+    ));
+}

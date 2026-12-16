@@ -96,6 +96,16 @@ fn no_control(text: &str) -> bool {
     !text.chars().any(char::is_control)
 }
 
+/// Longueur maximale d'un mot de passe, en octets (comme le panneau Utilisateurs).
+pub const PASSWORD_MAX: usize = 256;
+
+/// Un mot de passe acceptable : non vide, aucun caractère de contrôle (NUL,
+/// saut de ligne : `smbpasswd` et `mount.cifs` lisent des chaînes C ou des
+/// lignes), 256 octets au plus (BUG-QA-03-007).
+fn password_ok(text: &str) -> bool {
+    !text.is_empty() && no_control(text) && text.len() <= PASSWORD_MAX
+}
+
 impl PrivilegedHandler for NetworkSharesHandler {
     fn panel_id(&self) -> &'static str {
         DESCRIPTOR.id
@@ -117,9 +127,13 @@ impl PrivilegedHandler for NetworkSharesHandler {
         };
         match parsed {
             SambaAction::SetSambaPassword { user, secret } => {
+                // Le secret porte le nom du compte : pas de mot de passe d'un
+                // autre compte détourné vers celui-ci (comme Utilisateurs).
+                if SambaAction::password_secret_id(&user).as_ref() != Ok(&secret) {
+                    return Err(refuse("the secret does not belong to this account".into()));
+                }
                 let password = password(&secret)?;
-                let text = password.expose_secret();
-                if text.is_empty() || text.contains(['\n', '\r']) {
+                if !password_ok(password.expose_secret()) {
                     return Err(refuse("invalid password".to_owned()));
                 }
                 Ok(Box::new(SetPassword { user, password }))
@@ -137,10 +151,11 @@ impl PrivilegedHandler for NetworkSharesHandler {
                 if username.is_empty() || !no_control(&username) || !no_control(&domain) {
                     return Err(refuse("invalid user name or domain".to_owned()));
                 }
+                if secret != SambaAction::credentials_secret_id() {
+                    return Err(refuse("the secret does not belong to this file".into()));
+                }
                 let password = password(&secret)?;
-                if password.expose_secret().is_empty()
-                    || password.expose_secret().contains(['\n', '\r'])
-                {
+                if !password_ok(password.expose_secret()) {
                     return Err(refuse("invalid password".to_owned()));
                 }
                 Ok(Box::new(WriteCredentials {
@@ -194,7 +209,10 @@ fn ensure_dedicated(sys: &dyn RootSystem, user: &SambaUser) -> Result<(), Action
     });
     match dedicated {
         Some((g, member)) if !member && g != gid => Err(refuse("not in the dedicated group")),
-        _ => Ok(()),
+        Some(_) => Ok(()),
+        // Compte existant sans groupe dédié : rien ne prouve qu'il est à nous
+        // (BUG-INTEG-00-007).
+        None => Err(refuse("the dedicated group does not exist")),
     }
 }
 
@@ -444,6 +462,10 @@ mod tests {
             (b"root:x:0:0\ndocshare:x:990:990\n".to_vec(), 0o644),
         );
         root.files.borrow_mut().insert(
+            "/etc/group".into(),
+            (b"nix-samba-share:x:990:docshare\n".to_vec(), 0o644),
+        );
+        root.files.borrow_mut().insert(
             Path::new(PENDING_PASSWORDS_DIR).join("docshare"),
             (b"old".to_vec(), 0o600),
         );
@@ -524,6 +546,10 @@ mod tests {
             "/etc/passwd".into(),
             (b"docshare:x:990:990\n".to_vec(), 0o644),
         );
+        root.files.borrow_mut().insert(
+            "/etc/group".into(),
+            (b"nix-samba-share:x:990:docshare\n".to_vec(), 0o644),
+        );
         let action = parse(set_password("docshare"), &store("samba:docshare", "s3cret")).unwrap();
         let err = action.run(&root, &mut VecEventSink::default()).unwrap_err();
         assert!(!err.to_string().contains("s3cret"));
@@ -597,5 +623,127 @@ mod tests {
         };
         let back: SambaAction = serde_json::from_value(action.to_value()).unwrap();
         assert_eq!(back, action);
+    }
+}
+
+#[cfg(test)]
+mod regressions {
+    use super::*;
+    use glfos_panel_api::{Secret, VecEventSink};
+    use std::cell::RefCell;
+
+    /// Système minimal : `/etc/passwd` fixe, aucun groupe, aucune commande.
+    struct Passwd {
+        passwd: &'static str,
+        ran: RefCell<usize>,
+    }
+
+    impl RootSystem for Passwd {
+        fn dry_run(&self) -> bool {
+            false
+        }
+        fn read_file(&self, path: &Path) -> Result<Option<Vec<u8>>, ActionError> {
+            Ok((path == Path::new("/etc/passwd")).then(|| self.passwd.as_bytes().to_vec()))
+        }
+        fn write_file(
+            &self,
+            _: &Path,
+            _: &[u8],
+            _: u32,
+            _: Option<(u32, u32)>,
+        ) -> Result<(), ActionError> {
+            Ok(())
+        }
+        fn remove_file(&self, _: &Path) -> Result<(), ActionError> {
+            Ok(())
+        }
+        fn create_dir_all(&self, _: &Path, _: u32) -> Result<(), ActionError> {
+            Ok(())
+        }
+        fn run(
+            &self,
+            _: &Path,
+            _: &[OsString],
+            _: Option<&[u8]>,
+        ) -> Result<glfos_panel_api::CommandOutput, ActionError> {
+            *self.ran.borrow_mut() += 1;
+            Ok(glfos_panel_api::CommandOutput {
+                status: Some(0),
+                ..glfos_panel_api::CommandOutput::default()
+            })
+        }
+        fn resolve(&self, path: &Path) -> PathBuf {
+            path.to_path_buf()
+        }
+    }
+
+    fn secrets(entries: &[(&str, &str)]) -> SecretStore {
+        let mut store = SecretStore::default();
+        for (id, value) in entries {
+            store.insert(Secret::new(
+                SecretId::new(*id).unwrap(),
+                SecretString::from((*value).to_owned()),
+            ));
+        }
+        store
+    }
+
+    /// BUG-INTEG-00-007 : sans groupe dédié, un compte système existant est refusé.
+    #[test]
+    fn a_system_account_is_refused_when_the_dedicated_group_is_missing() {
+        let sys = Passwd {
+            passwd: "sshd:x:74:74::/var/empty:/bin/nologin\n",
+            ran: RefCell::new(0),
+        };
+        let set = NetworkSharesHandler
+            .parse(
+                &serde_json::json!({"type": "set_samba_password", "user": "sshd", "secret": "samba:sshd"}),
+                &secrets(&[("samba:sshd", "pw")]),
+            )
+            .unwrap();
+        assert!(set.run(&sys, &mut VecEventSink::default()).is_err());
+        let rm = NetworkSharesHandler
+            .parse(
+                &serde_json::json!({"type": "remove_samba_account", "user": "sshd"}),
+                &SecretStore::default(),
+            )
+            .unwrap();
+        assert!(rm.run(&sys, &mut VecEventSink::default()).is_err());
+        assert_eq!(*sys.ran.borrow(), 0);
+        // Un compte absent de /etc/passwd reste accepté (créé à la reconstruction).
+        let future = NetworkSharesHandler
+            .parse(
+                &serde_json::json!({"type": "set_samba_password", "user": "jeux", "secret": "samba:jeux"}),
+                &secrets(&[("samba:jeux", "pw")]),
+            )
+            .unwrap();
+        assert!(future.run(&sys, &mut VecEventSink::default()).is_ok());
+    }
+
+    /// BUG-QA-03-007 : secret d'un autre compte, NUL et mot de passe trop long refusés.
+    #[test]
+    fn secrets_are_bound_and_passwords_are_as_strict_as_in_users() {
+        let handler = NetworkSharesHandler;
+        let hijack = serde_json::json!({"type": "set_samba_password", "user": "alice", "secret": "samba:bob"});
+        assert!(handler
+            .parse(&hijack, &secrets(&[("samba:bob", "pw")]))
+            .is_err());
+        let set = serde_json::json!({"type": "set_samba_password", "user": "docs", "secret": "samba:docs"});
+        let creds = serde_json::json!({"type": "write_credentials_file", "name": "nas", "username": "a", "domain": "", "secret": "credentials-password"});
+        for bad in ["p\0q", "p\tq", "p\u{7f}q", &"x".repeat(PASSWORD_MAX + 1)] {
+            assert!(handler
+                .parse(&set, &secrets(&[("samba:docs", bad)]))
+                .is_err());
+            assert!(handler
+                .parse(&creds, &secrets(&[("credentials-password", bad)]))
+                .is_err());
+        }
+        let other = serde_json::json!({"type": "write_credentials_file", "name": "nas", "username": "a", "domain": "", "secret": "samba:docs"});
+        assert!(handler
+            .parse(&other, &secrets(&[("samba:docs", "pw")]))
+            .is_err());
+        assert!(handler
+            .parse(&set, &secrets(&[("samba:docs", "ok pw")]))
+            .is_ok());
     }
 }

@@ -170,6 +170,21 @@ pub fn problems(share: &LocalShare) -> Vec<&'static str> {
     out
 }
 
+/// Problème du formulaire en mode « compte dédié » : nom du compte, mots de
+/// passe identiques, sans caractère de contrôle, 256 octets au plus. Un mot de
+/// passe vide laisse le mot de passe actuel (BUG-QA-01-004).
+pub fn dedicated_problem(account: &str, password: &str, confirm: &str) -> Option<&'static str> {
+    if SambaUser::new(account).is_err() {
+        Some("The account name is not valid")
+    } else if password != confirm {
+        Some("The passwords do not match")
+    } else if has_control(password) || password.len() > crate::privileged::PASSWORD_MAX {
+        Some("The password is not valid")
+    } else {
+        None
+    }
+}
+
 /// Valide un partage face aux autres : règles de [`problems`], nom unique, et
 /// compte dédié exclusif à un partage.
 pub fn validate_against(share: &LocalShare, others: &[LocalShare]) -> Result<(), ValidationError> {
@@ -325,5 +340,35 @@ mod tests {
             serde_json::json!({"name":"x","path":"/x","access":{"mode":"dedicated","account":"Bad"}})
         )
         .is_err());
+    }
+}
+
+#[cfg(test)]
+mod regressions {
+    use super::*;
+
+    /// BUG-QA-01-004 : en mode compte dédié, le message porte sur le compte
+    /// ou les mots de passe, jamais sur « Choose at least one user ».
+    #[test]
+    fn dedicated_mode_reports_the_account_and_password_problems() {
+        assert_eq!(
+            dedicated_problem("", "", ""),
+            Some("The account name is not valid")
+        );
+        assert_eq!(
+            dedicated_problem("Mon Share", "abc", "abd"),
+            Some("The account name is not valid")
+        );
+        assert_eq!(
+            dedicated_problem("docs", "abc", "abd"),
+            Some("The passwords do not match")
+        );
+        assert_eq!(
+            dedicated_problem("docs", "a\0b", "a\0b"),
+            Some("The password is not valid")
+        );
+        assert_eq!(dedicated_problem("docs", "", ""), None);
+        // Le formulaire lit un accès neutre pour un nom invalide.
+        assert!(problems(&LocalShare::new("Docs", "/srv/d", Access::Guest)).is_empty());
     }
 }

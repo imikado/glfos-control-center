@@ -502,3 +502,27 @@ fn user_actions_never_run_as_root_or_touch_system_files() {
         .starts_with("customConfig/GLF-Apps/network-shares/")));
     let _ = DesktopCall::AddBookmark(String::new(), String::new());
 }
+
+// ---------------------------------------------------------------------------
+// BUG-QA-03-004 (part Partages réseau) : octet NUL dans un fichier lu
+// ---------------------------------------------------------------------------
+
+#[test]
+fn a_nul_or_binary_samba_nix_gives_degraded_never_a_write() {
+    for content in [
+        &b"{ lib, pkgs, ... }: {\n  x = \"a\0b\";\n}\n"[..],
+        &[0u8, 159, 146, 150, 0, 1][..],
+    ] {
+        let tree =
+            glfos_panel_testkit::NixosTree::fresh_install().with_file(LEGACY_CLIENT, content);
+        let t = glfos_panel_testkit::TestPorts::with_tree(&tree);
+        let mut b = glfos_panel_network_shares::backend(&t.ports());
+        let data = b.load_job()().unwrap();
+        b.on_loaded(data).unwrap();
+        // Degraded (jamais « Loading… »), et rien n'est écrit.
+        assert!(matches!(
+            b.contribution(),
+            Err(glfos_panel_api::PanelError::Degraded(_))
+        ));
+    }
+}

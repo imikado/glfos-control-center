@@ -304,6 +304,7 @@ fn set_password_gives_it_on_stdin_only() {
         "/etc/passwd",
         "root:x:0:0::/root:/bin/sh\ndocs:x:990:990::/:/bin/nologin\n",
     );
+    root.write_file_for_test("/etc/group", "nix-samba-share:x:990:docs\n");
     let s = store(&[("samba:docs", SENTINEL)]);
     let sink = run(&set_password("docs"), &s, &root);
     let calls = root.calls.borrow();
@@ -334,6 +335,7 @@ fn set_password_failure_does_not_leak_the_password() {
     let mut root = DirRoot::new();
     root.status = 1;
     root.write_file_for_test("/etc/passwd", "docs:x:990:990::/:/bin/nologin\n");
+    root.write_file_for_test("/etc/group", "nix-samba-share:x:990:docs\n");
     let s = store(&[("samba:docs", SENTINEL)]);
     let action = parse(&set_password("docs"), &s).unwrap();
     let mut sink = VecEventSink::default();
@@ -362,6 +364,7 @@ fn a_pending_password_is_removed_once_applied() {
     let s = store(&[("samba:docs", "pw")]);
     run(&set_password("docs"), &s, &root); // en attente
     root.write_file_for_test("/etc/passwd", "docs:x:990:990::/:/bin/nologin\n");
+    root.write_file_for_test("/etc/group", "nix-samba-share:x:990:docs\n");
     run(&set_password("docs"), &s, &root); // le compte existe maintenant
     assert!(root
         .read(&format!("{PENDING_PASSWORDS_DIR}/docs"))

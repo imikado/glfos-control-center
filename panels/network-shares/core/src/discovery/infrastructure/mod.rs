@@ -91,12 +91,31 @@ impl SmbclientLister {
     }
 }
 
-fn drain(mut pipe: impl Read + Send + 'static) -> std::thread::JoinHandle<String> {
-    std::thread::spawn(move || {
-        let mut text = String::new();
-        let _ = pipe.read_to_string(&mut text);
-        text
-    })
+/// Plafond de la sortie standard de `smbclient` (1 Mio).
+pub const STDOUT_MAX: usize = 1 << 20;
+/// Plafond de la sortie d'erreur gardée (le reste est lu puis jeté).
+const STDERR_MAX: usize = 64 << 10;
+
+/// Lit `pipe` jusqu'à la fin en gardant au plus `max` octets, décodés avec
+/// `from_utf8_lossy` (un octet invalide n'efface pas les autres lignes, BUG-QA-03-006).
+/// Le reste est lu et jeté, pour que le programme ne se bloque pas sur un tube
+/// plein avant le délai. Vrai en second si la sortie dépasse `max`.
+fn read_bounded(pipe: &mut impl Read, max: usize) -> (String, bool) {
+    let mut kept = Vec::new();
+    let _ = pipe.by_ref().take(max as u64 + 1).read_to_end(&mut kept);
+    let over = kept.len() > max;
+    kept.truncate(max);
+    if over {
+        let _ = std::io::copy(pipe, &mut std::io::sink());
+    }
+    (String::from_utf8_lossy(&kept).into_owned(), over)
+}
+
+fn drain(
+    mut pipe: impl Read + Send + 'static,
+    max: usize,
+) -> std::thread::JoinHandle<(String, bool)> {
+    std::thread::spawn(move || read_bounded(&mut pipe, max))
 }
 
 impl ShareLister for SmbclientLister {
@@ -130,8 +149,8 @@ impl ShareLister for SmbclientLister {
                 ListError::Failed(e.to_string())
             }
         })?;
-        let out = child.stdout.take().map(drain);
-        let err = child.stderr.take().map(drain);
+        let out = child.stdout.take().map(|p| drain(p, STDOUT_MAX));
+        let err = child.stderr.take().map(|p| drain(p, STDERR_MAX));
         let deadline = Instant::now() + LIST_TIMEOUT;
         let status = loop {
             match child.try_wait() {
@@ -147,9 +166,12 @@ impl ShareLister for SmbclientLister {
                 Err(e) => return Err(ListError::Failed(e.to_string())),
             }
         };
-        let stdout = out.and_then(|h| h.join().ok()).unwrap_or_default();
-        let stderr = err.and_then(|h| h.join().ok()).unwrap_or_default();
+        let (stdout, too_long) = out.and_then(|h| h.join().ok()).unwrap_or_default();
+        let (stderr, _) = err.and_then(|h| h.join().ok()).unwrap_or_default();
         if status.success() {
+            if too_long {
+                return Err(ListError::Failed("the share list is too long".into()));
+            }
             Ok(parse_smbclient_listing(&stdout))
         } else {
             Err(classify_smbclient_error(&format!("{stderr}\n{stdout}")))
@@ -216,5 +238,30 @@ mod tests {
                 "{host}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod regressions {
+    use super::*;
+
+    /// BUG-QA-03-006 : un octet invalide n'efface pas les autres lignes.
+    #[test]
+    fn invalid_utf8_is_read_leniently() {
+        let mut bytes: &[u8] = b"Disk|ok|c\nDisk|bad\xff\xfename|c\nDisk|fin|c\n";
+        let (text, over) = read_bounded(&mut bytes, STDOUT_MAX);
+        assert!(!over);
+        assert_eq!(parse_smbclient_listing(&text).len(), 3);
+    }
+
+    /// BUG-QA-03-006 : la lecture est bornée, le reste est jeté.
+    #[test]
+    fn the_output_is_capped() {
+        let mut data = std::io::repeat(b'x').take(10_000);
+        let (text, over) = read_bounded(&mut data, 100);
+        assert!(over);
+        assert_eq!(text.len(), 100);
+        let mut small: &[u8] = b"abc";
+        assert_eq!(read_bounded(&mut small, 100), ("abc".to_owned(), false));
     }
 }

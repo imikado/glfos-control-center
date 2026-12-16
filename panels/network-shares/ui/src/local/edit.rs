@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gettextrs::gettext;
-use glfos_panel_network_shares::local::domain::{problems, Access, LocalShare};
+use glfos_panel_network_shares::local::domain::{dedicated_problem, problems, Access, LocalShare};
 use glfos_panel_network_shares::shared::SambaUser;
 use glfos_ui_kit::push_page;
 use secrecy::SecretString;
@@ -28,6 +28,8 @@ struct Form {
     owner: adw::EntryRow,
     error: gtk::Label,
     save: gtk::Button,
+    /// Faux tant que rien n'est modifié : pas d'erreur rouge à l'ouverture.
+    touched: std::cell::Cell<bool>,
 }
 
 impl Form {
@@ -44,8 +46,9 @@ impl Form {
             },
             _ => match SambaUser::new(self.account.text().trim()) {
                 Ok(account) => Access::Dedicated { account },
-                // Nom invalide : `account_problem` le signale.
-                Err(_) => Access::Users { users: Vec::new() },
+                // Nom invalide : `account_problem` le signale ; un accès neutre
+                // évite le message « Choose at least one user » (BUG-QA-01-004).
+                Err(_) => Access::Guest,
             },
         };
         let mut share = LocalShare::new(self.name.text().trim(), self.path.text().trim(), access);
@@ -66,13 +69,11 @@ impl Form {
         if self.access.selected() != 2 {
             return None;
         }
-        if SambaUser::new(self.account.text().trim()).is_err() {
-            return Some("The account name is not valid");
-        }
-        if self.password.text() != self.confirm.text() {
-            return Some("The passwords do not match");
-        }
-        None
+        dedicated_problem(
+            self.account.text().trim(),
+            &self.password.text(),
+            &self.confirm.text(),
+        )
     }
 
     fn sync_visibility(&self) {
@@ -82,10 +83,16 @@ impl Form {
     }
 
     fn validate(&self) {
+        self.touched.set(true);
+        self.refresh();
+    }
+
+    fn refresh(&self) {
         self.sync_visibility();
         let mut list = problems(&self.read());
         list.extend(self.account_problem());
-        show_error(&self.error, list.first().map(|p| gettext(*p)).as_deref());
+        let shown = list.first().filter(|_| self.touched.get());
+        show_error(&self.error, shown.map(|p| gettext(*p)).as_deref());
         self.save.set_sensitive(list.is_empty());
     }
 }
@@ -174,6 +181,7 @@ pub(super) fn open(inner: &Rc<Inner>, index: Option<usize>) {
         ),
         error: error_label(),
         save: action_button(&gettext("Save")),
+        touched: std::cell::Cell::new(false),
     });
     form.access.set_selected(match base.access {
         Access::Guest => 0,
@@ -241,7 +249,7 @@ pub(super) fn open(inner: &Rc<Inner>, index: Option<usize>) {
         let form = Rc::clone(&form);
         row.connect_active_notify(move |_| form.validate());
     }
-    form.validate();
+    form.refresh();
 
     {
         let inner = Rc::clone(inner);
