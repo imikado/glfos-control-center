@@ -35,15 +35,15 @@ impl Toaster {
     /// Affiche un message court (lu par les lecteurs d'écran : `AdwToast`
     /// l'annonce lui-même).
     pub fn toast(&self, message: &str) {
-        let toast = adw::Toast::new(message);
+        let toast = adw::Toast::new(&crate::text::gtk_text(message));
         toast.set_timeout(4);
         self.overlay.add_toast(toast);
     }
 
     /// Affiche un message avec un bouton d'action.
     pub fn toast_with_action(&self, message: &str, button: &str, on_click: impl Fn() + 'static) {
-        let toast = adw::Toast::new(message);
-        toast.set_button_label(Some(button));
+        let toast = adw::Toast::new(&crate::text::gtk_text(message));
+        toast.set_button_label(Some(&crate::text::gtk_text(button)));
         toast.set_timeout(8);
         toast.connect_button_clicked(move |_| on_click());
         self.overlay.add_toast(toast);

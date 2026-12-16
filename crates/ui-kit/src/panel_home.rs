@@ -55,11 +55,11 @@ impl PanelHome {
             self.page.add(&self.links);
         }
         let row = adw::ActionRow::builder()
-            .title(gtk::glib::markup_escape_text(title).as_str())
+            .title(crate::text::markup(title).as_str())
             .activatable(true)
             .build();
         if let Some(subtitle) = subtitle {
-            row.set_subtitle(gtk::glib::markup_escape_text(subtitle).as_str());
+            row.set_subtitle(crate::text::markup(subtitle).as_str());
         }
         let icon = gtk::Image::from_icon_name(icon_name);
         icon.set_accessible_role(gtk::AccessibleRole::Presentation);
@@ -89,7 +89,7 @@ pub fn push_page(navigation: &adw::NavigationView, title: &str, content: &impl I
     toolbar.add_top_bar(&adw::HeaderBar::new());
     toolbar.set_content(Some(content));
     let page = adw::NavigationPage::builder()
-        .title(title)
+        .title(crate::text::gtk_text(title))
         .child(&toolbar)
         .build();
     navigation.push(&page);

@@ -117,8 +117,12 @@ pub(super) fn open(inner: &Rc<Inner>, index: Option<usize>) {
     let (uid_names, uids) = id_choices(&directory.users, base.uid);
     let (gid_names, gids) = id_choices(&directory.groups, base.gid);
 
-    let entry =
-        |title: String, text: &str| adw::EntryRow::builder().title(title).text(text).build();
+    let entry = |title: String, text: &str| {
+        adw::EntryRow::builder()
+            .title(glfos_ui_kit::gtk_text(&title).as_ref())
+            .text(glfos_ui_kit::gtk_text(text).as_ref())
+            .build()
+    };
     let form = Rc::new(Form {
         label: entry(gettext("Bookmark name"), &base.label),
         mount: entry(gettext("Mount path"), &base.mount_path),
@@ -182,9 +186,9 @@ pub(super) fn open(inner: &Rc<Inner>, index: Option<usize>) {
             let form = Rc::clone(&form);
             let credentials = form.read().credentials;
             crate::shared::pick(&inner.shared, credentials, move |address, name| {
-                form.address.set_text(&address);
+                form.address.set_text(&glfos_ui_kit::gtk_text(&address));
                 if form.label.text().is_empty() {
-                    form.label.set_text(&name);
+                    form.label.set_text(&glfos_ui_kit::gtk_text(&name));
                 }
             });
         });

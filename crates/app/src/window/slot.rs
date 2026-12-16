@@ -300,6 +300,7 @@ impl Window {
             ),
             _ => (gettext("Notices"), health),
         };
+        let list = dedup_issues(list);
         if !list.is_empty() {
             slot.issues.append(&issues::issues_group(&title, &list));
         }
@@ -322,5 +323,36 @@ impl Window {
             let pending = keep_pending && self.0.panels[index].has_pending();
             self.load_panel_as(index, pending).await;
         }
+    }
+}
+
+/// Retire les problèmes en double (même gravité, message et chemin) : un
+/// message d'état ne s'affiche qu'une fois (BUG-QA-01-005), même si le
+/// panneau le rapporte à la fois dans `Degraded` et `health()`.
+pub(super) fn dedup_issues(list: Vec<Issue>) -> Vec<Issue> {
+    let mut out: Vec<Issue> = Vec::with_capacity(list.len());
+    for issue in list {
+        let seen = out.iter().any(|o| {
+            o.severity == issue.severity && o.message == issue.message && o.path == issue.path
+        });
+        if !seen {
+            out.push(issue);
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn issues_identiques_affichees_une_fois() {
+        let a = Issue::error("cannot read disks.nix");
+        let list = vec![a.clone(), Issue::warning("autre"), a];
+        let out = dedup_issues(list);
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0].message, "cannot read disks.nix");
+        assert_eq!(out[1].message, "autre");
     }
 }

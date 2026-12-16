@@ -41,7 +41,7 @@ pub fn kind_label(kind: ChangeKind) -> (&'static str, String) {
         ChangeKind::Added => ("list-add-symbolic", gettext("Added")),
         ChangeKind::Modified => ("document-edit-symbolic", gettext("Modified")),
         ChangeKind::Removed => ("list-remove-symbolic", gettext("Removed")),
-        ChangeKind::Migration => ("emblem-synchronizing-symbolic", gettext("Migration")),
+        ChangeKind::Migration => ("view-refresh-symbolic", gettext("Migration")),
     }
 }
 
@@ -80,7 +80,7 @@ impl SummaryDialog {
 
         let mode = adw::PreferencesGroup::new();
         let mode_row = adw::ActionRow::builder()
-            .title(gtk::glib::markup_escape_text(&rebuild_text(rebuild)).as_str())
+            .title(crate::text::markup(&rebuild_text(rebuild)).as_str())
             .build();
         let icon = gtk::Image::from_icon_name(match rebuild {
             RebuildMode::Boot => "system-reboot-symbolic",
@@ -93,7 +93,7 @@ impl SummaryDialog {
 
         for panel in panels {
             let group = adw::PreferencesGroup::builder()
-                .title(gtk::glib::markup_escape_text(&panel.title).as_str())
+                .title(crate::text::markup(&panel.title).as_str())
                 .build();
             for change in &panel.changes {
                 group.add(&change_row(change));
@@ -139,7 +139,7 @@ impl SummaryDialog {
                 self.files_placeholder
                     .set_title(&gettext("The current files could not be read."));
                 self.files_placeholder
-                    .set_subtitle(&gtk::glib::markup_escape_text(&error));
+                    .set_subtitle(&crate::text::markup(&error));
             }
         }
     }
@@ -159,8 +159,8 @@ fn change_row(change: &ChangeDescription) -> gtk::Widget {
         None => kind,
     };
     let row = adw::ActionRow::builder()
-        .title(gtk::glib::markup_escape_text(&change.summary).as_str())
-        .subtitle(gtk::glib::markup_escape_text(&subtitle).as_str())
+        .title(crate::text::markup(&change.summary).as_str())
+        .subtitle(crate::text::markup(&subtitle).as_str())
         .subtitle_selectable(true)
         .build();
     row.add_prefix(&icon);
@@ -186,8 +186,8 @@ fn file_row(file: &FileChange) -> gtk::Widget {
         subtitle.push_str(&format!(" — {note}"));
     }
     let row = adw::ExpanderRow::builder()
-        .title(gtk::glib::markup_escape_text(&file.path).as_str())
-        .subtitle(gtk::glib::markup_escape_text(&subtitle).as_str())
+        .title(crate::text::markup(&file.path).as_str())
+        .subtitle(crate::text::markup(&subtitle).as_str())
         .build();
     let text = match &file.diff {
         Some(diff) => render_unified(diff, 3),
@@ -197,7 +197,7 @@ fn file_row(file: &FileChange) -> gtk::Widget {
         .label(if text.is_empty() {
             gettext("No change in content.")
         } else {
-            text
+            crate::text::gtk_text(&text).into_owned()
         })
         .xalign(0.0)
         .selectable(true)

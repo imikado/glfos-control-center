@@ -92,7 +92,8 @@ impl State {
                 .find(|v| v.path == path)
                 .map(|v| backend.features().mounts.suggest(v))
         });
-        self.point.set_text(&suggestion.unwrap_or_default());
+        self.point
+            .set_text(&glfos_ui_kit::gtk_text(&suggestion.unwrap_or_default()));
     }
 
     fn add(self: &Rc<Self>) {
@@ -124,7 +125,10 @@ impl State {
                 continue;
             }
             let name = vol.label.clone().unwrap_or_else(|| vol.path.clone());
-            labels.push(format!("{name} ({}, {})", vol.path, human_size(vol.size)));
+            labels.push(
+                glfos_ui_kit::gtk_text(&format!("{name} ({}, {})", vol.path, human_size(vol.size)))
+                    .into_owned(),
+            );
             paths.push(vol.path.clone());
         }
         let strings: Vec<&str> = labels.iter().map(String::as_str).collect();
@@ -207,7 +211,7 @@ fn edit_dialog(state: &Rc<State>, index: usize, current: &str, parent: &gtk::But
     dialog.add_responses(&[("cancel", &gettext("Cancel")), ("save", &gettext("Save"))]);
     dialog.set_response_appearance("save", adw::ResponseAppearance::Suggested);
     let entry = gtk::Entry::builder()
-        .text(current)
+        .text(glfos_ui_kit::gtk_text(current).as_ref())
         .activates_default(true)
         .build();
     entry.update_property(&[gtk::accessible::Property::Label(&gettext("Mount point"))]);

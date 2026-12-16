@@ -167,14 +167,11 @@ impl Inner {
                 .collect();
             let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
             let row = adw::ComboRow::builder()
-                .title(
-                    gtk::glib::markup_escape_text(&dgettext(ADVANCED_DOMAIN, entry.label()))
-                        .as_str(),
-                )
+                .title(glfos_ui_kit::markup(&dgettext(ADVANCED_DOMAIN, entry.label())).as_str())
                 .model(&gtk::StringList::new(&refs))
                 .build();
             if let Some(description) = entry.description() {
-                row.set_subtitle(&gtk::glib::markup_escape_text(&dgettext(
+                row.set_subtitle(&glfos_ui_kit::markup(&dgettext(
                     ADVANCED_DOMAIN,
                     description,
                 )));

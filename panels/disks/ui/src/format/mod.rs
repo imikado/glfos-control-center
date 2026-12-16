@@ -106,7 +106,8 @@ impl State {
                     .and_then(|d| check_disk(d).err())
             })
             .map(|r| gettext(r.message()));
-        self.button.set_tooltip_text(tip.as_deref());
+        self.button
+            .set_tooltip_text(tip.as_deref().map(glfos_ui_kit::gtk_text).as_deref());
     }
 
     fn refresh(&self) {
@@ -124,18 +125,19 @@ impl State {
             if let Err(reason) = check_disk(disk) {
                 text = format!("{text} · {}", gettext(reason.message()));
             }
-            labels.push(text);
+            labels.push(glfos_ui_kit::gtk_text(&text).into_owned());
             paths.push(disk.path.clone());
         }
         let strings: Vec<&str> = labels.iter().map(String::as_str).collect();
         self.disks.set_model(Some(&gtk::StringList::new(&strings)));
         *self.paths.borrow_mut() = paths;
-        let names: Vec<&str> = features
+        let owners: Vec<_> = features
             .format
             .owners()
             .iter()
-            .map(|o| o.name.as_str())
+            .map(|o| glfos_ui_kit::gtk_text(&o.name))
             .collect();
+        let names: Vec<&str> = owners.iter().map(|c| c.as_ref()).collect();
         self.owners.set_model(Some(&gtk::StringList::new(&names)));
         drop(backend);
         self.update_button();

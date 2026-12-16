@@ -90,7 +90,8 @@ impl FeatureGroup for HostnameGroup {
         // Un saisie invalide en cours reste affichée : seule une valeur
         // acceptée est renvoyée par `shown()`.
         if choice.problem().is_none() {
-            self.entry.set_text(choice.shown().unwrap_or_default());
+            self.entry
+                .set_text(&glfos_ui_kit::gtk_text(choice.shown().unwrap_or_default()));
         }
         self.entry.row().set_sensitive(choice.is_editable());
         let reason = choice.locked_reason().map(str::to_owned).or_else(|| {
@@ -99,7 +100,8 @@ impl FeatureGroup for HostnameGroup {
         });
         match reason {
             Some(reason) => {
-                self.locked.set_subtitle(&gettext(&reason));
+                self.locked
+                    .set_subtitle(&glfos_ui_kit::gtk_text(&gettext(&reason)));
                 self.locked.set_visible(true);
             }
             None => self.locked.set_visible(false),

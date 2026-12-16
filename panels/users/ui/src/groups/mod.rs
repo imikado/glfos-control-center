@@ -31,8 +31,8 @@ fn rows(
         .into_iter()
         .map(|group| {
             let row = adw::SwitchRow::builder()
-                .title(dgettext(ADVANCED_DOMAIN, &group.label))
-                .subtitle(group.id.clone())
+                .title(glfos_ui_kit::gtk_text(&dgettext(ADVANCED_DOMAIN, &group.label)).as_ref())
+                .subtitle(glfos_ui_kit::gtk_text(&group.id).as_ref())
                 .build();
             let (backend, services, updating) = (
                 Rc::clone(backend),

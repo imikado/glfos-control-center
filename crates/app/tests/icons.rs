@@ -121,10 +121,9 @@ fn symbolic_icons_resolve_in_the_theme() {
 /// Icônes absentes d'Adwaita et déjà signalées : le test principal les tolère,
 /// `known_missing_icons_are_fixed` (ignoré) les exige résolues. Retirer l'entrée
 /// quand le bogue est corrigé.
-const KNOWN_MISSING: &[(&str, &str)] = &[("emblem-synchronizing-symbolic", "BUG-TEST-20-001")];
+const KNOWN_MISSING: &[(&str, &str)] = &[];
 
 #[test]
-#[ignore = "BUG-TEST-20-001: emblem-synchronizing-symbolic is not in Adwaita"]
 fn known_missing_icons_are_fixed() {
     if !common::init() {
         return;

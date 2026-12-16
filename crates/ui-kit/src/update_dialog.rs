@@ -175,10 +175,12 @@ impl UpdateWaitDialog {
     /// Met à jour l'heure de début et la progression (dernières lignes du journal).
     pub fn update(&self, since: Option<std::time::SystemTime>, progress: &[String]) {
         if !self.waiting.get() {
-            self.since.set_label(&banner_text(since));
+            self.since
+                .set_label(&crate::text::gtk_text(&banner_text(since)));
         }
         let lines: Vec<String> = progress.iter().map(|l| clean_log_line(l)).collect();
-        self.progress.set_label(&lines.join("\n"));
+        self.progress
+            .set_label(&crate::text::gtk_text(&lines.join("\n")));
     }
 
     /// Vrai si l'utilisateur a choisi **Appliquer à la fin**.

@@ -45,11 +45,13 @@ impl Parts {
             Err(message) => {
                 row.add_css_class("error");
                 self.icon.set_visible(true);
-                self.icon.set_tooltip_text(Some(&message));
-                self.message.set_label(&message);
+                self.icon
+                    .set_tooltip_text(Some(&crate::text::gtk_text(&message)));
+                self.message.set_label(&crate::text::gtk_text(&message));
                 self.revealer.set_reveal_child(true);
-                row.upcast_ref::<gtk::Widget>()
-                    .update_property(&[gtk::accessible::Property::Description(&message)]);
+                row.upcast_ref::<gtk::Widget>().update_property(&[
+                    gtk::accessible::Property::Description(&crate::text::gtk_text(&message)),
+                ]);
                 row.upcast_ref::<gtk::Widget>()
                     .update_state(&[gtk::accessible::State::Invalid(
                         gtk::AccessibleInvalidState::True,
@@ -79,7 +81,9 @@ pub struct ValidatedEntryRow {
 impl ValidatedEntryRow {
     /// Crée la ligne ; `validator` renvoie le message d'erreur, déjà traduit.
     pub fn new(title: &str, validator: impl Fn(&str) -> Result<(), String> + 'static) -> Self {
-        let row = adw::EntryRow::builder().title(title).build();
+        let row = adw::EntryRow::builder()
+            .title(crate::text::gtk_text(title))
+            .build();
         let icon = gtk::Image::builder()
             .icon_name("dialog-warning-symbolic")
             .visible(false)
@@ -140,6 +144,7 @@ impl ValidatedEntryRow {
     /// Change le texte sans déclencher les rappels (rafraîchissement depuis
     /// le backend), en revalidant l'affichage.
     pub fn set_text(&self, text: &str) {
+        let text = &*crate::text::gtk_text(text);
         if self.row.text() == text {
             self.parts.check(&self.row, text);
             return;

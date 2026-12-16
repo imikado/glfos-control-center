@@ -125,7 +125,7 @@ impl PanelView for HomeView {
                         .first()
                         .map(|i| gettext(&i.message))
                         .unwrap_or_default();
-                    status.set_title(&title);
+                    status.set_title(&glfos_ui_kit::gtk_text(&title));
                     status.set_revealed(true);
                 }
                 _ => status.set_revealed(false),

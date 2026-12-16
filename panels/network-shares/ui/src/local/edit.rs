@@ -112,7 +112,7 @@ pub(super) fn open(inner: &Rc<Inner>, index: Option<usize>) {
         .into_iter()
         .map(|name| {
             let row = adw::SwitchRow::builder()
-                .title(&name)
+                .title(glfos_ui_kit::gtk_text(&name).as_ref())
                 .use_markup(false)
                 .active(selected_users.contains(&name))
                 .build();
@@ -135,8 +135,12 @@ pub(super) fn open(inner: &Rc<Inner>, index: Option<usize>) {
         ))
         .build();
 
-    let entry =
-        |title: String, text: &str| adw::EntryRow::builder().title(title).text(text).build();
+    let entry = |title: String, text: &str| {
+        adw::EntryRow::builder()
+            .title(glfos_ui_kit::gtk_text(&title).as_ref())
+            .text(glfos_ui_kit::gtk_text(text).as_ref())
+            .build()
+    };
     let account_name = base.dedicated_account().map(|a| a.as_str()).unwrap_or("");
     let form = Rc::new(Form {
         name: entry(gettext("Share name"), &base.name),
@@ -208,7 +212,7 @@ pub(super) fn open(inner: &Rc<Inner>, index: Option<usize>) {
             glib_spawn(job, move |owner| {
                 if let Some(owner) = owner {
                     if form.owner.text().is_empty() {
-                        form.owner.set_text(&owner);
+                        form.owner.set_text(&glfos_ui_kit::gtk_text(&owner));
                     }
                 }
             });

@@ -47,8 +47,14 @@ impl Inner {
             MountBehavior::OnAccess => gettext("Mounted on access"),
         };
         let row = adw::ActionRow::builder()
-            .title(&share.label)
-            .subtitle(format!("{} → {} ({when})", share.address, share.mount_path))
+            .title(glfos_ui_kit::gtk_text(&share.label).as_ref())
+            .subtitle(
+                glfos_ui_kit::gtk_text(&format!(
+                    "{} → {} ({when})",
+                    share.address, share.mount_path
+                ))
+                .as_ref(),
+            )
             .use_markup(false)
             .activatable(true)
             .build();

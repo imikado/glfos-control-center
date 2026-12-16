@@ -36,7 +36,10 @@ impl PendingBar {
         let bar = gtk::ActionBar::new();
         let icon = gtk::Image::from_icon_name("media-record-symbolic");
         icon.set_accessible_role(gtk::AccessibleRole::Presentation);
-        let label = gtk::Label::builder().xalign(0.0).build();
+        let label = gtk::Label::builder()
+            .xalign(0.0)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .build();
         label.set_accessible_role(gtk::AccessibleRole::Status);
         let start = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         start.append(&icon);
@@ -86,7 +89,8 @@ impl PendingBar {
             Some(reason) if !enabled => reason.to_owned(),
             _ => gettext("Apply all pending changes with a single authentication"),
         };
-        self.apply.set_tooltip_text(Some(&tooltip));
+        self.apply
+            .set_tooltip_text(Some(&crate::text::gtk_text(&tooltip)));
     }
 
     /// Clic sur **Voir**.

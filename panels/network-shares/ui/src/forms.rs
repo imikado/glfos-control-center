@@ -38,7 +38,7 @@ pub(crate) fn error_label() -> gtk::Label {
 /// Bouton d'action principal d'un formulaire.
 pub(crate) fn action_button(label: &str) -> gtk::Button {
     gtk::Button::builder()
-        .label(label)
+        .label(glfos_ui_kit::gtk_text(label).as_ref())
         .css_classes(["suggested-action", "pill"])
         .halign(gtk::Align::Center)
         .build()
@@ -50,9 +50,11 @@ pub(crate) fn add_button(tooltip: &str) -> gtk::Button {
         .icon_name("list-add-symbolic")
         .valign(gtk::Align::Center)
         .css_classes(["flat"])
-        .tooltip_text(tooltip)
+        .tooltip_text(glfos_ui_kit::gtk_text(tooltip).as_ref())
         .build();
-    button.update_property(&[gtk::accessible::Property::Label(tooltip)]);
+    button.update_property(&[gtk::accessible::Property::Label(&glfos_ui_kit::gtk_text(
+        tooltip,
+    ))]);
     button
 }
 
@@ -62,24 +64,27 @@ pub(crate) fn delete_button(tooltip: &str) -> gtk::Button {
         .icon_name("user-trash-symbolic")
         .valign(gtk::Align::Center)
         .css_classes(["flat"])
-        .tooltip_text(tooltip)
+        .tooltip_text(glfos_ui_kit::gtk_text(tooltip).as_ref())
         .build();
-    button.update_property(&[gtk::accessible::Property::Label(tooltip)]);
+    button.update_property(&[gtk::accessible::Property::Label(&glfos_ui_kit::gtk_text(
+        tooltip,
+    ))]);
     button
 }
 
 /// Liste de choix à partir de textes.
 pub(crate) fn combo(title: &str, items: &[String]) -> adw::ComboRow {
-    let strings: Vec<&str> = items.iter().map(String::as_str).collect();
+    let items: Vec<_> = items.iter().map(|i| glfos_ui_kit::gtk_text(i)).collect();
+    let strings: Vec<&str> = items.iter().map(|i| i.as_ref()).collect();
     adw::ComboRow::builder()
-        .title(title)
+        .title(glfos_ui_kit::gtk_text(title).as_ref())
         .model(&gtk::StringList::new(&strings))
         .build()
 }
 
 /// Affiche ou masque l'erreur ; vide : masquée.
 pub(crate) fn show_error(label: &gtk::Label, message: Option<&str>) {
-    label.set_label(message.unwrap_or(""));
+    label.set_label(&glfos_ui_kit::gtk_text(message.unwrap_or("")));
     label.set_visible(message.is_some());
 }
 

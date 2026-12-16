@@ -41,7 +41,7 @@ pub(crate) fn group(backend: &Rc<RefCell<Backend>>) -> Box<dyn FeatureGroup> {
         .into_iter()
         .map(|(title, getter)| {
             let row = adw::ActionRow::builder()
-                .title(title)
+                .title(glfos_ui_kit::gtk_text(&title).as_ref())
                 .subtitle_selectable(true)
                 .build();
             row.add_css_class("property");
@@ -70,7 +70,7 @@ impl FeatureGroup for SystemInfoGroup {
                 Some(Reading::Known(value)) => value.clone(),
                 _ => gettext("Unknown"),
             };
-            row.set_subtitle(&text);
+            row.set_subtitle(&glfos_ui_kit::gtk_text(&text));
         }
     }
 }

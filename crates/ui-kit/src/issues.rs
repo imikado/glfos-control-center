@@ -20,7 +20,9 @@ pub fn severity_label(severity: Severity) -> (&'static str, String) {
 
 /// Une ligne par problème, dans un groupe intitulé `title`.
 pub fn issues_group(title: &str, issues: &[Issue]) -> adw::PreferencesGroup {
-    let group = adw::PreferencesGroup::builder().title(title).build();
+    let group = adw::PreferencesGroup::builder()
+        .title(crate::text::markup(title))
+        .build();
     for issue in issues {
         group.add(&issue_row(issue));
     }
@@ -44,12 +46,12 @@ pub fn issue_row(issue: &Issue) -> gtk::Widget {
     match issue.detail.as_deref().filter(|d| !d.trim().is_empty()) {
         Some(detail) => {
             let row = adw::ExpanderRow::builder()
-                .title(gtk::glib::markup_escape_text(&issue.message).as_str())
-                .subtitle(gtk::glib::markup_escape_text(&subtitle).as_str())
+                .title(crate::text::markup(&issue.message).as_str())
+                .subtitle(crate::text::markup(&subtitle).as_str())
                 .build();
             row.add_prefix(&icon);
             let label = gtk::Label::builder()
-                .label(detail)
+                .label(crate::text::gtk_text(detail))
                 .xalign(0.0)
                 .wrap(true)
                 .wrap_mode(gtk::pango::WrapMode::WordChar)
@@ -65,8 +67,8 @@ pub fn issue_row(issue: &Issue) -> gtk::Widget {
         }
         None => {
             let row = adw::ActionRow::builder()
-                .title(gtk::glib::markup_escape_text(&issue.message).as_str())
-                .subtitle(gtk::glib::markup_escape_text(&subtitle).as_str())
+                .title(crate::text::markup(&issue.message).as_str())
+                .subtitle(crate::text::markup(&subtitle).as_str())
                 .subtitle_selectable(true)
                 .build();
             row.add_prefix(&icon);

@@ -128,8 +128,8 @@ impl Accounts {
             format!("{} — {}", account.description, kind_label(account.kind))
         };
         let row = adw::ExpanderRow::builder()
-            .title(&account.name)
-            .subtitle(subtitle)
+            .title(glfos_ui_kit::gtk_text(&account.name).as_ref())
+            .subtitle(glfos_ui_kit::gtk_text(&subtitle).as_ref())
             .use_markup(false)
             .build();
         if account.admin {
@@ -158,7 +158,7 @@ impl Accounts {
             AccountKind::Installed | AccountKind::Foreign => return,
         };
         let button = gtk::Button::builder()
-            .label(&label)
+            .label(glfos_ui_kit::gtk_text(&label).as_ref())
             .valign(gtk::Align::Center)
             .css_classes([if destructive {
                 "destructive-action"
@@ -166,7 +166,9 @@ impl Accounts {
                 "flat"
             }])
             .build();
-        let action = adw::ActionRow::builder().title(&label).build();
+        let action = adw::ActionRow::builder()
+            .title(glfos_ui_kit::gtk_text(&label).as_ref())
+            .build();
         action.add_suffix(&button);
         row.add_row(&action);
         let this = Rc::clone(self);
@@ -278,7 +280,7 @@ impl Accounts {
                 } else {
                     None
                 };
-                error.set_label(message.as_deref().unwrap_or(""));
+                error.set_label(&glfos_ui_kit::gtk_text(message.as_deref().unwrap_or("")));
                 create.set_sensitive(
                     name.is_valid()
                         && !name.text().is_empty()

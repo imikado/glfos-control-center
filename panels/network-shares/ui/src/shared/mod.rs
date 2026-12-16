@@ -109,7 +109,7 @@ pub(crate) fn pick(
                         }
                         for name in names {
                             let row = adw::ActionRow::builder()
-                                .title(&name)
+                                .title(glfos_ui_kit::gtk_text(&name).as_ref())
                                 .use_markup(false)
                                 .activatable(true)
                                 .build();
@@ -124,7 +124,7 @@ pub(crate) fn pick(
                             share_rows.borrow_mut().push(row.upcast());
                         }
                     }
-                    Err(error) => status.set_label(&describe(&error)),
+                    Err(error) => status.set_label(&glfos_ui_kit::gtk_text(&describe(&error))),
                 }
             });
         })
@@ -143,8 +143,8 @@ pub(crate) fn pick(
                     }
                     for host in found {
                         let row = adw::ActionRow::builder()
-                            .title(&host.name)
-                            .subtitle(&host.address)
+                            .title(glfos_ui_kit::gtk_text(&host.name).as_ref())
+                            .subtitle(glfos_ui_kit::gtk_text(&host.address).as_ref())
                             .use_markup(false)
                             .activatable(true)
                             .build();
@@ -154,7 +154,7 @@ pub(crate) fn pick(
                         host_rows.borrow_mut().push(row.upcast());
                     }
                 }
-                Err(error) => status.set_label(&describe(&error)),
+                Err(error) => status.set_label(&glfos_ui_kit::gtk_text(&describe(&error))),
             }
         });
     }
