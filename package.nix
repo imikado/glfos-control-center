@@ -21,6 +21,8 @@
   polkit,
   gtk4,
   libadwaita,
+  adwaita-icon-theme,
+  hicolor-icon-theme,
 
   # Programmes appelés par le helper, par leur chemin dans le store, fixé à
   # la compilation (§8.1) : jamais par PATH.
@@ -132,9 +134,14 @@ rustPlatform.buildRustPackage {
     appstream
   ];
 
+  # Icônes symboliques (view-refresh-symbolic, document-edit-symbolic…) :
+  # wrapGAppsHook4 ajoute le share/ des buildInputs à XDG_DATA_DIRS du wrapper,
+  # ce qui les résout hors session GLF/GNOME (BUG-TEST-20-002).
   buildInputs = [
     gtk4
     libadwaita
+    adwaita-icon-theme
+    hicolor-icon-theme
   ];
 
   env = helperPrograms // {
@@ -207,6 +214,9 @@ rustPlatform.buildRustPackage {
   '';
 
   postFixup = ''
+    # Le hook n'ajoute que les gsettings-schemas des buildInputs : les thèmes
+    # d'icônes sont ajoutés explicitement (BUG-TEST-20-002).
+    gappsWrapperArgs+=(--prefix XDG_DATA_DIRS : "${adwaita-icon-theme}/share:${hicolor-icon-theme}/share")
     wrapGApp $out/bin/glfos-control-center
   '';
 
