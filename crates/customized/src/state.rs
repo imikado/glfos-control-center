@@ -474,6 +474,73 @@ mod tests {
         assert_eq!(parsed.overrides, state.overrides);
     }
 
+    /// `FileOp::EditKeys` (glfos-nix) et `StatePatch` + `render_state` donnent
+    /// les mêmes octets : les deux ne doivent jamais diverger.
+    #[test]
+    fn edit_keys_matches_state_patch() {
+        use glfos_panel_api::{KeyValue, StateSection};
+        let mut state = State {
+            profile: Some("studio".into()),
+            desktop: Some("gnome".into()),
+            ..State::default()
+        };
+        state.overrides.insert("gaming.enable".into(), true);
+        state.advanced.values.insert("hostname".into(), "a".into());
+        let before = render_state(&state);
+        let catalog = Catalog::parse(r#"{"groups":{},"profiles":{}}"#).unwrap();
+
+        let mut patched = parse_state(&before).unwrap();
+        StatePatch {
+            advanced: Some(AdvancedPatch {
+                mode: Some(true),
+                remove: vec!["hostname".into()],
+                set: [
+                    ("accounts".to_owned(), "ana,bob".to_owned()),
+                    ("note".to_owned(), "a \"q\" ${x}".to_owned()),
+                ]
+                .into(),
+            }),
+            profile: Some("pro".into()),
+            ..StatePatch::default()
+        }
+        .apply(&mut patched, &catalog);
+        let expected = render_state(&patched);
+
+        let edit = |source: &str, section, set: &[(&str, KeyValue)], remove: &[&str]| {
+            glfos_nix::statekeys::edit_keys(
+                source,
+                section,
+                &set.iter()
+                    .map(|(k, v)| ((*k).to_owned(), v.clone()))
+                    .collect(),
+                &remove.iter().map(|k| (*k).to_owned()).collect::<Vec<_>>(),
+            )
+            .unwrap()
+        };
+        let text = |v: &str| KeyValue::Text(v.to_owned());
+        let step = edit(
+            &before,
+            StateSection::Root,
+            &[("profile", text("pro"))],
+            &[],
+        );
+        let got = edit(
+            &step,
+            StateSection::Advanced,
+            &[
+                ("mode", KeyValue::Bool(true)),
+                ("accounts", text("ana,bob")),
+                ("note", text("a \"q\" ${x}")),
+            ],
+            &["hostname"],
+        );
+        assert_eq!(got, expected);
+        // Départ vide : même octets que l'état par défaut.
+        assert_eq!(
+            edit("", StateSection::Root, &[], &[]),
+            render_state(&State::default())
+        );
+    }
     #[test]
     fn future_and_missing_formats_are_refused() {
         assert_eq!(

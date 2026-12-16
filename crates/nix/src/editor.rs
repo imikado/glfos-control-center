@@ -9,7 +9,10 @@ use crate::blocks;
 use crate::flake;
 use crate::imports::{self, ImportError, GLF_APPS_IMPORT};
 use crate::regions::{self, RegionKind};
+use crate::statekeys;
 use glfos_core::usecase::NixEditor;
+use glfos_panel_api::{KeyValue, StateSection};
+use std::collections::BTreeMap;
 
 /// Adaptateur sans état.
 #[derive(Debug, Clone, Copy, Default)]
@@ -70,6 +73,16 @@ impl NixEditor for GlfosNixEditor {
     fn remove_block(&self, source: &str, block: &str) -> Result<String, String> {
         let mp = mount_point(block).ok_or_else(|| format!("unsupported block {block:?}"))?;
         blocks::remove_file_systems(source, &[mp]).map_err(|e| e.to_string())
+    }
+
+    fn edit_keys(
+        &self,
+        source: &str,
+        section: StateSection,
+        set: &BTreeMap<String, KeyValue>,
+        remove: &[String],
+    ) -> Result<String, String> {
+        statekeys::edit_keys(source, section, set, remove)
     }
 
     fn flake_configuration(&self, flake: &str) -> String {

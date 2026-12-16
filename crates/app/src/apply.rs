@@ -592,6 +592,28 @@ pub fn show_summary(window: &Window) {
                         None,
                         Some(gettext("Block removed: {block}").replace("{block}", block)),
                     ),
+                    FileOp::EditKeys {
+                        section,
+                        set,
+                        remove,
+                        ..
+                    } => {
+                        let lines: Vec<String> = remove
+                            .iter()
+                            .map(|k| format!("- {k}"))
+                            .chain(set.iter().map(|(k, v)| match v {
+                                glfos_panel_api::KeyValue::Bool(b) => format!("+ {k} = {b}"),
+                                glfos_panel_api::KeyValue::Text(t) => format!("+ {k} = {t}"),
+                            }))
+                            .collect();
+                        (
+                            Some(diff_lines(None, &lines.join("\n"))),
+                            Some(
+                                gettext("Settings: {section}")
+                                    .replace("{section}", section.as_str()),
+                            ),
+                        )
+                    }
                 };
                 out.push(FileChange {
                     path: real.display().to_string(),

@@ -18,6 +18,7 @@
 //! | [`regions`] | régions balisées de `customized.nix` (marqueurs de glf-customizer) |
 //! | [`flake`] | `GLF-FLAKE-SCHEMA`, `nixosConfigurations.<nom>`, changement de canal |
 //! | [`blocks`] | blocs `fileSystems."<point>"` de `hardware-configuration.nix` |
+//! | [`statekeys`] | clés de `glf-customizer-state.nix` (`FileOp::EditKeys`) |
 //! | [`editor`] | adaptateur `NixEditor` de `glfos-core` (interface et helper) |
 //! | [`validate`] | vérification syntaxique (`rnix`, puis `nix-instantiate --parse` via le port) |
 //!
@@ -32,6 +33,7 @@ pub mod flake;
 pub mod header;
 pub mod imports;
 pub mod regions;
+pub mod statekeys;
 pub mod syntax;
 pub mod validate;
 

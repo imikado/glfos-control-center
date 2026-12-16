@@ -171,6 +171,23 @@ fn apply_one(tree: NixosTree, op: &FileOp) -> Result<NixosTree, ApplyError> {
                 .map_err(|e| edit_error(path, kind, e))?;
             tree.with_file(path.as_str(), out)
         }
+        FileOp::EditKeys {
+            path,
+            section,
+            set,
+            remove,
+            ..
+        } => {
+            // Fichier absent : état vide, comme le helper.
+            let source = if tree.get(path.as_str()).is_some() {
+                text_of(&tree, path, kind)?
+            } else {
+                String::new()
+            };
+            let out = glfos_nix::statekeys::edit_keys(&source, *section, set, remove)
+                .map_err(|e| edit_error(path, kind, e))?;
+            tree.with_file(path.as_str(), out)
+        }
     })
 }
 
@@ -309,5 +326,44 @@ mod tests {
         assert_eq!(mount_point_of_block("fileSystems.data"), None);
         assert_eq!(region_kind("persistent"), Some(RegionKind::Persistent));
         assert_eq!(region_kind("x"), None);
+    }
+
+    #[test]
+    fn edit_keys_applies_in_order_and_starts_from_an_absent_file() {
+        use glfos_panel_api::{KeyValue, StateSection};
+        let state = "glf-customizer-state.nix";
+        let mut tree = NixosTree::empty();
+        let keys = |expected: ExpectedFile, key: &str| FileOp::EditKeys {
+            path: p(state),
+            section: StateSection::Advanced,
+            set: [(key.to_owned(), KeyValue::Text("v".into()))].into(),
+            remove: vec![],
+            expected,
+        };
+        apply_ops(
+            &mut tree,
+            &[
+                keys(ExpectedFile::Absent, "hostname"),
+                keys(ExpectedFile::Absent, "accounts"),
+            ],
+        )
+        .unwrap();
+        let out = String::from_utf8(tree.get(state).unwrap().to_vec()).unwrap();
+        assert!(out.contains("\"hostname\" = \"v\"") && out.contains("\"accounts\" = \"v\""));
+        // État attendu périmé : rien n'est appliqué.
+        let before = tree.clone();
+        assert!(matches!(
+            apply_ops(&mut tree, &[keys(ExpectedFile::Absent, "x")]),
+            Err(ApplyError::Conflict { .. })
+        ));
+        assert_eq!(tree, before);
+        // Format inconnu : refusé, fichier conservé.
+        let mut future =
+            NixosTree::empty().with_file(state, "{\n  format = \"glf-customizer-state-v9\";\n}\n");
+        let expected = expected(&future, state);
+        assert!(matches!(
+            apply_ops(&mut future, &[keys(expected, "x")]),
+            Err(ApplyError::Edit { .. })
+        ));
     }
 }

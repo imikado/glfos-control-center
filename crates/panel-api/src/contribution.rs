@@ -1,5 +1,7 @@
 //! Contribution d'un panneau au plan d'application (spec §4.4, §5.4).
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::fingerprint::ExpectedFile;
@@ -95,8 +97,60 @@ pub enum FileOp {
         /// État attendu avant écriture.
         expected: ExpectedFile,
     },
+    /// Modification de **quelques clés** d'une section de
+    /// `glf-customizer-state.nix` (format `glf-customizer-state-v1`), le
+    /// reste du fichier étant conservé. Plusieurs panneaux peuvent ainsi
+    /// modifier le même fichier dans un seul plan : chacun ne touche que ses
+    /// clés (REQ-IMPL-14-001). Les opérations sont appliquées dans l'ordre du
+    /// plan ; un fichier absent est traité comme un état vide.
+    EditKeys {
+        /// Fichier visé (`glf-customizer-state.nix`).
+        path: NixosPath,
+        /// Section de l'état.
+        section: StateSection,
+        /// Clés écrites (ajoutées ou remplacées).
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        set: BTreeMap<String, KeyValue>,
+        /// Clés retirées (appliqué avant `set` ; une clé absente est ignorée).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        remove: Vec<String>,
+        /// État attendu avant écriture.
+        expected: ExpectedFile,
+    },
 }
 
+/// Section de `glf-customizer-state.nix` visée par [`FileOp::EditKeys`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StateSection {
+    /// Clés de premier niveau : `profile` et `desktop` (valeurs texte).
+    Root,
+    /// Bloc `overrides` : clés `glf.features.*`, valeurs booléennes.
+    Overrides,
+    /// Bloc `advanced` : valeurs texte, sauf la clé `mode` (booléen).
+    Advanced,
+}
+
+impl StateSection {
+    /// Nom tel qu'en JSON (`root`, `overrides`, `advanced`).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            StateSection::Root => "root",
+            StateSection::Overrides => "overrides",
+            StateSection::Advanced => "advanced",
+        }
+    }
+}
+
+/// Valeur d'une clé de [`FileOp::EditKeys`] : booléen ou chaîne JSON.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum KeyValue {
+    /// Booléen.
+    Bool(bool),
+    /// Texte.
+    Text(String),
+}
 impl FileOp {
     /// Fichier visé par l'opération.
     pub fn path(&self) -> &NixosPath {
@@ -106,7 +160,8 @@ impl FileOp {
             | FileOp::EditRegion { path, .. }
             | FileOp::AddImport { path, .. }
             | FileOp::RemoveImport { path, .. }
-            | FileOp::RemoveBlock { path, .. } => path,
+            | FileOp::RemoveBlock { path, .. }
+            | FileOp::EditKeys { path, .. } => path,
         }
     }
 
@@ -118,7 +173,8 @@ impl FileOp {
             | FileOp::EditRegion { expected, .. }
             | FileOp::AddImport { expected, .. }
             | FileOp::RemoveImport { expected, .. }
-            | FileOp::RemoveBlock { expected, .. } => expected,
+            | FileOp::RemoveBlock { expected, .. }
+            | FileOp::EditKeys { expected, .. } => expected,
         }
     }
 
@@ -131,6 +187,7 @@ impl FileOp {
             FileOp::AddImport { .. } => "add_import",
             FileOp::RemoveImport { .. } => "remove_import",
             FileOp::RemoveBlock { .. } => "remove_block",
+            FileOp::EditKeys { .. } => "edit_keys",
         }
     }
 }
@@ -217,6 +274,67 @@ mod tests {
         let back: FileOp = serde_json::from_value(json).unwrap();
         assert_eq!(back, op);
         assert_eq!(back.kind(), "write");
+    }
+
+    #[test]
+    fn edit_keys_json_shape_and_round_trip() {
+        let op = FileOp::EditKeys {
+            path: NixosPath::new("glf-customizer-state.nix").unwrap(),
+            section: StateSection::Advanced,
+            set: [
+                ("hostname".to_owned(), KeyValue::Text("salon".into())),
+                ("mode".to_owned(), KeyValue::Bool(true)),
+            ]
+            .into(),
+            remove: vec!["groups.old".into()],
+            expected: ExpectedFile::Absent,
+        };
+        let json = serde_json::to_value(&op).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!({
+                "op": "edit_keys",
+                "path": "glf-customizer-state.nix",
+                "section": "advanced",
+                "set": { "hostname": "salon", "mode": true },
+                "remove": ["groups.old"],
+                "expected": "absent"
+            })
+        );
+        assert_eq!(serde_json::from_value::<FileOp>(json).unwrap(), op);
+        assert_eq!(op.kind(), "edit_keys");
+        let minimal = serde_json::json!({
+            "op": "edit_keys", "path": "glf-customizer-state.nix",
+            "section": "root", "expected": "absent"
+        });
+        let FileOp::EditKeys { set, remove, .. } = serde_json::from_value(minimal).unwrap() else {
+            panic!("not edit_keys");
+        };
+        assert!(set.is_empty() && remove.is_empty());
+    }
+
+    #[test]
+    fn edit_keys_rejects_bad_values_sections_and_fields() {
+        let base = |extra: serde_json::Value| {
+            let mut v = serde_json::json!({
+                "op": "edit_keys", "path": "glf-customizer-state.nix",
+                "section": "root", "expected": "absent"
+            });
+            if let (Some(o), Some(e)) = (v.as_object_mut(), extra.as_object()) {
+                o.extend(e.clone());
+            }
+            v
+        };
+        assert!(serde_json::from_value::<FileOp>(base(serde_json::json!({}))).is_ok());
+        for bad in [
+            serde_json::json!({ "section": "accounts" }),
+            serde_json::json!({ "set": { "a": 3 } }),
+            serde_json::json!({ "set": { "a": null } }),
+            serde_json::json!({ "remove": "a" }),
+            serde_json::json!({ "mode": 777 }),
+        ] {
+            assert!(serde_json::from_value::<FileOp>(base(bad)).is_err());
+        }
     }
 
     #[test]

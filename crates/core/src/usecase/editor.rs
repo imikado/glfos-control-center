@@ -7,6 +7,10 @@
 //! `GLF-Apps/default.nix` calculé par l'interface est recalculé à l'identique
 //! par le helper, qui refuse le plan s'il diffère.
 
+use std::collections::BTreeMap;
+
+use glfos_panel_api::{KeyValue, StateSection};
+
 /// Opérations sur le texte des fichiers Nix utilisées par le pipeline.
 ///
 /// Toutes les fonctions sont **pures** (texte → texte) : aucune E/S. Une
@@ -39,6 +43,25 @@ pub trait NixEditor: Send + Sync {
     /// Retire le bloc `block` (ex. `fileSystems."/data"`) d'un fichier
     /// (migration des disques, §4.6). Erreur si le bloc n'est pas reconnu.
     fn remove_block(&self, source: &str, block: &str) -> Result<String, String>;
+
+    /// Modifie des clés d'une section de `glf-customizer-state.nix`
+    /// (`FileOp::EditKeys`) : retire `remove`, écrit `set`, conserve le reste.
+    /// `source` vide : fichier absent, état vide. Erreur si le format n'est
+    /// pas `glf-customizer-state-v1` (le fichier est alors conservé) ou si une
+    /// clé ou une valeur n'est pas permise dans la section.
+    fn edit_keys(
+        &self,
+        source: &str,
+        section: StateSection,
+        set: &BTreeMap<String, KeyValue>,
+        remove: &[String],
+    ) -> Result<String, String> {
+        let _ = (source, set, remove);
+        Err(format!(
+            "editing the {} keys of the state file is not supported",
+            section.as_str()
+        ))
+    }
 
     /// Nom de la configuration de `flake.nix` (`nixosConfigurations.<nom>`,
     /// `GLF-OS` par défaut), aligné sur glf-update (§4.5).

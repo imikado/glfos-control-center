@@ -1055,3 +1055,115 @@ mod sandboxed_actions {
         assert!(!log.exists());
     }
 }
+
+// ------------------------------------------- EditKeys (REQ-IMPL-14-001)
+
+fn edit_keys_panel(
+    panel: &str,
+    section: glfos_panel_api::StateSection,
+    key: &str,
+    value: glfos_panel_api::KeyValue,
+    expected: glfos_panel_api::ExpectedFile,
+) -> glfos_core::entity::PanelPlan {
+    let data_version = glfos_registry::descriptors()
+        .iter()
+        .find(|d| d.id == panel)
+        .map(|d| d.data_version)
+        .unwrap();
+    glfos_core::entity::PanelPlan {
+        panel: panel.to_owned(),
+        data_version,
+        files: vec![glfos_panel_api::FileOp::EditKeys {
+            path: glfos_panel_api::NixosPath::new("glf-customizer-state.nix").unwrap(),
+            section,
+            set: [(key.to_owned(), value)].into(),
+            remove: vec![],
+            expected,
+        }],
+        actions: vec![],
+    }
+}
+
+#[test]
+fn two_panels_edit_the_state_file_in_one_application() {
+    use glfos_panel_api::{ExpectedFile, KeyValue, StateSection};
+    const STATE: &str = "# Etat durable de GLF Customizer. Ce fichier n'est pas un module NixOS.\n{\n  format = \"glf-customizer-state-v1\";\n  profile = \"studio\";\n  overrides = {\n    \"gaming.enable\" = true;\n  };\n}\n";
+    let sb = Sandbox::new(false);
+    // Sans glf-update, le helper écrit lui-même le fichier d'état (sinon il le prépare pour glf-update).
+    std::fs::remove_file(sb.bin.join("glf-update")).unwrap();
+    std::fs::write(sb.etc("glf-customizer-state.nix"), STATE).unwrap();
+    let (mut request, secrets) = sb.plan_for(&changed_demo(&sb));
+    let expected = ExpectedFile::from_content(Some(STATE.as_bytes()));
+    request.plan.panels.push(edit_keys_panel(
+        "about",
+        StateSection::Advanced,
+        "hostname",
+        KeyValue::Text("salon".into()),
+        expected.clone(),
+    ));
+    request.plan.panels.push(edit_keys_panel(
+        "users",
+        StateSection::Advanced,
+        "accounts",
+        KeyValue::Text("ana".into()),
+        expected.clone(),
+    ));
+    request.plan.panels.push(edit_keys_panel(
+        "customization",
+        StateSection::Overrides,
+        "office.enable",
+        KeyValue::Bool(true),
+        expected,
+    ));
+    request.plan.panels.sort_by(|a, b| a.panel.cmp(&b.panel));
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Success, "{events:#?}");
+    let state = sb.read("glf-customizer-state.nix").unwrap();
+    assert!(state.contains("profile = \"studio\""), "{state}");
+    assert!(state.contains("\"gaming.enable\" = true"), "{state}");
+    assert!(state.contains("\"office.enable\" = true"), "{state}");
+    assert!(state.contains("\"hostname\" = \"salon\""), "{state}");
+    assert!(state.contains("\"accounts\" = \"ana\""), "{state}");
+}
+
+#[test]
+fn edit_keys_on_a_changed_state_file_is_a_conflict() {
+    use glfos_panel_api::{ExpectedFile, KeyValue, StateSection};
+    let sb = Sandbox::new(true);
+    std::fs::write(sb.etc("glf-customizer-state.nix"), "other").unwrap();
+    let (mut request, secrets) = sb.plan_for(&changed_demo(&sb));
+    request.plan.panels.push(edit_keys_panel(
+        "about",
+        StateSection::Advanced,
+        "hostname",
+        KeyValue::Text("salon".into()),
+        ExpectedFile::Absent,
+    ));
+    request.plan.panels.sort_by(|a, b| a.panel.cmp(&b.panel));
+    let (exit, events) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Conflict, "{events:#?}");
+    assert_eq!(
+        sb.read("glf-customizer-state.nix").as_deref(),
+        Some("other")
+    );
+}
+
+#[test]
+fn edit_keys_on_an_unknown_format_is_refused_and_the_file_kept() {
+    use glfos_panel_api::{ExpectedFile, KeyValue, StateSection};
+    const FUTURE: &str = "{\n  format = \"glf-customizer-state-v2\";\n}\n";
+    let sb = Sandbox::new(true);
+    std::fs::write(sb.etc("glf-customizer-state.nix"), FUTURE).unwrap();
+    let (mut request, secrets) = sb.plan_for(&changed_demo(&sb));
+    request.plan.panels.push(edit_keys_panel(
+        "about",
+        StateSection::Advanced,
+        "hostname",
+        KeyValue::Text("salon".into()),
+        ExpectedFile::from_content(Some(FUTURE.as_bytes())),
+    ));
+    request.plan.panels.sort_by(|a, b| a.panel.cmp(&b.panel));
+    let (exit, _) = run(&sb.ctx(), &request, &secrets, false);
+    assert_eq!(exit, HelperExit::Refused);
+    assert_eq!(sb.read("glf-customizer-state.nix").as_deref(), Some(FUTURE));
+}

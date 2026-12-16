@@ -277,7 +277,7 @@ pub fn plan_panels(plan: &ApplyPlan) -> BTreeSet<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::usecase::whitelist::{CUSTOMIZED_NIX, GLF_APPS_INDEX};
+    use crate::usecase::whitelist::{CUSTOMIZED_NIX, CUSTOMIZER_STATE, GLF_APPS_INDEX};
     use crate::usecase::wiring::tests::{TextEditor, INSTALLER};
     use crate::usecase::wiring::ReadFile;
     use glfos_panel_api::secrecy::SecretString;
@@ -503,5 +503,98 @@ mod tests {
         assert!(
             check_consistency(&plan(region(ExpectedFile::Absent), write(CUSTOMIZED_NIX))).is_err()
         );
+    }
+
+    #[test]
+    fn edit_keys_from_several_panels_combine_but_not_with_a_whole_write() {
+        use glfos_panel_api::{KeyValue, StateSection};
+        let keys = |expected: ExpectedFile, key: &str| FileOp::EditKeys {
+            path: p(CUSTOMIZER_STATE),
+            section: StateSection::Advanced,
+            set: [(key.to_owned(), KeyValue::Text("v".into()))].into(),
+            remove: vec![],
+            expected,
+        };
+        let plan = |ops: Vec<FileOp>| ApplyPlan {
+            rebuild: RebuildMode::Switch,
+            wiring: vec![],
+            panels: ops
+                .into_iter()
+                .enumerate()
+                .map(|(i, op)| PanelPlan {
+                    panel: format!("p{i}"),
+                    data_version: 1,
+                    files: vec![op],
+                    actions: vec![],
+                })
+                .collect(),
+            secrets: vec![],
+        };
+        let sha = ExpectedFile::from_content(Some(b"x"));
+        let three = plan(vec![
+            keys(sha.clone(), "a"),
+            keys(sha.clone(), "b"),
+            keys(sha.clone(), "c"),
+        ]);
+        assert!(check_consistency(&three).is_ok());
+        assert!(check_consistency(&plan(vec![
+            keys(sha.clone(), "a"),
+            keys(ExpectedFile::Absent, "b")
+        ]))
+        .is_err());
+        // Écriture complète + EditKeys, dans les deux ordres : refusé.
+        for ops in [
+            vec![write(CUSTOMIZER_STATE), keys(sha.clone(), "a")],
+            vec![keys(sha, "a"), write(CUSTOMIZER_STATE)],
+        ] {
+            assert!(check_consistency(&plan(ops)).is_err());
+        }
+    }
+
+    #[test]
+    fn two_panels_edit_the_state_file_in_one_plan() {
+        use glfos_panel_api::{KeyValue, StateSection};
+        let sha = ExpectedFile::from_content(Some(b"x"));
+        let keys = |d: &'static PanelDescriptor, key: &str| {
+            let mut s = submission(d, RebuildMode::Switch);
+            s.contribution.secrets.clear();
+            s.contribution.files = vec![FileOp::EditKeys {
+                path: p(CUSTOMIZER_STATE),
+                section: StateSection::Advanced,
+                set: [(key.to_owned(), KeyValue::Text("v".into()))].into(),
+                remove: vec![],
+                expected: sha.clone(),
+            }];
+            s
+        };
+        let plan = assemble(
+            vec![keys(&A, "hostname"), keys(&B, "accounts")],
+            &[&A, &B],
+            &wiring(),
+            &TextEditor,
+        )
+        .unwrap();
+        let on_state = plan
+            .plan
+            .all_file_ops()
+            .filter(|op| op.path().as_str() == CUSTOMIZER_STATE)
+            .count();
+        assert_eq!(on_state, 2);
+        // Le même panneau qui écrit tout le fichier : toujours refusé.
+        let mut whole = keys(&B, "x");
+        whole.contribution.files = vec![FileOp::Write {
+            path: p(CUSTOMIZER_STATE),
+            content: "{ }\n".into(),
+            expected: sha.clone(),
+        }];
+        assert!(matches!(
+            assemble(
+                vec![keys(&A, "hostname"), whole],
+                &[&A, &B],
+                &wiring(),
+                &TextEditor
+            ),
+            Err(AssembleError::Inconsistent(_))
+        ));
     }
 }

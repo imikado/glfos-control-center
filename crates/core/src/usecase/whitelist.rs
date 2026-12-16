@@ -119,7 +119,7 @@ impl Whitelist {
         }
         match (op, path.as_str()) {
             (FileOp::Write { .. } | FileOp::EditRegion { .. }, CUSTOMIZED_NIX | FLAKE_NIX)
-            | (FileOp::Write { .. }, CUSTOMIZER_STATE) => Ok(()),
+            | (FileOp::Write { .. } | FileOp::EditKeys { .. }, CUSTOMIZER_STATE) => Ok(()),
             (FileOp::RemoveImport { import, .. }, CUSTOM_CONFIG_DEFAULT) => {
                 if descriptor
                     .legacy_files
@@ -314,6 +314,28 @@ mod tests {
             expected: ExpectedFile::Absent,
         };
         assert!(wl.check_panel("firewall", &region).is_err());
+    }
+
+    #[test]
+    fn edit_keys_only_on_the_state_file() {
+        use glfos_panel_api::StateSection;
+        let wl = wl();
+        let keys = |path: &str| FileOp::EditKeys {
+            path: p(path),
+            section: StateSection::Advanced,
+            set: Default::default(),
+            remove: vec![],
+            expected: ExpectedFile::Absent,
+        };
+        assert!(wl.check_panel("firewall", &keys(CUSTOMIZER_STATE)).is_ok());
+        for other in [
+            CUSTOMIZED_NIX,
+            FLAKE_NIX,
+            "configuration.nix",
+            "customConfig/GLF-Apps/firewall/firewall.nix",
+        ] {
+            assert!(wl.check_panel("firewall", &keys(other)).is_err(), "{other}");
+        }
     }
 
     #[test]

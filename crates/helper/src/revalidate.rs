@@ -197,6 +197,19 @@ fn apply_op(
         FileOp::RemoveBlock { block, .. } => {
             edit(ctx.editor.remove_block(text(path, current)?, block))
         }
+        FileOp::EditKeys {
+            section,
+            set,
+            remove,
+            ..
+        } => {
+            // Fichier absent : état vide.
+            let source = match current {
+                None => "",
+                Some(_) => text(path, current)?,
+            };
+            edit(ctx.editor.edit_keys(source, *section, set, remove))
+        }
     }
 }
 
