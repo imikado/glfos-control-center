@@ -79,6 +79,31 @@ fn region_body(contribution: &Contribution) -> String {
         .unwrap()
 }
 
+/// Contenu de l'état durable une fois les `EditKeys` appliqués à `base`.
+fn state_after(contribution: &Contribution, base: Option<&str>) -> String {
+    let mut text = base.unwrap_or_default().to_owned();
+    let mut seen = false;
+    for op in &contribution.files {
+        if let FileOp::EditKeys {
+            path,
+            section,
+            set,
+            remove,
+            ..
+        } = op
+        {
+            assert_eq!(path.as_str(), "glf-customizer-state.nix");
+            text = glfos_nix::statekeys::edit_keys(&text, *section, set, remove).unwrap();
+            seen = true;
+        }
+    }
+    assert!(seen, "no EditKeys on the state file");
+    assert!(!contribution.files.iter().any(
+        |op| matches!(op, FileOp::Write { path, .. } if path.as_str() == "glf-customizer-state.nix")
+    ));
+    text
+}
+
 fn written(contribution: &Contribution, name: &str) -> String {
     contribution
         .files
@@ -149,7 +174,7 @@ fn an_application_change_edits_the_managed_region_and_the_state() {
     assert!(body.contains("glf.features.gaming.enable = lib.mkForce true;"));
     // Le mode avancé connu est réécrit tel quel.
     assert!(body.contains("glf.boot.plymouth.theme = lib.mkForce \"rising\";"));
-    let state = written(&contribution, "glf-customizer-state.nix");
+    let state = state_after(&contribution, Some(STATE));
     assert!(state.contains("format = \"glf-customizer-state-v1\";"));
     assert!(state.contains("\"mode\" = true;"));
 }
@@ -227,7 +252,7 @@ fn written_files_are_read_back_unchanged() {
             .unwrap();
         }
     }
-    let state = written(&contribution, "glf-customizer-state.nix");
+    let state = state_after(&contribution, Some(STATE));
     let reread = loaded_from(&Files {
         customized: Some(&customized),
         state: Some(&state),
@@ -257,7 +282,7 @@ fn a_fresh_system_creates_both_files() {
     let customized = written(&contribution, "customized.nix");
     assert!(customized.contains("glf.environment.type = lib.mkForce \"plasma\";"));
     assert!(customized.contains("{ lib, options, ... }:"));
-    assert!(written(&contribution, "glf-customizer-state.nix").contains("desktop = \"plasma\";"));
+    assert!(state_after(&contribution, None).contains("desktop = \"plasma\";"));
 }
 
 #[test]
@@ -378,4 +403,37 @@ fn load_failure_degrades_and_never_empties() {
     assert!(matches!(backend.availability(), Availability::Degraded(_)));
     assert!(!backend.health().is_empty());
     assert!(!backend.is_ready());
+}
+
+#[test]
+fn another_panel_can_edit_the_state_file_in_the_same_plan() {
+    use glfos_panel_api::{KeyValue, StateSection};
+    let mut backend = loaded();
+    backend.features_mut().modules.set_group("gaming", true);
+    let contribution = backend.contribution().unwrap();
+    let mine: Vec<&FileOp> = contribution
+        .files
+        .iter()
+        .filter(|op| op.path().as_str() == "glf-customizer-state.nix")
+        .collect();
+    assert!(!mine.is_empty());
+    let expected = mine[0].expected().clone();
+    assert!(mine.iter().all(|op| op.expected() == &expected));
+    // Un autre panneau (À propos) change le nom de la machine dans le même plan.
+    let other = FileOp::EditKeys {
+        path: mine[0].path().clone(),
+        section: StateSection::Advanced,
+        set: [("hostname".to_owned(), KeyValue::Text("salon".to_owned()))].into(),
+        remove: vec![],
+        expected,
+    };
+    let mut ops: Vec<FileOp> = contribution.files.clone();
+    ops.push(other);
+    let both = Contribution {
+        files: ops,
+        ..contribution
+    };
+    let state = state_after(&both, Some(STATE));
+    assert!(state.contains("\"hostname\" = \"salon\";"), "{state}");
+    assert!(state.contains("\"gaming.enable\" = true;"), "{state}");
 }

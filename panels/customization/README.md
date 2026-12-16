@@ -25,7 +25,7 @@ de la machine et les comptes passent aux panneaux **À propos** et
 ## Écrit comment
 - Région existante : `FileOp::EditRegion` (région `glf-customizer managed`) ; le reste du fichier est conservé à l'octet près.
 - Fichier absent, région à créer, en-tête à compléter : `FileOp::Write` complet.
-- État durable : `FileOp::Write`, calculé en ne changeant que les clés de ce panneau (`StatePatch`) ; les clés du nom de machine et des comptes sont gardées.
+- État durable : `FileOp::EditKeys` (sections `Root`, `Overrides`, `Advanced`), seulement les clés de ce panneau ; celles du nom de machine et des comptes ne sont pas touchées. Fichier d'état absent : toutes les clés voulues. Se combine avec À propos et Utilisateurs dans une même application.
 - Canal : `FileOp::Write` de `flake.nix` (`glfos_nix::flake::rewrite_channel`, schéma de flake vérifié).
 
 ## Écarts avec glf-customizer (voulus)
@@ -35,7 +35,7 @@ de la machine et les comptes passent aux panneaux **À propos** et
 4. Nom de la machine et comptes : panneaux À propos et Utilisateurs. Ce panneau garde leurs clés dans l'état durable.
 5. Pas de bouton Appliquer propre : les modifications rejoignent les modifications en attente de la fenêtre (§3.3). Un panneau sans catalogue (système sans le module GLF OS) est masqué (`Hidden`).
 6. Le canal n'est modifiable que sur un flake de schéma connu, et seulement si `glf.url` pointe sur `main` ou `testing` (comme avant).
-7. Limite connue : `glf-customizer-state.nix` est partagé avec À propos et Utilisateurs ; deux de ces panneaux ne peuvent pas être appliqués dans la même application (REQ-IMPL-14-001).
+7. Le fichier `glf-customizer-state.nix` est partagé avec À propos et Utilisateurs : chacun n'émet que ses clés (`EditKeys`), plusieurs panneaux s'appliquent dans le même plan (REQ-IMPL-14-001, BUG-QA-01-007).
 
 ## Reste à valider sur le vrai système
 Voir `status/IMPL-14.md` (parcours Appliquer réel, changement de bureau et de canal, rendu des listes).

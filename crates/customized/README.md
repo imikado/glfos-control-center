@@ -55,8 +55,8 @@ Deux bogues de glf-customizer (`tests/corpus/README.md`) sont corrigés :
 Région existante : `Edit::Region` (→ `FileOp::EditRegion`, se combine avec les
 éditions des autres panneaux). `Edit::Whole` (→ `FileOp::Write`) seulement quand
 le fichier est absent, qu'une région doit être créée ou retirée, ou que l'en-tête
-doit gagner `options` / `lib`. Deux panneaux ne peuvent pas combiner un `Write`
-complet avec une autre opération sur le même fichier (REQ-IMPL-14-001).
+doit gagner `options` / `lib`. Un `Write` complet ne se combine pas avec une autre
+opération sur le même fichier ; il reste limité à ces cas rares (l'état durable passe par `EditKeys`).
 
 ## Écarts voulus avec glf-customizer
 - Les sauts de ligne et l'absence de fin de ligne finale du texte hors région sont conservés (glf-customizer recomposait ligne par ligne).

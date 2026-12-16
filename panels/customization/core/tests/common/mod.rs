@@ -91,3 +91,11 @@ pub fn region_ops(c: &Contribution) -> Vec<&FileOp> {
         .filter(|o| matches!(o, FileOp::EditRegion { .. }))
         .collect()
 }
+
+/// État durable après application de la contribution sur `t` (les `EditKeys`
+/// y sont exécutés comme le fait le helper).
+pub fn state_after(t: &NixosTree, c: &Contribution) -> Option<String> {
+    let mut next = t.clone();
+    apply_ops(&mut next, &c.files).expect("apply");
+    next.get_str(STATE)
+}
