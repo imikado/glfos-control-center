@@ -72,6 +72,9 @@ pub enum Refusal {
     InUse,
     /// Le système (`/`, `/boot`, `/nix`) est ici.
     HoldsSystem,
+    /// Membre d'un pool ou d'une grappe (ZFS, RAID, LVM, btrfs/bcachefs
+    /// multi-périphériques monté depuis un autre membre).
+    PoolMember,
 }
 
 impl Refusal {
@@ -82,12 +85,66 @@ impl Refusal {
             Refusal::ReadOnly => "This disk is read-only",
             Refusal::InUse => "This disk has mounted partitions or is used as swap",
             Refusal::HoldsSystem => "This disk holds the operating system",
+            Refusal::PoolMember => "This disk is a member of a storage pool or array",
         }
     }
 }
 
-/// Contrôle un disque lu : entier, écrivable, ni monté ni système.
+/// Systèmes de fichiers de membres de pool : jamais formatables, même si
+/// `lsblk` ne montre aucun montage sur ce bloc (pool importé, grappe active).
+const POOL_MEMBER_FS: &[&str] = &["zfs_member", "linux_raid_member", "LVM2_member"];
+
+fn holds_pool_member(block: &Disk) -> bool {
+    block
+        .fs_type
+        .as_deref()
+        .is_some_and(|fs| POOL_MEMBER_FS.contains(&fs))
+        || block.children.iter().any(holds_pool_member)
+}
+
+/// UUID de système de fichiers de ce bloc et de ses descendants.
+fn collect_uuids<'a>(block: &'a Disk, out: &mut Vec<&'a str>) {
+    out.extend(block.uuid.as_deref());
+    for child in &block.children {
+        collect_uuids(child, out);
+    }
+}
+
+/// UUID des blocs montés de ce bloc et de ses descendants.
+fn collect_mounted_uuids<'a>(block: &'a Disk, out: &mut Vec<&'a str>) {
+    if !block.mountpoints.is_empty() {
+        out.extend(block.uuid.as_deref());
+    }
+    for child in &block.children {
+        collect_mounted_uuids(child, out);
+    }
+}
+
+/// Vrai si un bloc monté d'un **autre** disque porte l'UUID d'un système de
+/// fichiers de ce disque (btrfs ou bcachefs sur plusieurs périphériques : le
+/// montage n'apparaît que sur un des membres).
+fn shares_mounted_filesystem(disk: &Disk, all: &[Disk]) -> bool {
+    let mut mine = Vec::new();
+    collect_uuids(disk, &mut mine);
+    if mine.is_empty() {
+        return false;
+    }
+    let mut mounted = Vec::new();
+    for other in all.iter().filter(|d| d.path != disk.path) {
+        collect_mounted_uuids(other, &mut mounted);
+    }
+    mine.iter().any(|u| mounted.contains(u))
+}
+
+/// Contrôle un disque lu seul (sans connaître les autres disques) : voir
+/// [`check_disk_among`], à préférer dès qu'on a la liste complète.
 pub fn check_disk(disk: &Disk) -> Result<(), Refusal> {
+    check_disk_among(disk, &[])
+}
+
+/// Contrôle un disque lu : entier, écrivable, ni monté ni système, ni membre
+/// d'un pool ; `all` est la lecture complète de `lsblk` (BUG-INTEG-00-006).
+pub fn check_disk_among(disk: &Disk, all: &[Disk]) -> Result<(), Refusal> {
     if !disk.is_disk() {
         return Err(Refusal::NotADisk);
     }
@@ -96,6 +153,9 @@ pub fn check_disk(disk: &Disk) -> Result<(), Refusal> {
     }
     if disk.is_in_use() {
         return Err(Refusal::InUse);
+    }
+    if holds_pool_member(disk) || shares_mounted_filesystem(disk, all) {
+        return Err(Refusal::PoolMember);
     }
     if disk.read_only {
         return Err(Refusal::ReadOnly);
@@ -181,7 +241,7 @@ pub fn revalidate(request: &FormatRequest, disks: &[Disk]) -> Result<(), String>
             request.device
         ));
     }
-    check_disk(disk).map_err(|r| format!("{}: {}", request.device, r.message()))
+    check_disk_among(disk, disks).map_err(|r| format!("{}: {}", request.device, r.message()))
 }
 
 /// Échec du formatage vu de l'interface.
@@ -322,6 +382,35 @@ mod tests {
             );
         }
         assert_eq!(revalidate(&request(&disks, "/dev/sde"), &disks), Ok(()));
+    }
+
+    /// BUG-INTEG-00-006 : un disque membre d'un pool dont le montage n'est
+    /// visible que sur un autre membre est refusé (UI et handler root).
+    #[test]
+    fn pool_members_are_refused() {
+        let json = r#"{"blockdevices":[
+          {"name":"sda","path":"/dev/sda","type":"disk","size":100,"children":[
+            {"name":"sda1","type":"part","size":100,"fstype":"btrfs","uuid":"pool","mountpoints":["/data"]}]},
+          {"name":"sdb","path":"/dev/sdb","type":"disk","size":100,"children":[
+            {"name":"sdb1","type":"part","size":100,"fstype":"btrfs","uuid":"pool"}]},
+          {"name":"sdc","path":"/dev/sdc","type":"disk","size":100,"children":[
+            {"name":"sdc1","type":"part","size":100,"fstype":"zfs_member","uuid":"z"}]},
+          {"name":"sdd","path":"/dev/sdd","type":"disk","size":100,"children":[
+            {"name":"sdd1","type":"part","size":100,"fstype":"linux_raid_member","uuid":"r"}]},
+          {"name":"sde","path":"/dev/sde","type":"disk","size":100,"children":[
+            {"name":"sde1","type":"part","size":100,"fstype":"btrfs","uuid":"alone"}]}
+        ]}"#;
+        let disks = parse_lsblk(json).unwrap();
+        let by = |p: &str| disks.iter().find(|d| d.path == p).unwrap();
+        for device in ["/dev/sdb", "/dev/sdc", "/dev/sdd"] {
+            assert_eq!(
+                check_disk_among(by(device), &disks),
+                Err(Refusal::PoolMember),
+                "{device}"
+            );
+            assert!(revalidate(&request(&disks, device), &disks).is_err());
+        }
+        assert_eq!(check_disk_among(by("/dev/sde"), &disks), Ok(()));
     }
 
     #[test]

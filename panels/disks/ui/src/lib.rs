@@ -14,8 +14,6 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gettextrs::gettext;
-use glfos_panel_api::{Availability, PanelBackend};
 use glfos_panel_disks::Backend;
 use glfos_panel_view::{PanelView, ViewContext};
 
@@ -42,36 +40,33 @@ fn groups(backend: &Rc<RefCell<Backend>>, ctx: &ViewContext) -> Vec<Box<dyn Feat
 pub fn view(backend: Rc<RefCell<Backend>>) -> Box<dyn PanelView> {
     Box::new(HomeView {
         backend,
-        status: RefCell::new(None),
         groups: RefCell::new(Vec::new()),
     })
 }
 
-/// Page d'accueil du panneau.
+/// Page d'accueil du panneau. Pas de bannière d'état : la fenêtre affiche déjà
+/// « Notices » et le problème de `Degraded` (BUG-QA-01-005, comme IMPL-15).
 struct HomeView {
     backend: Rc<RefCell<Backend>>,
-    status: RefCell<Option<adw::Banner>>,
     groups: RefCell<Vec<Box<dyn FeatureGroup>>>,
 }
 
 impl PanelView for HomeView {
     fn build(&self, ctx: &ViewContext) -> gtk::Widget {
-        let status = adw::Banner::new("");
         let page = adw::PreferencesPage::new();
         let groups = groups(&self.backend, ctx);
         for group in &groups {
             page.add(&group.widget());
         }
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content.append(&status);
         content.append(&page);
-        *self.status.borrow_mut() = Some(status);
         *self.groups.borrow_mut() = groups;
         self.refresh();
         content.upcast()
     }
 
     fn refresh(&self) {
+<<<<<<< HEAD
         if let Some(status) = self.status.borrow().as_ref() {
             match self.backend.borrow().availability() {
                 Availability::Degraded(issues) => {
@@ -85,6 +80,8 @@ impl PanelView for HomeView {
                 _ => status.set_revealed(false),
             }
         }
+=======
+>>>>>>> impl-12
         for group in self.groups.borrow().iter() {
             group.refresh();
         }
@@ -96,6 +93,7 @@ mod tests {
     use super::*;
     use glfos_core::contract::Ports;
     use glfos_core::SystemPaths;
+    use glfos_panel_api::PanelBackend;
 
     /// Construire la vue n'ouvre aucun affichage : seul `build()` en a besoin
     /// (tests d'interface sans affichage : équipe Tests, §8.2).

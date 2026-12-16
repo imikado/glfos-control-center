@@ -31,6 +31,14 @@ impl Mounts {
         self.current.as_ref().map_or(&[], |s| s.items.as_slice())
     }
 
+    /// Vrai si cette entrée est ajoutée ou modifiée depuis le chargement
+    /// (absente des montages déjà enregistrés, ou différente).
+    pub fn is_pending(&self, entry: &MountEntry) -> bool {
+        self.loaded
+            .as_ref()
+            .is_none_or(|l| !l.items.iter().any(|o| o == entry))
+    }
+
     /// Montages courants d'un périphérique (même `device`).
     pub fn for_device<'a>(
         &'a self,
@@ -243,6 +251,23 @@ mod tests {
         let mut again = Mounts::default();
         again.load(Some(&saved)).unwrap();
         assert_eq!(again.items().len(), 1);
+    }
+
+    /// BUG-QA-01-003 : un montage déjà enregistré n'est pas « en attente ».
+    #[test]
+    fn only_new_or_changed_mounts_are_pending() {
+        let disks = parse_lsblk(JSON).unwrap();
+        let mut mounts = Mounts::default();
+        mounts
+            .load(Some(&serde_json::json!({"items":[{"device":"/dev/disk/by-uuid/u1","mount_point":"/media/Data","fs_type":"btrfs","options":["defaults"]}]})))
+            .unwrap();
+        assert!(!mounts.has_pending_changes());
+        assert!(!mounts.is_pending(&mounts.items()[0]));
+        let i = mounts.add(&disks[0].children[0], "/srv/new").unwrap();
+        assert!(mounts.is_pending(&mounts.items()[i]));
+        assert!(!mounts.is_pending(&mounts.items()[0]));
+        mounts.set_mount_point(0, "/media/other").unwrap();
+        assert!(mounts.is_pending(&mounts.items()[0]));
     }
 
     #[test]

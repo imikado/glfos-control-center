@@ -31,7 +31,8 @@ use glfos_panel_api::{
 use serde::{Deserialize, Serialize};
 
 use crate::format::domain::{
-    first_partition_path, revalidate, validate_request, DiskIdentity, FormatRequest,
+    check_disk_among, first_partition_path, revalidate, validate_request, DiskIdentity,
+    FormatRequest,
 };
 use crate::shared::programs::CURRENT_SYSTEM_BIN;
 use crate::shared::{lsblk_args, parse_lsblk, Disk, Programs};
@@ -222,7 +223,7 @@ impl FormatDisk {
     }
 
     /// Attend que `lsblk` montre la partition créée sous le disque ; refait le
-    /// contrôle du disque à chaque lecture.
+    /// contrôle du disque (montage, pool) à chaque lecture.
     fn wait_for_partition(&self, sys: &dyn RootSystem, partition: &str) -> Result<(), ActionError> {
         for _ in 0..WAIT_TRIES {
             let disks = self.read_disks(sys)?;
@@ -230,6 +231,13 @@ impl FormatDisk {
                 .iter()
                 .find(|d| d.path == self.request.device)
                 .ok_or_else(|| refuse(format!("{} disappeared", self.request.device)))?;
+            check_disk_among(disk, &disks).map_err(|r| {
+                refuse(format!(
+                    "{} became unsafe during formatting: {}",
+                    self.request.device,
+                    r.message()
+                ))
+            })?;
             if disk.children.iter().any(|c| c.path == partition) {
                 return Ok(());
             }

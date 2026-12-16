@@ -8,7 +8,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gettextrs::gettext;
 use glfos_panel_disks::format::domain::{
-    check_disk, validate_label, DiskIdentity, FormatError, FormatRequest, MAX_LABEL_BYTES,
+    check_disk_among, validate_label, DiskIdentity, FormatError, FormatRequest, MAX_LABEL_BYTES,
 };
 use glfos_panel_disks::Backend;
 use glfos_panel_view::{ViewContext, ViewServices};
@@ -92,10 +92,14 @@ impl State {
         let backend = self.backend.borrow();
         let ok = self
             .selected()
-            .and_then(|p| backend.features().inventory.disk(&p).map(check_disk))
+            .and_then(|p| {
+                let inv = &backend.features().inventory;
+                inv.disk(&p).map(|d| check_disk_among(d, inv.disks()))
+            })
             .is_some_and(|r| r.is_ok())
             && !backend.features().format.owners().is_empty();
         self.button.set_sensitive(ok);
+<<<<<<< HEAD
         let tip = self
             .selected()
             .and_then(|p| {
@@ -108,6 +112,17 @@ impl State {
             .map(|r| gettext(r.message()));
         self.button
             .set_tooltip_text(tip.as_deref().map(glfos_ui_kit::gtk_text).as_deref());
+=======
+        let tip =
+            self.selected()
+                .and_then(|p| {
+                    backend.features().inventory.disk(&p).and_then(|d| {
+                        check_disk_among(d, backend.features().inventory.disks()).err()
+                    })
+                })
+                .map(|r| gettext(r.message()));
+        self.button.set_tooltip_text(tip.as_deref());
+>>>>>>> impl-12
     }
 
     fn refresh(&self) {
@@ -122,7 +137,7 @@ impl State {
                 disk.path,
                 human_size(disk.size)
             );
-            if let Err(reason) = check_disk(disk) {
+            if let Err(reason) = check_disk_among(disk, features.inventory.disks()) {
                 text = format!("{text} · {}", gettext(reason.message()));
             }
             labels.push(glfos_ui_kit::gtk_text(&text).into_owned());
