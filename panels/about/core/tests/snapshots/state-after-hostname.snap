@@ -7,11 +7,11 @@ source: panels/about/core/tests/parity.rs
   profile = "standard";
   desktop = "plasma";
   overrides = {
-    "communication.apps.discord.enable" = false;
     "gaming.enable" = true;
+    "communication.apps.discord.enable" = false;
   };
   advanced = {
-    "mode" = true;
+    "mode" = false;
     "accounts" = "alice,bob";
     "groups.alice" = "video,wheel";
     "groups.glfuser" = "docker";

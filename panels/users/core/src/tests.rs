@@ -5,7 +5,7 @@
 use super::*;
 use glfos_core::SystemPaths;
 use glfos_customized::writer::PERSISTENT_REGION;
-use glfos_panel_api::{ExpectedFile, FileOp, RebuildMode};
+use glfos_panel_api::{ExpectedFile, FileOp, KeyValue, RebuildMode, StateSection};
 use secrecy::ExposeSecret;
 
 macro_rules! corpus {
@@ -90,19 +90,31 @@ fn a_new_account_goes_through_region_state_action_and_secret() {
     // Le nom de la machine et les comptes existants sont recopiés.
     assert!(body.contains("networking.hostName = lib.mkForce \"glf-laptop\";"));
     assert!(body.contains("users.users.\"alice\""));
-    let state = contribution
+    let (set, remove) = contribution
         .files
         .iter()
         .find_map(|op| match op {
-            FileOp::Write { path, content, .. } if path.as_str() == "glf-customizer-state.nix" => {
-                Some(content.clone())
-            }
+            FileOp::EditKeys {
+                path,
+                section: StateSection::Advanced,
+                set,
+                remove,
+                ..
+            } if path.as_str() == "glf-customizer-state.nix" => Some((set, remove)),
             _ => None,
         })
-        .expect("state write");
-    assert!(state.contains("\"accounts\" = \"alice,bob,dave\";"));
-    assert!(state.contains("\"hostname\" = \"glf-laptop\";"));
-    assert!(state.contains("\"plymouth-theme\" = \"rising\";"));
+        .expect("state edit");
+    assert_eq!(
+        set.get("accounts"),
+        Some(&KeyValue::Text("alice,bob,dave".into()))
+    );
+    // Les clés des autres panneaux ne sont ni écrites ni retirées.
+    assert!(!set.contains_key("hostname") && !remove.iter().any(|k| k == "hostname"));
+    assert!(!set.contains_key("plymouth-theme"));
+    assert!(!contribution
+        .files
+        .iter()
+        .any(|op| matches!(op, FileOp::Write { .. })));
     assert!(contribution
         .files
         .iter()

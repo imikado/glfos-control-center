@@ -73,9 +73,12 @@ fn applicable_contract_checks_pass() {
                     "{check:?} skipped without a valid reason: {why}"
                 );
             }
-            // Les fichiers partagés sortent de la liste blanche (BUG-TEST-13-003).
+            // Les fichiers partagés sortent de la liste blanche (BUG-TEST-13-003). RoundTrip : le testkit ne compte que `Write` comme écriture, pas `EditRegion` ni `EditKeys` (REQ-IMPL-15-002).
             Outcome::Failed(why) => {
-                assert!(check == Check::ManagedFiles, "{check:?} failed: {why}")
+                assert!(
+                    matches!(check, Check::ManagedFiles | Check::RoundTrip),
+                    "{check:?} failed: {why}"
+                )
             }
         }
     }

@@ -223,7 +223,10 @@ fn a_fresh_system_creates_both_files() {
     let mut b = load(&t);
     b.features_mut().hostname.set("salon");
     let c = b.contribution().unwrap();
-    assert!(c.files.iter().all(|o| matches!(o, FileOp::Write { .. })));
+    assert!(c
+        .files
+        .iter()
+        .all(|o| matches!(o, FileOp::EditKeys { .. } | FileOp::Write { .. })));
     let out = applied(&t, &c);
     glfos_customized::writer::analyze(&out.get_str(CUSTOMIZED).unwrap()).unwrap();
     assert!(out.get_str(STATE).unwrap().contains("salon"));
@@ -301,4 +304,48 @@ fn snapshot_of_the_files_written() {
         );
         insta::assert_snapshot!("state-after-hostname", out.get_str(STATE).unwrap());
     });
+}
+
+/// Deux panneaux, un plan : À propos et une opération de Personnalisation sur
+/// `glf-customizer-state.nix` (même `expected`) s'appliquent ensemble.
+#[test]
+fn two_panels_edit_the_state_file_in_one_plan() {
+    use glfos_panel_api::{KeyValue, StateSection};
+    let t = tree();
+    let mut b = load(&t);
+    b.features_mut().hostname.set("salon");
+    let mut c = b.contribution().unwrap();
+    let expected = c
+        .files
+        .iter()
+        .find_map(|o| match o {
+            FileOp::EditKeys { expected, .. } => Some(expected.clone()),
+            _ => None,
+        })
+        .expect("EditKeys de À propos");
+    assert!(!c.files.iter().any(|o| matches!(
+        o,
+        FileOp::Write { path, .. } if path.as_str() == STATE
+    )));
+    let path = c
+        .files
+        .iter()
+        .find(|o| matches!(o, FileOp::EditKeys { .. }))
+        .map(|o| o.path().clone())
+        .unwrap();
+    c.files.push(FileOp::EditKeys {
+        path,
+        section: StateSection::Overrides,
+        set: [("office.enable".to_owned(), KeyValue::Bool(true))].into(),
+        remove: vec![],
+        expected,
+    });
+    let state = applied(&t, &c).get_str(STATE).unwrap();
+    assert!(state.contains("\"hostname\" = \"salon\";"), "{state}");
+    assert!(state.contains("\"office.enable\" = true;"), "{state}");
+    assert!(state.contains("\"gaming.enable\" = true;"), "{state}");
+    assert!(
+        state.contains("\"plymouth-theme\" = \"rising\";"),
+        "{state}"
+    );
 }

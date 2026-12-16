@@ -7,11 +7,11 @@ source: panels/users/core/tests/parity.rs
   profile = "standard";
   desktop = "plasma";
   overrides = {
-    "communication.apps.discord.enable" = false;
     "gaming.enable" = true;
+    "communication.apps.discord.enable" = false;
   };
   advanced = {
-    "mode" = true;
+    "mode" = false;
     "accounts" = "alice,bob,dave";
     "groups.alice" = "video";
     "groups.bob" = "audio";

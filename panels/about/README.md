@@ -21,7 +21,7 @@ lecture seule (nouveau). Spec §6.7, ligne `about` de §4.8.
 
 ## Limites
 
-- **Un seul panneau à la fois a des modifications en attente sur l'état durable** (REQ-IMPL-14-001 / ANS-…-INTEG-00) : À propos, Utilisateurs et Personnalisation écrivent tous `glf-customizer-state.nix` (par `StatePatch`) et, pour À propos et Utilisateurs, la même région persistante de `customized.nix`. INTEG-00 remplacera `StatePatch` par `FileOp::EditKeys`.
+- Plusieurs panneaux peuvent être appliqués ensemble (ANS-REQ-IMPL-14-001-INTEG-00) : l'état durable est modifié par `FileOp::EditKeys` (section `advanced`, clé du nom seulement) ; si le fichier d'état est absent, toutes les clés de l'état voulu sont écrites.
 - Un `customized.nix` qui définit `imports` hors des régions bloque l'écriture du nom, avec un message ; un état durable ou un `customized.nix` incompris verrouille le nom (les informations restent affichées).
 
 ## Différences avec glf-customizer
