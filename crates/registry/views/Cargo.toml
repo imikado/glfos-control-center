@@ -35,5 +35,10 @@ glfos-panel-customization-ui = { workspace = true, optional = true }
 glfos-panel-users-ui = { workspace = true, optional = true }
 glfos-panel-about-ui = { workspace = true, optional = true }
 
+[dev-dependencies]
+glfos-panel-testkit.workspace = true
+gtk.workspace = true
+adw.workspace = true
+
 [lints]
 workspace = true

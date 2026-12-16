@@ -1062,9 +1062,12 @@ dependencies = [
  "glfos-panel-firewall-ui",
  "glfos-panel-network-shares-ui",
  "glfos-panel-scheduler-ui",
+ "glfos-panel-testkit",
  "glfos-panel-users-ui",
  "glfos-panel-view",
  "glfos-registry",
+ "gtk4",
+ "libadwaita",
 ]
 
 [[package]]
