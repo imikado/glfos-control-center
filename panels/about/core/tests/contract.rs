@@ -73,8 +73,7 @@ fn applicable_contract_checks_pass() {
                 NOT_APPLICABLE.contains(&check),
                 "{check:?} skipped without a valid reason: {why}"
             ),
-            // RoundTrip : le testkit ne compte que `Write` comme écriture (REQ-IMPL-15-002).
-            Outcome::Failed(why) => assert!(check == Check::RoundTrip, "{check:?} failed: {why}"),
+            Outcome::Failed(why) => panic!("{check:?} failed: {why}"),
         }
     }
 }
