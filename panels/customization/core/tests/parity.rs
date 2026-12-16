@@ -159,7 +159,8 @@ fn advanced_state_keeps_only_valid_choices() {
 #[test]
 fn unchecking_puts_choices_asleep_or_forgets_an_untouched_mode() {
     // Mode connu : décocher met les choix en sommeil (la porte passe à false, les valeurs restent dans l'état).
-    let mut b = load(&tree());
+    let t = tree();
+    let mut b = load(&t);
     b.features_mut().advanced.set_mode(false);
     assert_eq!(b.features().advanced.choices().mode(), Some(false));
     let c = b.contribution().unwrap();
@@ -169,10 +170,7 @@ fn unchecking_puts_choices_asleep_or_forgets_an_untouched_mode() {
         body.contains("glf.boot.plymouth.theme"),
         "une entrée persistante reste écrite : {body}"
     );
-    let state = c.files.iter().find_map(|o| match o {
-        FileOp::Write { path, content, .. } if path.as_str() == STATE => Some(content.clone()),
-        _ => None,
-    });
+    let state = state_after(&t, &c);
     assert!(state.unwrap().contains("\"plymouth-theme\""));
 
     // Mode jamais connu, sans choix : cocher puis décocher n'écrit rien.
@@ -192,20 +190,18 @@ fn unchecking_puts_choices_asleep_or_forgets_an_untouched_mode() {
 /// et apply.rs::argv_is_unchanged_while_the_mode_was_never_known
 #[test]
 fn nothing_advanced_is_written_while_the_mode_was_never_known() {
-    let mut b = load(&tree_with(
+    let t = tree_with(
         Some("customized/glf-customizer-0.2-real-catalog-backup.nix"),
         None,
-    ));
+    );
+    let mut b = load(&t);
     assert_eq!(b.features().advanced.choices().mode(), None);
     b.set_profile("standard");
     let body = region(&b);
     assert!(!body.contains("glf.advanced"), "{body}");
     assert!(!body.contains("# advanced"));
     let c = b.contribution().unwrap();
-    let state = c.files.iter().find_map(|o| match o {
-        FileOp::Write { path, content, .. } if path.as_str() == STATE => Some(content.clone()),
-        _ => None,
-    });
+    let state = state_after(&t, &c);
     assert!(!state.unwrap().contains("advanced"));
 }
 

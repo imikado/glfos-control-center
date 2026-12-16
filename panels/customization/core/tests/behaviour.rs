@@ -11,15 +11,8 @@
 mod common;
 
 use common::*;
-use glfos_panel_api::{Availability, FileOp, PanelBackend, RebuildMode};
+use glfos_panel_api::{Availability, PanelBackend, RebuildMode};
 use glfos_panel_testkit::{insta, snapshot};
-
-fn write_of(c: &glfos_panel_api::Contribution, name: &str) -> Option<String> {
-    c.files.iter().find_map(|o| match o {
-        FileOp::Write { path, content, .. } if path.as_str() == name => Some(content.clone()),
-        _ => None,
-    })
-}
 
 // ---------- relecture sans modification ----------
 
@@ -67,7 +60,7 @@ fn a_state_with_an_application_unknown_to_the_catalog_keeps_it() {
     let mut b = load(&t);
     b.features_mut().modules.set_group("internet", true);
     let c = b.contribution().unwrap();
-    let state = write_of(&c, STATE).unwrap();
+    let state = state_after(&t, &c).unwrap();
     assert!(
         state.contains("\"future-group.apps.unknown-app.enable\" = true;"),
         "clé inconnue perdue :\n{state}"
@@ -236,7 +229,7 @@ fn the_state_keys_of_the_other_panels_are_kept() {
     let mut b = load(&t);
     b.set_profile("standard");
     let c = b.contribution().unwrap();
-    let state = glfos_customized::state::parse_state(&write_of(&c, STATE).unwrap()).unwrap();
+    let state = glfos_customized::state::parse_state(&state_after(&t, &c).unwrap()).unwrap();
     for key in ["hostname", "accounts"] {
         assert_eq!(
             state.advanced.values.get(key),

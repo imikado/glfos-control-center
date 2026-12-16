@@ -3,12 +3,13 @@
 //! les fichiers ont été lus au chargement, les opérations portent leur
 //! empreinte (§5.8).
 
-use glfos_customized::state::{render_state, State};
-use glfos_customized::state::{AdvancedPatch, StatePatch};
+use std::collections::BTreeMap;
+
+use glfos_customized::state::{AdvancedPatch, State, StatePatch};
 use glfos_customized::writer::{plan_managed, Edit, EditError, ManagedInput};
 use glfos_customized::AdvancedCatalog;
 use glfos_nix::flake;
-use glfos_panel_api::{FileOp, PanelError, RebuildMode, ValidationError};
+use glfos_panel_api::{FileOp, KeyValue, PanelError, RebuildMode, StateSection, ValidationError};
 
 use crate::files::{ReadFile, Snapshot};
 use crate::shared::Inputs;
@@ -93,6 +94,75 @@ fn enum_ids(catalog: &AdvancedCatalog) -> Vec<String> {
         .collect()
 }
 
+/// `EditKeys` de `glf-customizer-state.nix` : seules les clés de ce panneau,
+/// toutes avec l'empreinte de la lecture (elles se combinent avec celles des
+/// autres panneaux). Fichier absent : toutes les clés de l'état voulu, qui
+/// peut venir de `customized.nix`.
+fn state_ops(features: &Features, snapshot: &Snapshot, inputs: &Inputs) -> Vec<FileOp> {
+    let wanted = patched_state(features, inputs);
+    let absent = snapshot.state.content.is_none();
+    let current = &inputs.state;
+    let mut root = BTreeMap::new();
+    if absent || wanted.profile != current.profile {
+        if let Some(value) = &wanted.profile {
+            root.insert("profile".to_owned(), KeyValue::Text(value.clone()));
+        }
+    }
+    if absent || wanted.desktop != current.desktop {
+        if let Some(value) = &wanted.desktop {
+            root.insert("desktop".to_owned(), KeyValue::Text(value.clone()));
+        }
+    }
+    let overrides_set: BTreeMap<String, KeyValue> = features
+        .modules
+        .set()
+        .overrides_for_write()
+        .into_iter()
+        .map(|(key, on)| (key, KeyValue::Bool(on)))
+        .collect();
+    let overrides_remove: Vec<String> = current
+        .overrides
+        .keys()
+        .filter(|key| inputs.catalog.knows_override(key) && !overrides_set.contains_key(*key))
+        .cloned()
+        .collect();
+    let mut advanced_set = BTreeMap::new();
+    let mut advanced_remove = Vec::new();
+    let choices = features.advanced.choices();
+    if let Some(catalog) = choices.catalog() {
+        if let Some(mode) = choices.current().mode {
+            advanced_set.insert(
+                glfos_customized::advanced::MODE_KEY.to_owned(),
+                KeyValue::Bool(mode),
+            );
+        }
+        advanced_remove = enum_ids(catalog);
+        advanced_set.extend(
+            choices
+                .current()
+                .values
+                .iter()
+                .map(|(id, value)| (id.clone(), KeyValue::Text(value.clone()))),
+        );
+    }
+    let sections = [
+        (StateSection::Root, root, Vec::new()),
+        (StateSection::Overrides, overrides_set, overrides_remove),
+        (StateSection::Advanced, advanced_set, advanced_remove),
+    ];
+    sections
+        .into_iter()
+        .filter(|(_, set, remove)| !set.is_empty() || !remove.is_empty())
+        .map(|(section, set, remove)| FileOp::EditKeys {
+            path: snapshot.state.path.clone(),
+            section,
+            set,
+            remove,
+            expected: snapshot.state.expected.clone(),
+        })
+        .collect()
+}
+
 /// Mode de reconstruction : `boot` pour un changement de bureau, de canal ou
 /// d'une entrée `boot` du mode avancé (ne s'applique pas à chaud sur la
 /// session en cours), sinon `switch`.
@@ -135,11 +205,7 @@ pub fn file_ops(
                 expected: file.expected.clone(),
             },
         });
-        ops.push(FileOp::Write {
-            path: snapshot.state.path.clone(),
-            content: render_state(&patched_state(features, inputs)),
-            expected: snapshot.state.expected.clone(),
-        });
+        ops.extend(state_ops(features, snapshot, inputs));
     }
     if let Some(target) = features.channel.choice().target() {
         let source = text(&snapshot.flake)
