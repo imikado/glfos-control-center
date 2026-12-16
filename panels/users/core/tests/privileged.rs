@@ -305,6 +305,45 @@ fn the_account_of_the_caller_cannot_be_deleted() {
     assert!(root.ran("pkill").is_empty());
 }
 
+/// BUG-INTEG-00-008 : sans appelant connu (loginuid absent, non numérique ou
+/// 4294967295), aucune garde « compte courant » ne peut s'appliquer : le
+/// contrat est l'échec fermé, pour tout compte.
+fn set_loginuid(root: &Root, loginuid: Option<&str>) {
+    match loginuid {
+        Some(text) => root.put("/proc/self/loginuid", text),
+        None => {
+            root.files
+                .borrow_mut()
+                .remove(Path::new("/proc/self/loginuid"));
+        }
+    }
+}
+
+#[test]
+fn an_unknown_caller_fails_closed_for_release_and_finish() {
+    for loginuid in [None, Some("4294967295\n"), Some("garbage\n"), Some("")] {
+        for name in ["alice", "bob"] {
+            let root = Root::new();
+            root.hash_of(name);
+            set_loginuid(&root, loginuid);
+            let (r, _) = run(release_of(&[(name, true)]).as_ref(), &root);
+            assert!(
+                matches!(&r, Err(ActionError::Refused(m)) if m.contains("caller unknown")),
+                "{loginuid:?} {name}: {r:?}"
+            );
+            assert!(!root.has(&format!("{HASH_DIR}/{name}.removal")));
+            assert!(root.ran("pkill").is_empty());
+        }
+        // FinishRemovals : le dossier personnel est gardé, rien n'est tué ni effacé.
+        let root = stat_ok(removed_root(true));
+        set_loginuid(&root, loginuid);
+        let (r, log) = run(finish_of(&["bob"]).as_ref(), &root);
+        r.unwrap();
+        assert!(log.contains("kept"), "{loginuid:?}: {log}");
+        assert!(root.ran("rm").is_empty() && root.ran("pkill").is_empty());
+    }
+}
+
 #[test]
 fn the_last_administrator_cannot_be_deleted() {
     let root = Root::new();
