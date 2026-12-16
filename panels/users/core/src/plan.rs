@@ -7,10 +7,15 @@
 //! est recopié tel quel : il appartient au panneau À propos.
 
 use glfos_customized::accounts::{Accounts, ManagedAccount, ACCOUNTS_KEY, GROUPS_PREFIX};
-use glfos_customized::state::{render_state, AdvancedPatch, StatePatch};
+use glfos_customized::state::{AdvancedPatch, StatePatch};
 use glfos_customized::writer::{persistent_body, plan_persistent, Edit, EditError};
 use glfos_customized::Catalog;
-use glfos_panel_api::{FileOp, PanelError, RebuildMode, Secret, ValidationError};
+use std::collections::BTreeMap;
+
+use glfos_panel_api::{
+    ExpectedFile, FileOp, KeyValue, NixosPath, PanelError, RebuildMode, Secret, StateSection,
+    ValidationError,
+};
 
 use crate::files::{ReadFile, Snapshot};
 use crate::privileged::{Removal, UserAction};
@@ -145,6 +150,52 @@ pub fn rebuild_mode(inputs: &Inputs) -> RebuildMode {
     }
 }
 
+/// Toutes les clés de l'état voulu, quand `glf-customizer-state.nix` est
+/// absent : l'état vient alors de `customized.nix` et un delta perdrait les
+/// autres clés (ANS-REQ-IMPL-14-001-INTEG-00).
+fn full_state_ops(
+    path: &NixosPath,
+    expected: &ExpectedFile,
+    state: &glfos_customized::State,
+) -> Vec<FileOp> {
+    let mut root = BTreeMap::new();
+    if let Some(profile) = &state.profile {
+        root.insert("profile".to_owned(), KeyValue::Text(profile.clone()));
+    }
+    if let Some(desktop) = &state.desktop {
+        root.insert("desktop".to_owned(), KeyValue::Text(desktop.clone()));
+    }
+    let overrides: BTreeMap<String, KeyValue> = state
+        .overrides
+        .iter()
+        .map(|(key, on)| (key.clone(), KeyValue::Bool(*on)))
+        .collect();
+    let mut advanced: BTreeMap<String, KeyValue> = state
+        .advanced
+        .values
+        .iter()
+        .map(|(key, value)| (key.clone(), KeyValue::Text(value.clone())))
+        .collect();
+    if let Some(mode) = state.advanced.mode {
+        advanced.insert("mode".to_owned(), KeyValue::Bool(mode));
+    }
+    [
+        (StateSection::Root, root),
+        (StateSection::Overrides, overrides),
+        (StateSection::Advanced, advanced),
+    ]
+    .into_iter()
+    .filter(|(_, set)| !set.is_empty())
+    .map(|(section, set)| FileOp::EditKeys {
+        path: path.clone(),
+        section,
+        set,
+        remove: vec![],
+        expected: expected.clone(),
+    })
+    .collect()
+}
+
 /// Opérations sur les fichiers pour l'état courant.
 pub fn file_ops(
     features: &Features,
@@ -168,11 +219,32 @@ pub fn file_ops(
         }),
         None => {}
     }
-    ops.push(FileOp::Write {
-        path: snapshot.state.path.clone(),
-        content: render_state(&patched_state(features, inputs)?),
-        expected: snapshot.state.expected.clone(),
-    });
+    if snapshot.state.content.is_none() {
+        ops.extend(full_state_ops(
+            &snapshot.state.path,
+            &snapshot.state.expected,
+            &patched_state(features, inputs)?,
+        ));
+    } else {
+        ops.push(FileOp::EditKeys {
+            path: snapshot.state.path.clone(),
+            section: StateSection::Advanced,
+            set: planned_accounts(features, inputs)
+                .durable_values()
+                .into_iter()
+                .map(|(key, value)| (key, KeyValue::Text(value)))
+                .collect(),
+            remove: inputs
+                .state
+                .advanced
+                .values
+                .keys()
+                .filter(|k| k.as_str() == ACCOUNTS_KEY || k.starts_with(GROUPS_PREFIX))
+                .cloned()
+                .collect(),
+            expected: snapshot.state.expected.clone(),
+        });
+    }
     Ok(ops)
 }
 

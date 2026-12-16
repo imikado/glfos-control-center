@@ -35,7 +35,7 @@ Programmes : chemins du store fixés à la compilation (`GLFOS_CC_MKPASSWD`, `GL
 
 ## Limites et différences avec glf-customizer
 
-- **Un seul panneau à la fois a des modifications en attente sur l'état durable** (ANS-REQ-IMPL-14-001-INTEG-00) : Utilisateurs, À propos et Personnalisation écrivent `glf-customizer-state.nix` par `StatePatch`, et Utilisateurs et À propos la même région persistante de `customized.nix` (le nom de la machine est recopié tel quel). INTEG-00 remplacera `StatePatch` par `FileOp::EditKeys`.
+- **Plusieurs panneaux, une application** (ANS-REQ-IMPL-14-001-INTEG-00) : l'état durable est modifié par `FileOp::EditKeys` (section `advanced`, clés `accounts` et `groups.*` seulement) ; État absent : toutes les clés de l'état voulu sont écrites. Les `EditRegion` de la région persistante se combinent avec ceux de À propos.
 - Le mot de passe n'est plus lu sur l'entrée standard de `pkexec --apply` mais transmis par le magasin de secrets (entrée standard du helper). Le helper ne réécrit plus `customized.nix` : c'est le pipeline commun qui l'écrit (région `EditRegion`), l'empreinte étant la seule écriture de l'action root.
 - Un compte supprimé sans empreinte (créé hors du Control Center) est refusé : « créé ici » se prouve par l'empreinte.
 - L'ancienne application réécrivait l'état en root ; ici l'état et `customized.nix` sont dans le plan d'application commun (empreintes de fichiers vérifiées, annulation possible).

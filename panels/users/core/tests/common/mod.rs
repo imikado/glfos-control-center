@@ -110,12 +110,7 @@ pub fn region(c: &Contribution) -> String {
         .expect("région persistante")
 }
 
-pub fn state_text(c: &Contribution) -> String {
-    c.files
-        .iter()
-        .find_map(|o| match o {
-            FileOp::Write { path, content, .. } if path.as_str() == STATE => Some(content.clone()),
-            _ => None,
-        })
-        .expect("état durable")
+/// État durable après application du plan sur `tree`.
+pub fn state_text(tree: &NixosTree, c: &Contribution) -> String {
+    applied(tree, c).get_str(STATE).expect("état durable")
 }

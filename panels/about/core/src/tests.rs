@@ -4,7 +4,7 @@
 use super::*;
 use glfos_core::SystemPaths;
 use glfos_customized::writer::PERSISTENT_REGION;
-use glfos_panel_api::{ExpectedFile, FileOp, RebuildMode};
+use glfos_panel_api::{ExpectedFile, FileOp, KeyValue, RebuildMode};
 use shared::Reading;
 
 macro_rules! corpus {
@@ -73,8 +73,9 @@ fn a_new_name_goes_to_the_persistent_region_and_the_state() {
         content,
         path,
         ..
-    }, FileOp::Write {
-        content: state,
+    }, FileOp::EditKeys {
+        set,
+        remove,
         path: state_path,
         ..
     }] = contribution.files.as_slice()
@@ -88,8 +89,8 @@ fn a_new_name_goes_to_the_persistent_region_and_the_state() {
     // Les comptes de la région sont recopiés, pas perdus.
     assert!(content.contains("users.users.\"alice\""));
     assert!(content.contains("users.users.\"glfuser\".extraGroups"));
-    assert!(state.contains("salon"));
-    assert!(state.contains("accounts"));
+    assert_eq!(set.get("hostname"), Some(&KeyValue::Text("salon".into())));
+    assert_eq!(remove, &["hostname".to_owned()]);
     assert!(contribution
         .files
         .iter()

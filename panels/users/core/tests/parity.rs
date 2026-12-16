@@ -88,7 +88,8 @@ fn untracked_accounts_are_copied_as_they_are() {
 /// infrastructure/accounts.rs::plan_creates_keeps_and_deletes
 #[test]
 fn the_plan_creates_keeps_and_deletes() {
-    let mut b = load(&tree());
+    let t = tree();
+    let mut b = load(&t);
     b.create_account("dave", "Dave Example", true, secret("longenough"))
         .unwrap();
     b.delete_account("bob", false).unwrap();
@@ -98,7 +99,7 @@ fn the_plan_creates_keeps_and_deletes() {
     assert!(body.contains("\"wheel\""), "administrateur : wheel en tête");
     assert!(body.contains("users.users.\"alice\""));
     assert!(!body.contains("users.users.\"bob\""));
-    let state = state_text(&c);
+    let state = state_text(&t, &c);
     assert!(state.contains("alice,dave"), "{state}");
     assert_eq!(c.actions.len(), 3);
     assert_eq!(c.secrets.len(), 1);
@@ -352,7 +353,7 @@ fn the_hostname_and_the_other_panels_state_keys_are_kept() {
         .unwrap();
     let c = b.contribution().unwrap();
     assert!(region(&c).contains("networking.hostName = lib.mkForce \"glf-laptop\";"));
-    let state = state_text(&c);
+    let state = state_text(&t, &c);
     assert!(state.contains("\"hostname\" = \"glf-laptop\";"));
     assert!(state.contains("\"plymouth-theme\""));
     // La région gérée (Personnalisation) n'est jamais touchée.
@@ -394,4 +395,43 @@ fn snapshot_of_the_files_written() {
         );
         insta::assert_snapshot!("state-after-accounts", out.get_str(STATE).unwrap());
     });
+}
+
+/// Deux panneaux, un plan : Utilisateurs et une opération de Personnalisation
+/// sur `glf-customizer-state.nix` (même `expected`) s'appliquent ensemble.
+#[test]
+fn two_panels_edit_the_state_file_in_one_plan() {
+    use glfos_panel_api::{FileOp, KeyValue, StateSection};
+    let t = tree();
+    let mut b = load(&t);
+    b.create_account("dave", "", false, secret("longenough"))
+        .unwrap();
+    let mut c = b.contribution().unwrap();
+    assert!(!c.files.iter().any(|o| matches!(
+        o,
+        FileOp::Write { path, .. } if path.as_str() == STATE
+    )));
+    let (path, expected) = c
+        .files
+        .iter()
+        .find_map(|o| match o {
+            FileOp::EditKeys { path, expected, .. } => Some((path.clone(), expected.clone())),
+            _ => None,
+        })
+        .expect("EditKeys d'Utilisateurs");
+    c.files.push(FileOp::EditKeys {
+        path,
+        section: StateSection::Overrides,
+        set: [("office.enable".to_owned(), KeyValue::Bool(true))].into(),
+        remove: vec![],
+        expected,
+    });
+    let state = applied(&t, &c).get_str(STATE).unwrap();
+    assert!(
+        state.contains("alice,bob,dave") || state.contains("alice,dave"),
+        "{state}"
+    );
+    assert!(state.contains("\"office.enable\" = true;"), "{state}");
+    assert!(state.contains("\"hostname\" = \"glf-laptop\";"), "{state}");
+    assert!(state.contains("\"gaming.enable\" = true;"), "{state}");
 }
