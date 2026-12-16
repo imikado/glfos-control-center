@@ -204,7 +204,7 @@ impl<B: PanelBackend> ContractSuite<B> {
         let writes = obs
             .contribution
             .as_ref()
-            .map(|c| c.files.iter().any(|op| matches!(op, FileOp::Write { .. })))
+            .map(|c| writes_files(&c.files))
             .unwrap_or(false);
         if !writes {
             if edited {
@@ -1082,4 +1082,53 @@ fn plan_request(panel: &str, data_version: u32, c: &Contribution) -> ApplyReques
             secrets: c.secrets.iter().map(|s| s.id().clone()).collect(),
         },
     )
+}
+
+/// Vrai si une contribution écrit au moins un fichier : toute opération sauf
+/// `Delete` (`Write`, `EditRegion`, `EditKeys`, ...) compte comme écriture
+/// (REQ-IMPL-15-002).
+fn writes_files(ops: &[FileOp]) -> bool {
+    ops.iter().any(|op| !matches!(op, FileOp::Delete { .. }))
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+    use super::*;
+    use glfos_panel_api::{ExpectedFile, KeyValue, NixosPath, StateSection};
+
+    fn path(p: &str) -> NixosPath {
+        NixosPath::new(p).unwrap()
+    }
+
+    #[test]
+    fn edit_region_and_edit_keys_count_as_writes() {
+        let region = FileOp::EditRegion {
+            path: path("customized.nix"),
+            region: "glf-customizer managed".into(),
+            content: "  glf.profile = \"gaming\";\n".into(),
+            expected: ExpectedFile::Absent,
+        };
+        let keys = FileOp::EditKeys {
+            path: path("glf-customizer-state.nix"),
+            section: StateSection::Advanced,
+            set: [("hostname".to_owned(), KeyValue::Text("v".into()))].into(),
+            remove: vec![],
+            expected: ExpectedFile::Absent,
+        };
+        let delete = FileOp::Delete {
+            path: path("old.nix"),
+            expected: ExpectedFile::Absent,
+        };
+        assert!(writes_files(&[keys.clone()]));
+        assert!(writes_files(&[region]));
+        assert!(writes_files(&[delete.clone(), keys.clone()]));
+        assert!(!writes_files(&[delete]));
+        assert!(!writes_files(&[]));
+
+        // RoundTrip applique réellement ces opérations (apply_ops du testkit).
+        let mut tree = NixosTree::empty();
+        apply_ops(&mut tree, &[keys]).unwrap();
+        assert!(tree.get("glf-customizer-state.nix").is_some());
+    }
 }
