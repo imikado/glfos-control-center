@@ -16,7 +16,7 @@
 //!    sous git refusé si un fichier est créé (§4.6).
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use glfos_core::entity::{ApplyRequest, HelperCommand, HelperExit};
 use glfos_core::usecase::{
@@ -115,6 +115,43 @@ impl Prepared {
 
 fn invalid(message: impl Into<String>) -> Outcome {
     Outcome::refused(HelperExit::Refused, reason::INVALID_PLAN, message)
+}
+
+/// Lit un fichier sans l'analyser s'il dépasse la taille maximale (celle du
+/// plan, §5.8) : la taille est vue avant la lecture (BUG-INTEG-00-005).
+fn read_bounded(ctx: &Context, real: &Path, label: &str) -> Result<Option<Vec<u8>>, Outcome> {
+    let max = ctx.settings.limits.max_plan_bytes as u64;
+    let too_large = |len: u64| {
+        invalid(format!(
+            "{label}: file is too large ({len} bytes, limit {max})"
+        ))
+    };
+    let unreadable = |e: String| {
+        Outcome::refused(
+            HelperExit::Refused,
+            reason::NOT_ALLOWED,
+            format!("{label}: cannot be read safely: {e}"),
+        )
+    };
+    if let Some(info) = ctx
+        .ports
+        .fs
+        .metadata(real)
+        .map_err(|e| unreadable(e.to_string()))?
+    {
+        if info.len > max {
+            return Err(too_large(info.len));
+        }
+    }
+    let content = ctx
+        .ports
+        .fs
+        .read(real)
+        .map_err(|e| unreadable(e.to_string()))?;
+    match content {
+        Some(bytes) if bytes.len() as u64 > max => Err(too_large(bytes.len() as u64)),
+        other => Ok(other),
+    }
 }
 
 /// Fichier en cours de calcul.
@@ -260,13 +297,7 @@ pub fn revalidate(
             continue;
         }
         let real = paths.nixos_file(path);
-        let before = ctx.ports.fs.read(&real).map_err(|e| {
-            Outcome::refused(
-                HelperExit::Refused,
-                reason::NOT_ALLOWED,
-                format!("{path}: cannot be read safely: {e}"),
-            )
-        })?;
+        let before = read_bounded(ctx, &real, &path.to_string())?;
         if !op.expected().matches(before.as_deref()) {
             stale.push(path.to_string());
         }
@@ -307,6 +338,16 @@ pub fn revalidate(
             return Err(Outcome::internal("file entry missing"));
         };
         entry.current = apply_op(ctx, op, &entry.current)?;
+        if entry
+            .current
+            .as_ref()
+            .is_some_and(|c| c.len() > ctx.settings.limits.max_plan_bytes)
+        {
+            return Err(invalid(format!(
+                "{}: resulting file is too large",
+                op.path()
+            )));
+        }
     }
 
     // 5. Socle, syntaxe, schéma du flake.
@@ -377,11 +418,7 @@ fn check_wiring_result(ctx: &Context, entries: &BTreeMap<NixosPath, Entry>) -> R
         let path = NixosPath::new(rel).map_err(|e| Outcome::internal(e.to_string()))?;
         match entries.get(&path) {
             Some(entry) => Ok(entry.current.clone()),
-            None => ctx
-                .ports
-                .fs
-                .read(&paths.nixos_file(&path))
-                .map_err(|e| invalid(format!("{rel}: {e}"))),
+            None => read_bounded(ctx, &paths.nixos_file(&path), rel),
         }
     };
     let missing_read = std::cell::RefCell::new(None);
