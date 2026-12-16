@@ -66,22 +66,6 @@ impl PanelView for HomeView {
     }
 
     fn refresh(&self) {
-<<<<<<< HEAD
-        if let Some(status) = self.status.borrow().as_ref() {
-            match self.backend.borrow().availability() {
-                Availability::Degraded(issues) => {
-                    let title = issues
-                        .first()
-                        .map(|i| gettext(&i.message))
-                        .unwrap_or_default();
-                    status.set_title(&glfos_ui_kit::gtk_text(&title));
-                    status.set_revealed(true);
-                }
-                _ => status.set_revealed(false),
-            }
-        }
-=======
->>>>>>> impl-12
         for group in self.groups.borrow().iter() {
             group.refresh();
         }

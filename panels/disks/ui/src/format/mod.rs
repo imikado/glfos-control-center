@@ -99,20 +99,6 @@ impl State {
             .is_some_and(|r| r.is_ok())
             && !backend.features().format.owners().is_empty();
         self.button.set_sensitive(ok);
-<<<<<<< HEAD
-        let tip = self
-            .selected()
-            .and_then(|p| {
-                backend
-                    .features()
-                    .inventory
-                    .disk(&p)
-                    .and_then(|d| check_disk(d).err())
-            })
-            .map(|r| gettext(r.message()));
-        self.button
-            .set_tooltip_text(tip.as_deref().map(glfos_ui_kit::gtk_text).as_deref());
-=======
         let tip =
             self.selected()
                 .and_then(|p| {
@@ -121,8 +107,8 @@ impl State {
                     })
                 })
                 .map(|r| gettext(r.message()));
-        self.button.set_tooltip_text(tip.as_deref());
->>>>>>> impl-12
+        self.button
+            .set_tooltip_text(tip.as_deref().map(glfos_ui_kit::gtk_text).as_deref());
     }
 
     fn refresh(&self) {
