@@ -1120,7 +1120,7 @@ mod tests {
             path: path("old.nix"),
             expected: ExpectedFile::Absent,
         };
-        assert!(writes_files(&[keys.clone()]));
+        assert!(writes_files(std::slice::from_ref(&keys)));
         assert!(writes_files(&[region]));
         assert!(writes_files(&[delete.clone(), keys.clone()]));
         assert!(!writes_files(&[delete]));
