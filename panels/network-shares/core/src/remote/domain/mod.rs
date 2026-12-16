@@ -241,6 +241,16 @@ pub fn problems(share: &RemoteShare) -> Vec<&'static str> {
     if let Some(problem) = credentials_path_problem(&share.credentials) {
         out.push(problem);
     }
+    // Options reprises d'un `samba.nix` ou de `settings.json` : fstab les joint
+    // par des virgules, un contrôle ou une virgule en ferait plusieurs options
+    // (BUG-QA-03-007).
+    if share
+        .extra_options
+        .iter()
+        .any(|o| o.trim().is_empty() || has_control(o) || o.contains(','))
+    {
+        out.push("A mount option is not valid");
+    }
     for value in [
         &share.idle_timeout,
         &share.device_timeout,

@@ -811,7 +811,7 @@ impl PanelBackend for NetworkSharesBackend {
         if !self.files_need_writing(ready) {
             return Ok(contribution);
         }
-        let (client, server) = nix::generate_nix(&self.features);
+        let (client, server) = nix::generate_nix(&self.features).map_err(PanelError::Other)?;
         let json = nix::encode_settings(&self.features, &client, server.as_deref())
             .map_err(PanelError::Other)?;
         contribution.files = vec![

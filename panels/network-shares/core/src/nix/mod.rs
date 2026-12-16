@@ -40,17 +40,17 @@ impl From<glfos_nix::SettingsError> for SettingsError {
     }
 }
 
-fn render(body: AttrSet) -> String {
+fn render(body: AttrSet) -> Result<String, String> {
     NixFile::module(&["lib", "pkgs"], body)
         .with_header(Header::new(DESCRIPTOR.id, DESCRIPTOR.data_version))
         .render()
-        // Invariant : clés fixes ou validées (sans NUL) ; ne peut pas échouer.
-        .unwrap_or_default()
+        // Jamais de fichier vide en cas d'échec (BUG-QA-03-007).
+        .map_err(|e| format!("cannot generate the Nix file: {e}"))
 }
 
 /// Génère `samba.nix` (prérequis + montages) et, s'il y a des partages
 /// locaux, `samba-server.nix`. Sortie déterministe.
-pub fn generate_nix(features: &Features) -> (String, Option<String>) {
+pub fn generate_nix(features: &Features) -> Result<(String, Option<String>), String> {
     let mut client = AttrSet::new();
     add_client_prerequisites(&mut client);
     add_file_systems(&mut client, features.remote.items());
@@ -60,7 +60,7 @@ pub fn generate_nix(features: &Features) -> (String, Option<String>) {
         add_server(&mut body, locals);
         render(body)
     });
-    (render(client), server)
+    Ok((render(client)?, server.transpose()?))
 }
 
 /// Produit `settings.json` pour l'état courant et les `.nix` qui en sont générés.
@@ -102,8 +102,8 @@ mod tests {
         features
             .remote
             .replace_loaded(vec![RemoteShare::new("/media/a", "a", "//h/s")]);
-        let (client, server) = generate_nix(&features);
-        assert_eq!(client, generate_nix(&features).0);
+        let (client, server) = generate_nix(&features).unwrap();
+        assert_eq!(client, generate_nix(&features).unwrap().0);
         assert!(client.starts_with("# glfos-control-center: panel=network-shares version=1\n"));
         assert!(client.contains("cifs-utils"));
         assert!(client.contains("fileSystems.\"/media/a\""), "{client}");
@@ -112,6 +112,7 @@ mod tests {
             .local
             .replace_loaded(vec![LocalShare::new("Pub", "/srv", Access::Guest)]);
         assert!(generate_nix(&features)
+            .unwrap()
             .1
             .unwrap()
             .contains("services.samba"));
@@ -135,5 +136,27 @@ mod tests {
             decode_settings(future.as_bytes()),
             Err(SettingsError::FutureVersion(9))
         );
+    }
+}
+
+#[cfg(test)]
+mod regressions {
+    use super::*;
+    use crate::remote::domain::{problems, RemoteShare};
+
+    /// BUG-QA-03-007 : une option invalide est signalée et la génération ne
+    /// renvoie jamais un fichier vide en silence.
+    #[test]
+    fn invalid_extra_options_are_reported_and_never_give_an_empty_file() {
+        for bad in ["a\0b", "uid=0,suid", "a\nb", " "] {
+            let mut share = RemoteShare::new("/media/a", "a", "//h/s");
+            share.extra_options = vec![bad.to_owned()];
+            assert!(!problems(&share).is_empty(), "{bad:?}");
+        }
+        let mut features = Features::default();
+        let mut share = RemoteShare::new("/media/a", "a", "//h/s");
+        share.extra_options = vec!["a\0b".to_owned()];
+        features.remote.replace_loaded(vec![share]);
+        assert!(generate_nix(&features).is_err());
     }
 }

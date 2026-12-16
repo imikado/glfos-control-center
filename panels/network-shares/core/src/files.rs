@@ -241,7 +241,7 @@ pub fn demo_snapshot(paths: &SystemPaths) -> Result<Snapshot, PanelError> {
     let mut features = Features::default();
     features.remote.replace_loaded(demo_remote());
     features.local.replace_loaded(demo_local());
-    let (client, server) = nix::generate_nix(&features);
+    let (client, server) = nix::generate_nix(&features).map_err(PanelError::Other)?;
     let json =
         nix::encode_settings(&features, &client, server.as_deref()).map_err(PanelError::Other)?;
     Ok(Snapshot {
