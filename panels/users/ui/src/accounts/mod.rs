@@ -248,7 +248,11 @@ impl Accounts {
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
         view.set_content(Some(
-            &gtk::ScrolledWindow::builder().child(&content).build(),
+            &gtk::ScrolledWindow::builder()
+                .child(&content)
+                .hscrollbar_policy(gtk::PolicyType::Never)
+                .propagate_natural_height(true)
+                .build(),
         ));
         dialog.set_child(Some(&view));
 

@@ -374,7 +374,8 @@ impl PrivilegedAction for Release {
         log.log(&self.describe());
         let refuse = |why: String| ActionError::Refused(why);
         let users = passwd(sys)?;
-        let caller = caller_uid(sys);
+        // Échec fermé : sans appelant connu, aucune garde ne peut s'appliquer.
+        let caller = caller_uid(sys).ok_or_else(|| refuse("caller unknown".into()))?;
         let removed: BTreeSet<&str> = self.accounts.iter().map(|a| a.name.as_str()).collect();
         let mut targets = Vec::new();
         for account in &self.accounts {
@@ -385,7 +386,7 @@ impl PrivilegedAction for Release {
             if !is_human(entry) || entry.uid == 65534 {
                 return Err(refuse(format!("{}: not a login account", account.name)));
             }
-            if Some(entry.uid) == caller {
+            if entry.uid == caller {
                 return Err(refuse(format!(
                     "{}: the account of the caller cannot be deleted",
                     account.name
@@ -503,7 +504,11 @@ fn signal(sys: &dyn RootSystem, name: &str, uid: u32) -> Result<(), ActionError>
 /// Arrête les processus restants du compte supprimé : logind (échec ignoré),
 /// SIGTERM, attente bornée, SIGKILL aux survivants.
 fn stop_processes(sys: &dyn RootSystem, uid: u32, caller: Option<u32>) -> Result<(), String> {
-    if !(UID_MIN..=UID_MAX).contains(&uid) || uid == 65534 || Some(uid) == caller {
+    // Échec fermé : appelant inconnu, aucun processus n'est arrêté.
+    let Some(caller) = caller else {
+        return Err("caller unknown".into());
+    };
+    if !(UID_MIN..=UID_MAX).contains(&uid) || uid == 65534 || uid == caller {
         return Err("refusing to stop the processes of this UID".to_owned());
     }
     let fail = |e: ActionError| e.to_string();
@@ -978,6 +983,7 @@ mod tests {
     #[test]
     fn the_last_administrator_is_never_deleted() {
         let root = FakeRoot::new(PASSWD);
+        root.put("/proc/self/loginuid", "1000\n");
         managed(&root, &["alice", "glfuser"]);
         // alice et glfuser sont les deux administrateurs : les supprimer tous les deux est refusé.
         let both = parse(
@@ -1154,6 +1160,35 @@ mod tests {
         let before = root.commands.borrow().len();
         run(action.as_ref(), &root).0.unwrap();
         assert_eq!(root.commands.borrow().len(), before);
+    }
+
+    #[test]
+    fn an_unreadable_loginuid_fails_closed() {
+        // Release : refus.
+        for loginuid in [None, Some("4294967295\n"), Some("garbage\n")] {
+            let root = FakeRoot::new(PASSWD);
+            root.put("/var/lib/glf-customizer/accounts/bob.hash", "h\n");
+            if let Some(text) = loginuid {
+                root.put("/proc/self/loginuid", text);
+            }
+            let action = parse(release(&[("bob", true)]), &SecretStore::default()).unwrap();
+            let (result, _) = run(action.as_ref(), &root);
+            match result {
+                Err(ActionError::Refused(why)) => assert!(why.contains("caller unknown")),
+                other => panic!("attendu Refused, obtenu {other:?}"),
+            }
+        }
+        // FinishRemovals : le dossier est gardé, rien n'est tué ni effacé.
+        let mut root = after_rebuild();
+        root.files
+            .borrow_mut()
+            .remove(Path::new("/proc/self/loginuid"));
+        home_system(&mut root, "directory 1002\n", false);
+        let action = parse(finish(&["bob"]), &SecretStore::default()).unwrap();
+        let (result, log) = run(action.as_ref(), &root);
+        result.unwrap();
+        assert!(log.contains("personal folder kept"));
+        assert!(root.ran(PKILL).is_empty() && root.ran(RM).is_empty());
     }
 
     #[test]

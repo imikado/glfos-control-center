@@ -10,7 +10,6 @@
 
 mod accounts;
 mod groups;
-mod health;
 mod home;
 mod shared;
 
@@ -35,7 +34,6 @@ pub(crate) trait FeatureGroup {
 /// Pages de toutes les fonctionnalités, dans l'ordre d'affichage.
 fn groups(backend: &Rc<RefCell<Backend>>, ctx: &ViewContext) -> Vec<Box<dyn FeatureGroup>> {
     vec![
-        health::group(backend),
         accounts::group(
             backend,
             ctx,
