@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: glfos-control-center 0.1.0\n"
 "Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-"
 "control-center/-/issues\n"
-"POT-Creation-Date: 2026-12-17 21:30+0100\n"
+"POT-Creation-Date: 2026-12-17 21:54+0100\n"
 "PO-Revision-Date: 2026-12-17 00:00+0100\n"
 "Last-Translator: GLF OS Team\n"
 "Language-Team: French\n"
@@ -1649,11 +1649,7 @@ msgstr ""
 msgid "Desktop environment"
 msgstr "Environnement de bureau"
 
-#: panels/customization/ui/src/health.rs:25
-msgid "Notes"
-msgstr "Remarques"
-
-#: panels/customization/ui/src/lib.rs:144
+#: panels/customization/ui/src/lib.rs:142
 msgid "The Customization settings cannot be read"
 msgstr "Les réglages de personnalisation ne peuvent pas être lus"
 
@@ -2385,10 +2381,6 @@ msgstr "Supprimer le partage"
 msgid "No remote share"
 msgstr "Aucun partage distant"
 
-#: panels/network-shares/ui/src/requirements/mod.rs:20
-msgid "Requirements and warnings"
-msgstr "Prérequis et avertissements"
-
 #: panels/network-shares/ui/src/shared/mod.rs:18
 msgid "Access denied: enter a user name and a password"
 msgstr "Accès refusé : saisissez un nom d'utilisateur et un mot de passe"
@@ -2846,3 +2838,9 @@ msgid "users;accounts;account;password;groups;administrator;home folder;"
 msgstr ""
 "utilisateurs;comptes;compte;mot de passe;groupes;administrateur;dossier "
 "personnel;"
+
+#~ msgid "Notes"
+#~ msgstr "Remarques"
+
+#~ msgid "Requirements and warnings"
+#~ msgstr "Prérequis et avertissements"

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: glfos-control-center 0.1.0\n"
 "Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-"
 "control-center/-/issues\n"
-"POT-Creation-Date: 2026-12-17 21:30+0100\n"
+"POT-Creation-Date: 2026-12-17 21:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1516,11 +1516,7 @@ msgstr ""
 msgid "Desktop environment"
 msgstr ""
 
-#: panels/customization/ui/src/health.rs:25
-msgid "Notes"
-msgstr ""
-
-#: panels/customization/ui/src/lib.rs:144
+#: panels/customization/ui/src/lib.rs:142
 msgid "The Customization settings cannot be read"
 msgstr ""
 
@@ -2231,10 +2227,6 @@ msgstr ""
 
 #: panels/network-shares/ui/src/remote/mod.rs:118
 msgid "No remote share"
-msgstr ""
-
-#: panels/network-shares/ui/src/requirements/mod.rs:20
-msgid "Requirements and warnings"
 msgstr ""
 
 #: panels/network-shares/ui/src/shared/mod.rs:18

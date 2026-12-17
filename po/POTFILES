@@ -24,7 +24,6 @@ panels/about/ui/src/system_info/mod.rs
 panels/customization/ui/src/advanced/mod.rs
 panels/customization/ui/src/channel/mod.rs
 panels/customization/ui/src/desktop/mod.rs
-panels/customization/ui/src/health.rs
 panels/customization/ui/src/lib.rs
 panels/customization/ui/src/modules/mod.rs
 panels/customization/ui/src/profile/mod.rs
@@ -40,12 +39,10 @@ panels/firewall/ui/src/rules/mod.rs
 panels/network-shares/ui/src/bookmarks/mod.rs
 panels/network-shares/ui/src/credentials/mod.rs
 panels/network-shares/ui/src/discovery/mod.rs
-panels/network-shares/ui/src/lib.rs
 panels/network-shares/ui/src/local/edit.rs
 panels/network-shares/ui/src/local/mod.rs
 panels/network-shares/ui/src/remote/edit.rs
 panels/network-shares/ui/src/remote/mod.rs
-panels/network-shares/ui/src/requirements/mod.rs
 panels/network-shares/ui/src/shared/mod.rs
 panels/scheduler/ui/src/boot/mod.rs
 panels/scheduler/ui/src/hub.rs
