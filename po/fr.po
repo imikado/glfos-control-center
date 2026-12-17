@@ -6,7 +6,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: glfos-control-center 0.1.0\n"
-"Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-control-center/-/issues\n"
+"Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-"
+"control-center/-/issues\n"
+"POT-Creation-Date: 2026-12-17 21:30+0100\n"
 "PO-Revision-Date: 2026-12-17 00:00+0100\n"
 "Last-Translator: GLF OS Team\n"
 "Language-Team: French\n"
@@ -2045,7 +2047,7 @@ msgstr "Activer la protection du pare-feu NixOS"
 
 #: panels/firewall/ui/src/rules/mod.rs:39
 msgid "When off, no incoming connection is filtered"
-msgstr "Désactivé, aucune connexion entrante n'est filtrée"
+msgstr "Quand il est désactivé, aucune connexion entrante n'est filtrée"
 
 #: panels/firewall/ui/src/rules/mod.rs:44
 msgid "Rules"
