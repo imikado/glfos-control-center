@@ -9,7 +9,6 @@
 mod advanced;
 mod channel;
 mod desktop;
-mod health;
 mod modules;
 mod profile;
 
@@ -42,7 +41,6 @@ fn groups(
     refresh_all: &RefreshAll,
 ) -> Vec<Box<dyn FeatureGroup>> {
     vec![
-        health::group(backend),
         profile::group(backend, ctx, refresh_all),
         modules::group(backend, ctx),
         desktop::group(backend, ctx),
