@@ -178,6 +178,10 @@ fn an_incomprehensible_nix_file_degrades_and_is_never_emptied() {
         });
         assert!(matches!(backend.availability(), Availability::Degraded(_)), "{text}");
         assert!(matches!(backend.contribution(), Err(PanelError::Degraded(_))));
+        // BUG-QA-01-005 : les problèmes (Degraded ou health()) sont affichés
+        // une seule fois, par la fenêtre ; le panneau n'en ajoute pas.
+        let Availability::Degraded(issues) = backend.availability() else { unreachable!() };
+        assert_eq!(backend.health(), issues, "{text}");
         assert!(backend.features().remote.items().is_empty());
     }
 }
