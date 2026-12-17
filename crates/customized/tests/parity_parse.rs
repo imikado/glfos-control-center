@@ -133,3 +133,49 @@ fn rendering_a_state_twice_is_stable() {
         assert_eq!(once, again, "{name}");
     }
 }
+
+/// Parité `infrastructure/state.rs::misunderstood_block_is_preserved_verbatim`
+/// (REQ-TEST-00-003). Depuis REQ-IMPL-14-001 la réécriture passe par
+/// `glfos_nix::statekeys::edit_keys` : modifier une autre section laisse le bloc
+/// `advanced` (y compris une ligne de forme inconnue) recopié tel quel.
+#[test]
+fn misunderstood_block_is_preserved_verbatim() {
+    use glfos_nix::statekeys::edit_keys;
+    use glfos_panel_api::{KeyValue, StateSection};
+    use std::collections::BTreeMap;
+
+    let content = "{\n  format = \"glf-customizer-state-v1\";\n  profile = \"mini\";\n  overrides = {\n    \"internet.enable\" = true;\n  };\n  advanced = {\n    \"mode\" = true;\n    \"scx\" = true;\n    \"future\" = { nested = 1; };\n    \"update-level\" = \"balanced\";\n  };\n}\n";
+    let state = parse_state(content).unwrap();
+    assert_eq!(state.advanced.mode, Some(true));
+    assert_eq!(
+        state
+            .advanced
+            .values
+            .get("update-level")
+            .map(String::as_str),
+        Some("balanced")
+    );
+
+    let advanced_block = "  advanced = {\n    \"mode\" = true;\n    \"scx\" = true;\n    \"future\" = { nested = 1; };\n    \"update-level\" = \"balanced\";\n  };\n";
+    let set = |k: &str, v: KeyValue| BTreeMap::from([(k.to_owned(), v)]);
+
+    let rewritten = edit_keys(
+        content,
+        StateSection::Root,
+        &set("profile", KeyValue::Text("standard".into())),
+        &[],
+    )
+    .unwrap();
+    assert!(rewritten.contains(advanced_block), "{rewritten}");
+    assert!(rewritten.contains("  profile = \"standard\";\n"));
+
+    let rewritten = edit_keys(
+        content,
+        StateSection::Overrides,
+        &set("sound.enable", KeyValue::Bool(false)),
+        &[],
+    )
+    .unwrap();
+    assert!(rewritten.contains(advanced_block), "{rewritten}");
+    assert!(rewritten.contains("    \"sound.enable\" = false;\n"));
+}
