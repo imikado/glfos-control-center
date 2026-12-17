@@ -4,13 +4,13 @@
 set -euo pipefail
 
 [ $# -eq 1 ] || { echo "usage: $0 <ID>" >&2; exit 2; }
-REPO=~/code/github/glf/glfos-control-center
+REPO="$HOME"/code/github/glf/glfos-control-center
 ID=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
 case "$ID" in
   impl-[0-9][0-9]|test-[0-9][0-9]|qa-[0-9][0-9]|integ-00) ;;
   *) echo "ID invalide : $1" >&2; exit 2 ;;
 esac
-DEST=~/code/github/glf/worktrees/$ID
+DEST="$HOME"/code/github/glf/worktrees/$ID
 
 if [ -d "$DEST" ]; then
   echo "Le worktree existe déjà : $DEST"

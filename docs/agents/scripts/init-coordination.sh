@@ -2,7 +2,7 @@
 # Crée le dossier de coordination partagé (hors git) utilisé par tous les agents.
 set -euo pipefail
 
-COORD=~/code/github/glf/glfos-cc-coordination
+COORD="$HOME"/code/github/glf/glfos-cc-coordination
 
 mkdir -p "$COORD"/{status,bugs,requests,answers,artifacts}
 if [ ! -f "$COORD/STATE.md" ]; then

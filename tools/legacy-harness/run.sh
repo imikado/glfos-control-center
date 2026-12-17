@@ -26,7 +26,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 CORPUS="$REPO/tests/corpus"
-APPS="${GLF_LEGACY_APPS:-~/code/github/glf/apps}"
+APPS="${GLF_LEGACY_APPS:-$HOME/code/github/glf/apps}"
 TMP="${GLF_HARNESS_TMP:-/tmp/claude-1000/glfos-cc/test-00/legacy}"
 
 export CARGO_HOME="$TMP/cargo-home"
