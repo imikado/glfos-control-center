@@ -232,6 +232,23 @@ fn replace_block(
     Ok(())
 }
 
+fn unreadable(section: &str, line: &str) -> String {
+    format!(
+        "the {section} block contains a line that is not understood ({:?}); the file is kept unchanged",
+        line.trim()
+    )
+}
+
+/// Une ligne non vide d'un bloc réécrit qui n'est pas de la forme `"clé" = …;`
+/// serait perdue : le plan est refusé (plan.md, `edit_keys` : section illisible).
+fn refuse_unknown(line: &str, section: &str) -> Result<(), String> {
+    if line.trim().is_empty() {
+        Ok(())
+    } else {
+        Err(unreadable(section, line))
+    }
+}
+
 fn edit_overrides(
     lines: &mut Vec<String>,
     set: &BTreeMap<String, KeyValue>,
@@ -241,6 +258,7 @@ fn edit_overrides(
     if let Some((s, e)) = block_range(lines, "overrides") {
         for line in &lines[s + 1..e] {
             let Some((key, value)) = quoted_key(line.trim()) else {
+                refuse_unknown(line, "overrides")?;
                 continue;
             };
             let parsed = value
@@ -278,12 +296,18 @@ fn edit_advanced(
         for line in &lines[s + 1..e] {
             let line = line.trim();
             let Some((key, raw)) = quoted_key(line) else {
+                refuse_unknown(line, "advanced")?;
                 continue;
             };
             if key == MODE_KEY {
-                mode = raw.parse().ok();
+                mode = Some(
+                    raw.parse()
+                        .map_err(|_| format!("invalid boolean for {key}: {raw}"))?,
+                );
             } else if let Some(value) = quoted_value(line) {
                 values.insert(key.to_owned(), value);
+            } else {
+                return Err(unreadable("advanced", line));
             }
         }
     }
@@ -489,6 +513,44 @@ mod tests {
         assert!(out.contains(r#""note" = "a \"b\" \${c} \\";"#));
         let again = run(&out, StateSection::Advanced, &[("x", text("y"))], &[]).unwrap();
         assert!(again.contains(r#""note" = "a \"b\" \${c} \\";"#));
+    }
+
+    #[test]
+    fn unknown_lines_are_never_dropped() {
+        for (section, block) in [
+            (StateSection::Advanced, "advanced"),
+            (StateSection::Overrides, "overrides"),
+        ] {
+            for odd in [
+                "    \"future\" = { nested = 1; };",
+                "    future = 1;",
+                "    # note",
+                "    \"n\" = 3;",
+            ] {
+                let src = FULL.replace(
+                    &format!("  {block} = {{\n"),
+                    &format!("  {block} = {{\n{odd}\n"),
+                );
+                let set: &[(&str, KeyValue)] = match section {
+                    StateSection::Overrides => &[("a.b", KeyValue::Bool(true))],
+                    _ => &[("a", text("b"))],
+                };
+                let err = run(&src, section, set, &[]).unwrap_err();
+                assert!(
+                    err.contains("not understood") || err.contains("invalid boolean"),
+                    "{block} {odd}: {err}"
+                );
+            }
+        }
+        let bad = FULL.replace("\"hostname\" = \"salon\"", "\"mode\" = maybe");
+        assert!(run(&bad, StateSection::Advanced, &[], &["x"]).is_err());
+        // Éditer une autre section recopie toujours le bloc à l'identique.
+        let odd = FULL.replace(
+            "  advanced = {\n",
+            "  advanced = {\n    \"f\" = { n = 1; };\n",
+        );
+        let out = run(&odd, StateSection::Root, &[("profile", text("p"))], &[]).unwrap();
+        assert!(out.contains("\"f\" = { n = 1; };"));
     }
 
     #[test]
