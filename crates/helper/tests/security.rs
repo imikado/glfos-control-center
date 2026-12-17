@@ -579,3 +579,34 @@ fn second_application_is_busy_and_keeps_last_apply() {
     assert!(!sb.etc("customConfig/GLF-Apps").exists());
     drop(lock);
 }
+
+/// Parité `domain/accounts.rs::secret_is_read_without_reallocation`
+/// (REQ-TEST-00-002). Le tampon borné de glf-customizer n'existe plus : les
+/// secrets sont décodés en `SecretString` (déplacés, sans copie). Ce qui
+/// reste observable est la borne de taille : une valeur de `max_secret_bytes`
+/// est acceptée, un octet de plus est refusé sans rien écrire ni citer la valeur.
+#[test]
+fn secret_size_is_bounded_without_leaking_it() {
+    let max = glfos_core::entity::PlanLimits::DEFAULT.max_secret_bytes;
+    let sb = Sandbox::new();
+    let plan = request_json(&sb);
+
+    let too_long = "x".repeat(max + 1);
+    let events = assert_refused(
+        &sb,
+        &raw_input(&plan, &[("demo:pin", too_long.as_str())]),
+        HelperExit::Refused,
+        None,
+    );
+    for e in &events {
+        assert!(!e.to_json_line().contains(&too_long));
+    }
+
+    let at_limit = "x".repeat(max);
+    let (exit, events) = run_raw(
+        &sb.ctx(),
+        cli(HelperCommand::Apply, false),
+        &raw_input(&plan, &[("demo:pin", at_limit.as_str())]),
+    );
+    assert_eq!(exit, HelperExit::Success, "{events:#?}");
+}
