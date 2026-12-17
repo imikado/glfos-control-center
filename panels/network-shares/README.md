@@ -39,6 +39,11 @@ utilise `lib` ou `pkgs` est lu normalement, jamais comme vide.
 - Mot de passe d'un compte absent de `/etc/passwd` : fichier en attente
   `/var/lib/nix-samba/pending-passwords/<compte>` (0600, texte, root seul), appliqué
   par le service `nix-samba-pending-passwords` ; groupe `nix-samba-share` conservé.
+- Exception assumée (décision de l'utilisateur, Q7 option A) : le mot de passe en
+  attente est stocké **en clair** dans ce fichier `0600` (root) placé dans un
+  dossier `0700`, comme le faisait nix-samba ; il est supprimé dès son application
+  au premier démarrage suivant par `nix-samba-pending-passwords`. Il n'apparaît ni
+  dans les journaux ni dans le dépôt Nix.
 - Dépendance ajoutée : `mdns-sd` (découverte des serveurs), `Cargo.lock` modifié.
 
 ## Organisation
