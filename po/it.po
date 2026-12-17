@@ -1,0 +1,2685 @@
+# Traductions de glfos-control-center pour la langue « it » : reprises des anciennes applications
+# (partielles : les chaînes sans traduction s'affichent en anglais). À compléter.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: glfos-control-center 0.1.0\n"
+"Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-"
+"control-center/-/issues\n"
+"POT-Creation-Date: 2026-12-17 21:30+0100\n"
+"PO-Revision-Date: 2026-12-17 00:00+0100\n"
+"Last-Translator: GLF OS Team\n"
+"Language-Team: it\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/app/src/apply.rs:82 crates/app/src/apply.rs:119
+#: crates/app/src/apply.rs:150
+msgid "The changes cannot be applied"
+msgstr ""
+
+#: crates/app/src/apply.rs:83
+msgid "The system configuration cannot be read."
+msgstr ""
+
+#: crates/app/src/apply.rs:120 crates/app/src/apply.rs:151
+msgid "The application plan is invalid."
+msgstr ""
+
+#: crates/app/src/apply.rs:187
+msgid "Some changes cannot be applied"
+msgstr ""
+
+#: crates/app/src/apply.rs:190
+msgid "Fix the following problems, then apply again:"
+msgstr ""
+
+#: crates/app/src/apply.rs:200 crates/app/src/apply.rs:515
+#: crates/app/src/window/mod.rs:331 crates/ui-kit/src/update_dialog.rs:103
+msgid "_Cancel"
+msgstr ""
+
+#: crates/app/src/apply.rs:247 crates/ui-kit/src/outcome.rs:296
+msgid "The system update is taking too long"
+msgstr ""
+
+#: crates/app/src/apply.rs:248
+msgid ""
+"A GLF OS update has been running for more than 2 hours. Your changes are "
+"kept; apply them later."
+msgstr ""
+
+#: crates/app/src/apply.rs:264
+msgid "The GLF OS update failed"
+msgstr ""
+
+#: crates/app/src/apply.rs:265
+msgid ""
+"Your changes were not applied and are kept. Check the update, then apply "
+"again."
+msgstr ""
+
+#: crates/app/src/apply.rs:275
+msgid "The GLF OS update is finished; your changes are now applied."
+msgstr ""
+
+#: crates/app/src/apply.rs:303 crates/app/src/window/mod.rs:284
+msgid "Changes cannot be applied"
+msgstr ""
+
+#: crates/app/src/apply.rs:317
+msgid "Not enough disk space"
+msgstr ""
+
+#: crates/app/src/apply.rs:331
+#, rust-format
+msgid ""
+"An automatic GLF OS update will start at {time}. If it starts during the "
+"application, the application will wait for it to finish."
+msgstr ""
+
+#: crates/app/src/apply.rs:335
+msgid "Automatic update soon"
+msgstr ""
+
+#: crates/app/src/apply.rs:337 crates/ui-kit/src/pending_bar.rs:55
+msgid "_Apply"
+msgstr ""
+
+#: crates/app/src/apply.rs:347
+msgid ""
+"No Internet connection was detected. The GLF OS update tool waits up to 10 "
+"minutes for the network before rebuilding, and fails without it."
+msgstr ""
+
+#: crates/app/src/apply.rs:350
+msgid "No Internet connection"
+msgstr ""
+
+#: crates/app/src/apply.rs:352
+msgid "_Apply Anyway"
+msgstr ""
+
+#: crates/app/src/apply.rs:407
+msgid "Applying the changes…"
+msgstr ""
+
+#: crates/app/src/apply.rs:477
+msgid "Restart simulated (demonstration or test mode)."
+msgstr ""
+
+#: crates/app/src/apply.rs:500
+msgid "The computer cannot be restarted"
+msgstr ""
+
+#: crates/app/src/apply.rs:501
+msgid "Restart it from the system menu."
+msgstr ""
+
+#: crates/app/src/apply.rs:514
+msgid "Discard all pending changes?"
+msgstr ""
+
+#: crates/app/src/apply.rs:516 crates/ui-kit/src/pending_bar.rs:53
+msgid "_Discard"
+msgstr ""
+
+#: crates/app/src/apply.rs:530
+msgid "Pending changes discarded"
+msgstr ""
+
+#: crates/app/src/apply.rs:576
+msgid "The file will be deleted"
+msgstr ""
+
+#: crates/app/src/apply.rs:581
+#, rust-format
+msgid "Region “{region}”"
+msgstr ""
+
+#: crates/app/src/apply.rs:585
+#, rust-format
+msgid "Import added: {import}"
+msgstr ""
+
+#: crates/app/src/apply.rs:589
+#, rust-format
+msgid "Import removed: {import}"
+msgstr ""
+
+#: crates/app/src/apply.rs:593
+#, rust-format
+msgid "Block removed: {block}"
+msgstr ""
+
+#: crates/app/src/apply.rs:612
+#, rust-format
+msgid "Settings: {section}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:18
+msgid "The About information cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:19
+msgid "The About files cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:20
+msgid "The About panel cannot be loaded"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:21
+msgid ""
+"The computer name cannot be changed: the advanced catalog cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:22
+msgid "The system name cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:23
+msgid "The GLF OS version cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:24
+msgid "The build identifier cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:25
+msgid "The channel cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:26
+msgid "The current generation cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:27
+msgid "The desktop cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:28
+msgid "Enter a computer name"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:29
+msgid ""
+"Use lowercase letters, digits and hyphens only, up to 63 characters, not "
+"starting or ending with a hyphen"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:31
+msgid "The customization settings cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:32
+msgid "The customization files cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:33
+msgid "The Customization panel cannot be loaded"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:34
+msgid "The GLF OS catalog cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:35
+msgid "Advanced mode is hidden: its catalog cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:36
+msgid "An advanced setting has a value outside its choices"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:37
+msgid "The channel cannot be changed: flake.nix has an unknown schema"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:38
+msgid "The profile is not in the GLF OS catalog"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:39
+msgid "The desktop is not in the GLF OS catalog"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:41
+msgid "This partition no longer exists"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:42
+msgid ""
+"The mounts of hardware-configuration.nix cannot be understood; none is "
+"migrated and the file is left as it is"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:43
+msgid "The mounts of hardware-configuration.nix cannot be migrated"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:44
+msgid ""
+"A mount of hardware-configuration.nix cannot be migrated and stays where it "
+"is"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:45
+msgid "The disks cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:46
+msgid "The Disks panel cannot be loaded"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:47
+msgid "The disks are not loaded"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:48
+msgid "This partition is used by the system and cannot be changed"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:49
+msgid "This partition has no UUID and cannot be mounted by name"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:50
+msgid "The mount does not exist"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:51
+msgid "This is not a whole disk"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:52
+msgid "This disk is read-only"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:53
+msgid "This disk has mounted partitions or is used as swap"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:54
+msgid "This disk holds the operating system"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:55
+msgid "This disk is a member of a storage pool or array"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:56
+msgid "The label is too long (16 bytes at most)"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:57
+msgid "The label contains a forbidden character"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:58
+msgid "This is not a disk that can be formatted"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:59
+msgid "The owner is not a regular user"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:60
+msgid "The mount point must be an absolute path"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:61
+msgid "The mount point must not contain spaces or control characters"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:62
+msgid "The mount point contains a forbidden character"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:63
+msgid "The mount point must be a normalized path"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:64
+msgid "This mount point belongs to the system and cannot be used"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:65
+msgid "The mount has no device or file system"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:66
+msgid "This mount point is already used"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:68
+msgid ""
+"The file is too large to be read (1 MiB at most); nothing will be overwritten"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:69
+msgid ""
+"The file contains a NUL byte and cannot be understood; nothing will be "
+"overwritten"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:70
+msgid ""
+"The old customConfig/firewall.nix is still present and is not read; remove "
+"it to avoid conflicting definitions"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:71
+msgid "The old firewall.nix cannot be understood; it is left in place"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:72
+msgid "The Firewall settings cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:73
+msgid "The Firewall panel cannot be loaded"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:74
+msgid "The firewall is not loaded"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:75
+msgid "The rule does not exist"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:76
+msgid "Ports must be between 1 and 65535"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:77
+msgid "The start of the range must be lower than its end"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:78
+msgid "Enter at least one port"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:79
+msgid "The interface name cannot be empty"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:80
+msgid "The interface name is too long (15 characters at most)"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:81
+msgid "The interface name can only contain letters, digits and . _ - +"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:82
+msgid "The interface name is not valid"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:83
+msgid ""
+"The interface name is not valid (+ is only allowed at the end, after a "
+"prefix)"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:84
+msgid "The interface is already trusted"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:85
+msgid "The rule needs a name"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:86
+msgid "The rule name is too long"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:87
+msgid "The rule name cannot contain control characters"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:88
+msgid "A rule with the same protocol and ports exists"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:90
+msgid ""
+"The old Samba files of customConfig are still present and are not read; "
+"remove them to avoid conflicting definitions"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:91
+msgid "The old Samba files cannot be migrated; they are left in place"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:92
+msgid "A bookmark or desktop shortcut could not be updated"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:93
+msgid "The Network Shares settings cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:94
+msgid "The Network Shares panel cannot be loaded"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:95
+msgid ""
+"A credentials file under /etc/nixos is copied to the Nix store, readable by "
+"everyone"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:96
+msgid "A password is required for a new account"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:97
+msgid "The password cannot contain a line break"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:98 crates/app/src/domain_messages.rs:142
+msgid "The password is too long"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:99
+msgid "This account name is already used"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:100
+msgid "The panel is not loaded"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:101
+msgid "The share does not exist"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:102
+msgid "This name belongs to a system account"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:103
+msgid "Account name: lowercase letters, digits, \"-\" and \"_\" only"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:104
+msgid "The credentials file must be an absolute path"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:105
+msgid "The credentials file path cannot contain a comma or a line break"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:106
+msgid "The credentials file path cannot contain \"..\""
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:107
+msgid ""
+"A credentials file under /etc/nixos would be copied to the Nix store, "
+"readable by everyone: use /etc/samba/credentials"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:108
+msgid "The bookmark name is required"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:109
+msgid "The bookmark name cannot contain a line break"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:110
+msgid "The mount path must be an absolute path"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:111
+msgid "The mount path is not valid"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:112
+msgid "The remote address must look like //server/share"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:113
+msgid "A mount option is not valid"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:114
+msgid "A timeout is a number, optionally followed by s, m or h"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:115
+msgid "Another share already uses this mount path"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:116
+msgid "The file name may only contain letters, digits, \".\", \"-\" and \"_\""
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:117
+msgid "A user name is required"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:118
+msgid "The domain cannot contain a line break"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:119
+msgid "A password is required"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:120
+msgid "cifs-utils is not installed by the configuration"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:121
+msgid "The setuid wrapper of mount.cifs is missing"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:122
+msgid ""
+"The share name may only contain letters, digits, spaces, \".\", \"-\" and "
+"\"_\""
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:123
+msgid "This share name is reserved or starts or ends with a space"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:124
+msgid "The shared folder must be an absolute path"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:125
+msgid "The comment cannot contain a line break"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:126
+msgid "The folder owner is not valid"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:127
+msgid "Choose at least one user"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:128
+msgid "A user name is not valid"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:129
+msgid "The account name is not valid"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:130
+msgid "The passwords do not match"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:131
+msgid "The password is not valid"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:132
+msgid "Another share already has this name"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:134 panels/scheduler/ui/src/labels.rs:66
+msgid "Your kernel can't run these schedulers"
+msgstr "Il kernel non può eseguire questi scheduler"
+
+#: crates/app/src/domain_messages.rs:136 panels/users/ui/src/lib.rs:119
+msgid "The user accounts cannot be read"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:137
+msgid "The Users panel cannot be loaded"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:138
+msgid ""
+"Use lowercase letters, digits, hyphens and underscores, up to 32 characters, "
+"starting with a letter or an underscore"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:139
+msgid "This name is reserved for the system"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:140
+msgid "This account already exists"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:141
+msgid "The password must have at least 8 characters"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:143
+msgid "The password contains a forbidden character"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:144
+msgid "Only accounts created here can be deleted"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:145
+msgid "The account you are using cannot be deleted"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:146
+msgid "The last administrator cannot be deleted"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:148
+msgid "The message cannot be empty"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:149
+msgid "The message is too long"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:150
+msgid "The message cannot contain control characters"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:152
+msgid ""
+"This build has no system adapters (feature `system`): changes cannot be "
+"applied."
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:153
+msgid ""
+"The privileged helper of the Control Center is missing: changes cannot be "
+"applied."
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:154
+msgid ""
+"The import of ./GLF-Apps is missing from customConfig/default.nix; it will "
+"be added at the next apply"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:155
+msgid ""
+"configuration.nix does not import ./customConfig: the settings of the "
+"Control Center are not used"
+msgstr ""
+
+#: crates/app/src/preflight.rs:84
+#, rust-format
+msgid "{path}: {available} free, {required} needed"
+msgstr ""
+
+#: crates/app/src/preflight.rs:91
+msgid ""
+"Free some space, for example by removing old system generations, then apply "
+"again."
+msgstr ""
+
+#: crates/app/src/preflight.rs:111
+msgid "The system configuration cannot be read: changes cannot be applied."
+msgstr ""
+
+#: crates/app/src/sidebar.rs:19 panels/about/ui/src/system_info/mod.rs:20
+msgid "System"
+msgstr "Sistema"
+
+#: crates/app/src/sidebar.rs:20
+msgid "Network"
+msgstr ""
+
+#: crates/app/src/sidebar.rs:21
+msgid "Hardware"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:104 crates/app/src/window/mod.rs:137
+msgid "Control Center"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:116
+msgid "Search"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:121
+msgid "Search panels"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:126
+msgid "Panels"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:135
+msgid "Control Center (Demo)"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:155
+msgid "No Panel"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:156
+msgid "No panel is available."
+msgstr ""
+
+#: crates/app/src/window/mod.rs:163
+msgid "Panel"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:179 crates/app/src/window/status.rs:184
+msgid "_Details"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:182 crates/app/src/window/status.rs:180
+msgid "_Dismiss"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:319
+msgid "An application is in progress"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:320
+msgid ""
+"The system rebuild continues in the background if you close the window; its "
+"result will be shown at the next launch."
+msgstr ""
+
+#: crates/app/src/window/mod.rs:324
+msgid "Discard pending changes?"
+msgstr ""
+
+#: crates/app/src/window/mod.rs:327
+msgid "They will be lost if you close the window."
+msgstr ""
+
+#: crates/app/src/window/mod.rs:332
+msgid "_Close Anyway"
+msgstr ""
+
+#: crates/app/src/window/nav.rs:140
+#, rust-format
+msgid "Unknown panel “{id}”"
+msgstr ""
+
+#: crates/app/src/window/nav.rs:170
+msgid "This panel is not available on this system."
+msgstr ""
+
+#: crates/app/src/window/slot.rs:79 crates/app/src/window/slot.rs:83
+msgid "Pending changes"
+msgstr ""
+
+#: crates/app/src/window/slot.rs:111
+msgid "Loading…"
+msgstr ""
+
+#: crates/app/src/window/slot.rs:298
+msgid "This panel cannot be used: its files could not be read"
+msgstr ""
+
+#: crates/app/src/window/slot.rs:301
+msgid "Notices"
+msgstr ""
+
+#: crates/app/src/window/status.rs:40
+msgid "pending changes"
+msgstr ""
+
+#: crates/app/src/window/status.rs:57
+msgid "An application is already in progress"
+msgstr ""
+
+#: crates/app/src/window/status.rs:140 crates/app/src/window/status.rs:145
+msgid "The result of the last application cannot be read"
+msgstr ""
+
+#: crates/app/src/window/status.rs:153
+msgid ""
+"The last application succeeded; restart the computer to use the new "
+"configuration"
+msgstr ""
+
+#: crates/app/src/window/status.rs:160
+msgid "The last application of changes failed"
+msgstr ""
+
+#: crates/app/src/window/status.rs:233
+msgid "The GLF OS update is finished; panels are reloaded."
+msgstr ""
+
+#: crates/ui-kit/src/error_dialog.rs:77
+msgid "Details"
+msgstr ""
+
+#: crates/ui-kit/src/error_dialog.rs:81 crates/ui-kit/src/rebuild_dialog.rs:188
+msgid "_Copy Report"
+msgstr ""
+
+#: crates/ui-kit/src/error_dialog.rs:83 crates/ui-kit/src/rebuild_dialog.rs:193
+msgid "_Close"
+msgstr ""
+
+#: crates/ui-kit/src/issues.rs:15
+msgid "Error"
+msgstr ""
+
+#: crates/ui-kit/src/issues.rs:16 crates/ui-kit/src/rebuild_dialog.rs:351
+msgid "Warning"
+msgstr ""
+
+#: crates/ui-kit/src/issues.rs:17
+msgid "Information"
+msgstr ""
+
+#: crates/ui-kit/src/marks.rs:15
+msgid "Applied immediately"
+msgstr ""
+
+#: crates/ui-kit/src/marks.rs:23
+msgid "Pending"
+msgstr ""
+
+#: crates/ui-kit/src/marks.rs:28
+msgid ""
+"These settings take effect immediately; they are not part of the pending "
+"changes."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:114
+msgid "Your changes are kept: you can fix them and apply again."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:147 crates/ui-kit/src/outcome.rs:233
+#: crates/ui-kit/src/outcome.rs:252
+msgid "The changes could not be applied"
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:150
+msgid "The privileged helper could not be started."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:177
+msgid "The application ended unexpectedly"
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:180
+msgid ""
+"The privileged helper stopped abnormally. Check the result of the last "
+"application when the window is reopened."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:195
+msgid ""
+"The changes have been applied. Restart the computer to use the new "
+"configuration."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:197
+msgid "The changes have been applied."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:199
+msgid ""
+"The configuration has been applied, but some actions failed. Restart the "
+"computer to use the new configuration, then retry the failed actions."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:202
+msgid ""
+"The configuration has been applied, but some actions failed. They can be "
+"retried on their own."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:211
+msgid "Changes applied"
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:223
+msgid ""
+"GLF OS update refused the prepared files. This is an internal error of the "
+"Control Center; please report it."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:226
+msgid ""
+"No Internet connection: the system update could not download what it needed."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:229
+msgid ""
+"The system rebuild failed. The previous configuration has been restored."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:241
+msgid ""
+"The new configuration does not evaluate. Nothing was changed on the system."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:244
+msgid "A requested action was refused. Nothing was changed on the system."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:247
+msgid ""
+"A file outside the allowed list was requested. Nothing was changed on the "
+"system."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:249
+msgid "The changes were refused. Nothing was changed on the system."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:260
+msgid "Files changed in the meantime"
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:263
+msgid ""
+"A configuration file was modified since it was read (by hand, by another "
+"tool or by an update). Nothing was written. Reload the panels to see the "
+"current state."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:270
+msgid "Inconsistent installation"
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:271
+msgid ""
+"The Control Center and its privileged helper come from different versions. "
+"Restart the computer after an update, or reinstall the Control Center."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:275
+msgid "An application is already running"
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:278
+msgid "Another application of changes is in progress. Wait for it to finish."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:286
+msgid "Please apply again"
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:289
+msgid ""
+"GLF OS update resumed an interrupted installation. Apply the changes again."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:299
+msgid ""
+"A GLF OS update has been running for more than 2 hours. Nothing was written."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:305
+msgid "A previous application was interrupted"
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:308
+msgid ""
+"Finish or restore the interrupted application before applying new changes."
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:314
+msgid "Internal error"
+msgstr ""
+
+#: crates/ui-kit/src/outcome.rs:317
+msgid ""
+"The privileged helper reported an internal error. Please copy the report and "
+"send it to the GLF OS team."
+msgstr ""
+
+#: crates/ui-kit/src/pending_bar.rs:26
+#, rust-format
+msgid "{n} pending change"
+msgid_plural "{n} pending changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/ui-kit/src/pending_bar.rs:49
+msgid "_View"
+msgstr ""
+
+#: crates/ui-kit/src/pending_bar.rs:51
+msgid "Show a summary of the pending changes and of the generated files"
+msgstr ""
+
+#: crates/ui-kit/src/pending_bar.rs:54
+msgid "Forget all pending changes"
+msgstr ""
+
+#: crates/ui-kit/src/pending_bar.rs:58 crates/ui-kit/src/pending_bar.rs:90
+msgid "Apply all pending changes with a single authentication"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:31
+msgid "Checking the changes"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:32
+msgid "Evaluating the new configuration"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:33
+#: crates/ui-kit/src/rebuild_dialog.rs:345
+msgid "Waiting for the GLF OS update to finish"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:34
+msgid "Writing the configuration files"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:35
+msgid "Preparing files"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:36
+msgid "Rebuilding the system, this may take a few minutes"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:37
+msgid "Running the requested actions"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:38
+msgid "Restoring the previous files"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:47
+msgid ""
+"A GLF OS update is running: the changes will be applied when it finishes."
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:50
+msgid ""
+"A GLF OS update started at the same time: your files are kept and the "
+"rebuild will be retried when it finishes."
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:56
+#, rust-format
+msgid "Update running since {time}."
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:98
+msgid "Applying Changes"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:121
+msgid "Waiting for authentication…"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:161
+msgid "Rebuild log"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:168
+msgid "Show the log"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:189
+msgid "_Reload Panels"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:190
+msgid "_Apply Again"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:191
+msgid "_Restart Now"
+msgstr ""
+
+#: crates/ui-kit/src/rebuild_dialog.rs:396
+msgid "_Later"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:41
+msgid "Added"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:42
+msgid "Modified"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:43
+msgid "Removed"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:44
+msgid "Migration"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:51
+msgid "No system rebuild is needed."
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:53
+msgid "The system will be rebuilt and the changes activated immediately."
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:56
+msgid ""
+"The system will be rebuilt; the changes take effect at the next restart."
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:73
+msgid "Pending Changes"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:105
+msgid "Generated Files"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:107
+msgid ""
+"Files of /etc/nixos that will be written. Lines starting with + are added, "
+"lines starting with - are removed."
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:111
+msgid "Reading the current files…"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:130
+msgid "No configuration file is modified."
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:140
+msgid "The current files could not be read."
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:172
+msgid "Write"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:173
+msgid "Delete"
+msgstr "Elimina"
+
+#: crates/ui-kit/src/summary.rs:174
+msgid "Edit region"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:175
+msgid "Add import"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:176
+msgid "Remove import"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:177
+msgid "Remove block"
+msgstr ""
+
+#: crates/ui-kit/src/summary.rs:198
+msgid "No change in content."
+msgstr ""
+
+#: crates/ui-kit/src/update_dialog.rs:21
+#, rust-format
+msgid ""
+"A GLF OS update has been running since {time}. You can prepare your changes; "
+"they can be applied when it finishes."
+msgstr ""
+
+#: crates/ui-kit/src/update_dialog.rs:25
+msgid ""
+"A GLF OS update is running. You can prepare your changes; they can be "
+"applied when it finishes."
+msgstr ""
+
+#: crates/ui-kit/src/update_dialog.rs:55
+msgid "Update in Progress"
+msgstr ""
+
+#: crates/ui-kit/src/update_dialog.rs:70
+msgid ""
+"A GLF OS update is running. Your changes can be applied when it finishes; "
+"your password will be asked at that moment."
+msgstr ""
+
+#: crates/ui-kit/src/update_dialog.rs:106
+msgid "Keep the changes pending and do not apply them now"
+msgstr ""
+
+#: crates/ui-kit/src/update_dialog.rs:111
+msgid "_Apply When Finished"
+msgstr ""
+
+#: crates/ui-kit/src/update_dialog.rs:147
+msgid "Waiting for the update to finish…"
+msgstr ""
+
+#: data/org.glfos.ControlCenter.desktop.in:3
+msgid "GLF OS Control Center"
+msgstr ""
+
+#: data/org.glfos.ControlCenter.desktop.in:4
+msgid "Settings"
+msgstr ""
+
+#: data/org.glfos.ControlCenter.desktop.in:5
+msgid "All the settings of GLF OS in one place"
+msgstr ""
+
+#: data/org.glfos.ControlCenter.desktop.in:10
+msgid "settings;preferences;configuration;glf;nixos;"
+msgstr ""
+
+#: data/org.glfos.ControlCenter.metainfo.xml.in:9
+msgid ""
+"The GLF OS Control Center gathers the settings of GLF OS in a single window: "
+"customization, users, firewall, network shares, disks and CPU scheduler."
+msgstr ""
+
+#: data/org.glfos.ControlCenter.metainfo.xml.in:10
+msgid ""
+"Changes are collected, shown in a summary, then applied together with a "
+"single system rebuild."
+msgstr ""
+
+#: data/org.glfos.ControlCenter.metainfo.xml.in:14
+msgid "GLF Team"
+msgstr "Team GLF"
+
+#: data/polkit/org.glfos.control-center.policy.in:18
+msgid "Apply system settings"
+msgstr ""
+
+#: data/polkit/org.glfos.control-center.policy.in:19
+msgid ""
+"Authentication is required to apply the changes made in the GLF OS Control "
+"Center"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/about/core/src/lib.rs
+msgid "about"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/about/core/src/lib.rs panels/customization/core/src/lib.rs
+msgid "channel"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/about/core/src/lib.rs
+msgid "computer name"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/about/core/src/lib.rs panels/customization/core/src/lib.rs
+msgid "desktop"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/about/core/src/lib.rs
+msgid "generation"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/about/core/src/lib.rs
+msgid "hostname"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/about/core/src/lib.rs
+msgid "information"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/about/core/src/lib.rs
+msgid "version"
+msgstr ""
+
+#: panels/about/ui/src/hostname/mod.rs:18
+#: panels/about/ui/src/hostname/mod.rs:25
+msgid "Computer name"
+msgstr ""
+
+#: panels/about/ui/src/hostname/mod.rs:20
+msgid ""
+"The name this computer has on the network. It is saved in customized.nix; "
+"configuration.nix is not changed."
+msgstr ""
+
+#: panels/about/ui/src/hostname/mod.rs:34
+msgid "The computer name cannot be changed"
+msgstr ""
+
+#: panels/about/ui/src/lib.rs:100
+msgid "The About settings cannot be read"
+msgstr ""
+
+#: panels/about/ui/src/system_info/mod.rs:21
+msgid "Version"
+msgstr ""
+
+#: panels/about/ui/src/system_info/mod.rs:22
+msgid "Build"
+msgstr ""
+
+#: panels/about/ui/src/system_info/mod.rs:23
+#: panels/customization/ui/src/channel/mod.rs:25
+msgid "Channel"
+msgstr "Canale"
+
+#: panels/about/ui/src/system_info/mod.rs:24
+msgid "Current generation"
+msgstr ""
+
+#: panels/about/ui/src/system_info/mod.rs:25
+#: panels/customization/ui/src/desktop/mod.rs:17
+msgid "Desktop"
+msgstr "Desktop"
+
+#: panels/about/ui/src/system_info/mod.rs:38
+msgid "System information"
+msgstr ""
+
+#: panels/about/ui/src/system_info/mod.rs:71
+msgid "Unknown"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/customization/core/src/lib.rs
+msgid "advanced"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/customization/core/src/lib.rs
+msgid "applications"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/customization/core/src/lib.rs
+msgid "customization"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/customization/core/src/lib.rs
+msgid "gnome"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/customization/core/src/lib.rs
+msgid "modules"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/customization/core/src/lib.rs
+msgid "plasma"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/customization/core/src/lib.rs
+msgid "profile"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/customization/core/src/lib.rs
+msgid "testing"
+msgstr ""
+
+#: panels/customization/ui/src/advanced/mod.rs:47
+#: panels/customization/ui/src/advanced/mod.rs:54
+msgid "Advanced mode"
+msgstr "Modalità avanzata"
+
+#: panels/customization/ui/src/advanced/mod.rs:49
+msgid ""
+"Settings for advanced users. They can change or disappear in a later version "
+"of GLF OS."
+msgstr ""
+"Impostazioni per utenti esperti. Possono cambiare o scomparire in una "
+"versione futura di GLF OS."
+
+#: panels/customization/ui/src/advanced/mod.rs:64
+msgid "Advanced options"
+msgstr "Opzioni avanzate"
+
+#: panels/customization/ui/src/advanced/mod.rs:65
+msgid "Changes apply to the next automatic update."
+msgstr "Le modifiche si applicano al prossimo aggiornamento automatico."
+
+#: panels/customization/ui/src/advanced/mod.rs:69
+msgid "Changes apply at the next startup."
+msgstr "Le modifiche si applicano al prossimo avvio."
+
+#: panels/customization/ui/src/advanced/mod.rs:111
+msgid "Enable advanced mode?"
+msgstr "Attivare la modalità avanzata?"
+
+#: panels/customization/ui/src/advanced/mod.rs:112
+msgid ""
+"Advanced options appear. Their settings only take effect after Apply. To "
+"undo, turn Advanced mode off and apply: the default values come back."
+msgstr ""
+
+#: panels/customization/ui/src/advanced/mod.rs:113
+msgid "Enable"
+msgstr "Attiva"
+
+#: panels/customization/ui/src/advanced/mod.rs:117
+msgid "Disable advanced mode?"
+msgstr "Disattivare la modalità avanzata?"
+
+#: panels/customization/ui/src/advanced/mod.rs:118
+msgid ""
+"After Apply, the advanced options return to their default values. Your "
+"choices are kept and come back if you enable advanced mode again."
+msgstr ""
+"Dopo Applica, le opzioni avanzate tornano ai valori predefiniti. Le tue "
+"scelte vengono conservate e ritornano se riattivi la modalità avanzata."
+
+#: panels/customization/ui/src/advanced/mod.rs:119
+msgid "Disable"
+msgstr "Disattiva"
+
+#: panels/customization/ui/src/advanced/mod.rs:123
+#: panels/disks/ui/src/format/mod.rs:190 panels/disks/ui/src/mounts/mod.rs:213
+#: panels/users/ui/src/home/mod.rs:38
+msgid "Cancel"
+msgstr "Annulla"
+
+#: panels/customization/ui/src/channel/mod.rs:16
+msgid "Stable (main)"
+msgstr ""
+
+#: panels/customization/ui/src/channel/mod.rs:17
+msgid "Testing"
+msgstr ""
+
+#: panels/customization/ui/src/channel/mod.rs:27
+msgid ""
+"The testing channel receives changes earlier and can be less stable. A "
+"change takes effect after a restart."
+msgstr ""
+
+#: panels/customization/ui/src/channel/mod.rs:31
+msgid "GLF OS channel"
+msgstr ""
+
+#: panels/customization/ui/src/channel/mod.rs:95
+msgid "The channel of this system is not main or testing"
+msgstr ""
+
+#: panels/customization/ui/src/desktop/mod.rs:19
+msgid ""
+"A new desktop cannot replace the one in use: it takes effect after a restart."
+msgstr ""
+
+#: panels/customization/ui/src/desktop/mod.rs:23
+msgid "Desktop environment"
+msgstr ""
+
+#: panels/customization/ui/src/health.rs:25
+msgid "Notes"
+msgstr ""
+
+#: panels/customization/ui/src/lib.rs:144
+msgid "The Customization settings cannot be read"
+msgstr ""
+
+#: panels/customization/ui/src/modules/mod.rs:54
+msgid "Applications"
+msgstr "Applicazioni"
+
+#: panels/customization/ui/src/modules/mod.rs:56
+msgid "Choose which groups of applications are installed."
+msgstr ""
+
+#: panels/customization/ui/src/modules/mod.rs:173
+#, rust-format
+msgid "{active} of {total} enabled"
+msgstr ""
+
+#: panels/customization/ui/src/modules/mod.rs:191
+#, rust-format
+msgid "{active} of {total} groups enabled"
+msgstr ""
+
+#: panels/customization/ui/src/profile/mod.rs:20
+msgid "Edition"
+msgstr "Edizione"
+
+#: panels/customization/ui/src/profile/mod.rs:22
+msgid ""
+"A profile is a set of applications. Choosing another one starts again from "
+"its presets."
+msgstr ""
+
+#: panels/customization/ui/src/profile/mod.rs:26
+msgid "Profile"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/demo/core/src/lib.rs
+msgid "demo"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/demo/core/src/lib.rs
+msgid "example"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/demo/core/src/lib.rs
+msgid "test"
+msgstr ""
+
+#: panels/demo/ui/src/message.rs:39
+msgid "Demo"
+msgstr ""
+
+#: panels/demo/ui/src/message.rs:41
+msgid "Example panel: writes /etc/glfos-demo.txt through the shared pipeline"
+msgstr ""
+
+#: panels/demo/ui/src/message.rs:45
+msgid "Write the demo file"
+msgstr ""
+
+#: panels/demo/ui/src/message.rs:47
+msgid "Message"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/disks/core/src/lib.rs
+msgid "disks"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/disks/core/src/lib.rs
+msgid "drive"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/disks/core/src/lib.rs
+msgid "format"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/disks/core/src/lib.rs panels/network-shares/core/src/lib.rs
+msgid "mount"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/disks/core/src/lib.rs
+msgid "partitions"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/disks/core/src/lib.rs
+msgid "storage"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/disks/core/src/lib.rs
+msgid "usb"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:24
+msgid "Format a disk"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:27
+msgid "Disk"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:29
+msgid "Label"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:32
+msgid "Owner"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:34
+msgid "Format…"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:39
+msgid "Erase the disk and create an ext4 partition"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:180
+msgid "Erase this disk?"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:183
+msgid "All data on this disk will be permanently lost. This cannot be undone."
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:191
+msgid "Erase and format"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:211
+msgid "The disk was formatted"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:214 panels/scheduler/ui/src/hub.rs:74
+msgid "Authorization was refused or cancelled"
+msgstr "Autorizzazione negata o annullata"
+
+#: panels/disks/ui/src/format/mod.rs:217
+msgid "The disk could not be formatted"
+msgstr ""
+
+#: panels/disks/ui/src/format/mod.rs:220
+msgid "The formatting did not complete"
+msgstr ""
+
+#: panels/disks/ui/src/inventory/mod.rs:20
+msgid "Disks"
+msgstr ""
+
+#: panels/disks/ui/src/inventory/mod.rs:21
+msgid "Disks and partitions detected on this computer"
+msgstr ""
+
+#: panels/disks/ui/src/inventory/mod.rs:44
+msgid "Unformatted"
+msgstr ""
+
+#: panels/disks/ui/src/inventory/mod.rs:72
+msgid "No partition"
+msgstr ""
+
+#: panels/disks/ui/src/missing/mod.rs:18
+msgid "Missing partitions"
+msgstr ""
+
+#: panels/disks/ui/src/missing/mod.rs:20
+msgid ""
+"These mounts are configured but their partition was not found. Disconnected "
+"drives are listed too."
+msgstr ""
+
+#: panels/disks/ui/src/missing/mod.rs:25
+msgid "Remove these mounts"
+msgstr ""
+
+#: panels/disks/ui/src/mounts/mod.rs:21
+msgid "Mounts"
+msgstr ""
+
+#: panels/disks/ui/src/mounts/mod.rs:23
+msgid ""
+"Partitions mounted at startup. Changes are applied with the other pending "
+"changes."
+msgstr ""
+
+#: panels/disks/ui/src/mounts/mod.rs:27
+msgid "Partition to mount"
+msgstr ""
+
+#: panels/disks/ui/src/mounts/mod.rs:30 panels/disks/ui/src/mounts/mod.rs:219
+msgid "Mount point"
+msgstr ""
+
+#: panels/disks/ui/src/mounts/mod.rs:33
+#: panels/firewall/ui/src/rules/edit.rs:139
+#: panels/users/ui/src/accounts/mod.rs:228
+msgid "Add"
+msgstr "Aggiungi"
+
+#: panels/disks/ui/src/mounts/mod.rs:38
+msgid "Add the mount"
+msgstr ""
+
+#: panels/disks/ui/src/mounts/mod.rs:170 panels/disks/ui/src/mounts/mod.rs:173
+msgid "Remove this mount"
+msgstr ""
+
+#: panels/disks/ui/src/mounts/mod.rs:192 panels/disks/ui/src/mounts/mod.rs:195
+#: panels/disks/ui/src/mounts/mod.rs:209
+msgid "Change the mount point"
+msgstr ""
+
+#: panels/disks/ui/src/mounts/mod.rs:213
+#: panels/firewall/ui/src/rules/edit.rs:137
+#: panels/network-shares/ui/src/local/edit.rs:183
+#: panels/network-shares/ui/src/remote/edit.rs:145
+msgid "Save"
+msgstr "Salva"
+
+#. Panel descriptor (title or search keyword)
+#: panels/firewall/core/src/lib.rs
+msgid "firewall"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/firewall/core/src/lib.rs
+msgid "network"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/firewall/core/src/lib.rs
+msgid "ports"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/firewall/core/src/lib.rs
+msgid "rules"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/firewall/core/src/lib.rs
+msgid "security"
+msgstr ""
+
+#: panels/firewall/ui/src/interfaces/mod.rs:29
+msgid "Docker"
+msgstr ""
+
+#: panels/firewall/ui/src/interfaces/mod.rs:30
+msgid "Libvirt / QEMU"
+msgstr ""
+
+#: panels/firewall/ui/src/interfaces/mod.rs:31
+msgid "Network bridge"
+msgstr ""
+
+#: panels/firewall/ui/src/interfaces/mod.rs:39
+msgid "Trusted interfaces"
+msgstr "Interfacce attendibili"
+
+#: panels/firewall/ui/src/interfaces/mod.rs:40
+msgid "Traffic from these interfaces is never filtered"
+msgstr ""
+
+#: panels/firewall/ui/src/interfaces/mod.rs:43
+msgid "Add an interface"
+msgstr ""
+
+#: panels/firewall/ui/src/interfaces/mod.rs:81
+msgid "Suggestions"
+msgstr ""
+
+#: panels/firewall/ui/src/interfaces/mod.rs:144
+msgid "Remove the interface"
+msgstr ""
+
+#: panels/firewall/ui/src/interfaces/mod.rs:173
+msgid "No trusted interface"
+msgstr ""
+
+#: panels/firewall/ui/src/presets/mod.rs:21
+msgid "Common services"
+msgstr ""
+
+#: panels/firewall/ui/src/presets/mod.rs:22
+#: panels/scheduler/ui/src/labels.rs:35
+msgid "Gaming"
+msgstr "Gioco"
+
+#: panels/firewall/ui/src/presets/mod.rs:23
+msgid "Connectivity"
+msgstr ""
+
+#: panels/firewall/ui/src/presets/mod.rs:37
+msgid "Add from presets"
+msgstr ""
+
+#: panels/firewall/ui/src/presets/mod.rs:38
+msgid "SSH, web, Steam, KDE Connect, Samba and more"
+msgstr ""
+
+#: panels/firewall/ui/src/presets/mod.rs:57
+msgid "Add selection"
+msgstr "Aggiungi selezione"
+
+#: panels/firewall/ui/src/presets/mod.rs:93
+msgid "The selected presets are already present"
+msgstr ""
+
+#: panels/firewall/ui/src/presets/mod.rs:95
+msgid "Rules added"
+msgstr ""
+
+#: panels/firewall/ui/src/presets/mod.rs:99
+msgid "Presets"
+msgstr "Modelli"
+
+#: panels/firewall/ui/src/presets/mod.rs:112
+msgid "already open"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/edit.rs:111
+msgid "Name"
+msgstr "Nome"
+
+#: panels/firewall/ui/src/rules/edit.rs:113
+msgid "Protocol"
+msgstr "Protocollo"
+
+#: panels/firewall/ui/src/rules/edit.rs:117
+msgid "Ports"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/edit.rs:119
+msgid "Single port"
+msgstr "Porta singola"
+
+#: panels/firewall/ui/src/rules/edit.rs:120
+msgid "Range"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/edit.rs:121
+msgid "Several ports"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/edit.rs:124
+msgid "Port"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/edit.rs:125
+msgid "From"
+msgstr "Da"
+
+#: panels/firewall/ui/src/rules/edit.rs:126
+msgid "To"
+msgstr "A"
+
+#: panels/firewall/ui/src/rules/edit.rs:128
+msgid "Ports, separated by commas"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/edit.rs:264
+msgid "Edit rule"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/edit.rs:266
+#: panels/firewall/ui/src/rules/mod.rs:51
+#: panels/firewall/ui/src/rules/mod.rs:53
+msgid "Add a rule"
+msgstr "Aggiungere una regola"
+
+#: panels/firewall/ui/src/rules/mod.rs:38
+msgid "Enable NixOS firewall protection"
+msgstr "Attivare la protezione firewall di NixOS"
+
+#: panels/firewall/ui/src/rules/mod.rs:39
+msgid "When off, no incoming connection is filtered"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/mod.rs:44
+msgid "Rules"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/mod.rs:45
+msgid "Ports opened to incoming connections"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/mod.rs:114
+#: panels/firewall/ui/src/rules/mod.rs:117
+msgid "Enable the rule"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/mod.rs:139
+#: panels/firewall/ui/src/rules/mod.rs:142
+msgid "Delete the rule"
+msgstr ""
+
+#: panels/firewall/ui/src/rules/mod.rs:182
+msgid "No firewall rule configured"
+msgstr "Nessuna regola firewall configurata"
+
+#. Panel descriptor (title or search keyword)
+#: panels/network-shares/core/src/lib.rs
+msgid "cifs"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/network-shares/core/src/lib.rs
+msgid "nas"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/network-shares/core/src/lib.rs
+msgid "network-shares"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/network-shares/core/src/lib.rs
+msgid "samba"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/network-shares/core/src/lib.rs
+msgid "share"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/network-shares/core/src/lib.rs
+msgid "smb"
+msgstr ""
+
+#: panels/network-shares/ui/src/bookmarks/mod.rs:14
+msgid "Bookmarks"
+msgstr ""
+
+#: panels/network-shares/ui/src/bookmarks/mod.rs:18
+msgid "File manager bookmarks"
+msgstr ""
+
+#: panels/network-shares/ui/src/bookmarks/mod.rs:20
+msgid ""
+"Each remote share gets a bookmark in your file manager once the changes are "
+"applied; the option \"Show on desktop\" also adds a shortcut"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:21
+msgid "Credentials files"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:23
+msgid ""
+"Stored in /etc/samba/credentials, readable by root only. Created "
+"immediately, after authentication"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:26
+msgid "Create a credentials file"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:46
+msgid "File name"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:47
+msgid "User name"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:49
+msgid "Domain (optional)"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:52
+#: panels/network-shares/ui/src/local/edit.rs:168
+#: panels/users/ui/src/accounts/mod.rs:217
+msgid "Password"
+msgstr "Password"
+
+#: panels/network-shares/ui/src/credentials/mod.rs:55
+msgid "Create"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:120
+msgid "The credentials file has been created"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:127
+msgid "Authentication cancelled"
+msgstr ""
+
+#: panels/network-shares/ui/src/credentials/mod.rs:136
+#: panels/network-shares/ui/src/remote/edit.rs:130
+msgid "Credentials file"
+msgstr ""
+
+#: panels/network-shares/ui/src/discovery/mod.rs:13
+msgid "Network discovery"
+msgstr ""
+
+#: panels/network-shares/ui/src/discovery/mod.rs:17
+msgid "Find a server"
+msgstr ""
+
+#: panels/network-shares/ui/src/discovery/mod.rs:19
+msgid ""
+"When adding a remote share, use the network button next to the address to "
+"list the servers and their shares"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:130
+msgid "Allowed users"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:132
+msgid "Each user needs a Samba password, set with the account's own settings"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:139
+#: panels/network-shares/ui/src/local/edit.rs:161
+#: panels/network-shares/ui/src/local/mod.rs:48
+msgid "Dedicated account"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:141
+msgid ""
+"A system account without login is created for this share. Leave the password "
+"empty to keep the current one"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:153
+msgid "Share name"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:154
+msgid "Folder"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:155
+msgid "Comment"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:157
+msgid "Who can connect"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:159
+#: panels/network-shares/ui/src/local/mod.rs:46
+msgid "Guest access"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:160
+#: panels/network-shares/ui/src/local/mod.rs:47
+msgid "Selected users"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:166
+#: panels/users/ui/src/accounts/mod.rs:202
+msgid "Account name"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:171
+#: panels/users/ui/src/accounts/mod.rs:220
+msgid "Confirm the password"
+msgstr "Conferma la password"
+
+#: panels/network-shares/ui/src/local/edit.rs:175
+msgid "Read only"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:179
+msgid "Files are accessed as (Unix account)"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:202
+msgid "Rights"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:284
+msgid "Edit the shared folder"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/edit.rs:286
+#: panels/network-shares/ui/src/local/mod.rs:27
+msgid "Share a folder"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/mod.rs:24
+msgid "Shared folders"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/mod.rs:25
+msgid "Folders of this computer shared on the network"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/mod.rs:56
+msgid "Stop sharing"
+msgstr ""
+
+#: panels/network-shares/ui/src/local/mod.rs:113
+msgid "No shared folder"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:37
+msgid "Default"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:115
+msgid "None"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:127
+msgid "Bookmark name"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:128
+msgid "Mount path"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:129
+msgid "Remote address (//server/share)"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:131
+msgid "Owner of the files"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:132
+msgid "Group of the files"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:134
+msgid "Mount"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:135
+msgid "At boot"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:135
+msgid "On access"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:137
+msgid "Idle timeout (seconds)"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:138
+msgid "Device timeout"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:139
+msgid "Mount timeout"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:141
+msgid "Show on desktop"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:176
+#: panels/network-shares/ui/src/remote/edit.rs:179
+#: panels/network-shares/ui/src/shared/mod.rs:33
+msgid "Browse the network"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:202
+msgid "Access"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:208
+msgid "Options"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:258
+msgid "Edit the remote share"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/edit.rs:260
+#: panels/network-shares/ui/src/remote/mod.rs:27
+msgid "Add a remote share"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/mod.rs:24
+msgid "Remote shares"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/mod.rs:25
+msgid "Folders of other computers, mounted on this one"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/mod.rs:46
+msgid "Mounted at boot"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/mod.rs:47
+msgid "Mounted on access"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/mod.rs:61
+msgid "Delete the share"
+msgstr ""
+
+#: panels/network-shares/ui/src/remote/mod.rs:118
+msgid "No remote share"
+msgstr ""
+
+#: panels/network-shares/ui/src/requirements/mod.rs:20
+msgid "Requirements and warnings"
+msgstr ""
+
+#: panels/network-shares/ui/src/shared/mod.rs:18
+msgid "Access denied: enter a user name and a password"
+msgstr ""
+
+#: panels/network-shares/ui/src/shared/mod.rs:19
+msgid "The server cannot be reached"
+msgstr ""
+
+#: panels/network-shares/ui/src/shared/mod.rs:20
+msgid "The server did not answer in time"
+msgstr ""
+
+#: panels/network-shares/ui/src/shared/mod.rs:38
+msgid "Servers"
+msgstr ""
+
+#: panels/network-shares/ui/src/shared/mod.rs:41
+msgid "Shares"
+msgstr ""
+
+#: panels/network-shares/ui/src/shared/mod.rs:45
+msgid "User name (optional)"
+msgstr ""
+
+#: panels/network-shares/ui/src/shared/mod.rs:48
+msgid "Password (optional)"
+msgstr ""
+
+#: panels/network-shares/ui/src/shared/mod.rs:108
+msgid "No share found on this server"
+msgstr ""
+
+#: panels/network-shares/ui/src/shared/mod.rs:142
+msgid "No server found. Is the network reachable?"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/scheduler/core/src/lib.rs
+msgid "cpu"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/scheduler/core/src/lib.rs
+msgid "gaming"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/scheduler/core/src/lib.rs
+msgid "latency"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/scheduler/core/src/lib.rs
+msgid "processor"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/scheduler/core/src/lib.rs
+msgid "sched-ext"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/scheduler/core/src/lib.rs
+msgid "scheduler"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/scheduler/core/src/lib.rs
+msgid "scx"
+msgstr ""
+
+#: panels/scheduler/ui/src/boot/mod.rs:18
+msgid "Turn back on at startup"
+msgstr "Riattiva all'avvio"
+
+#: panels/scheduler/ui/src/boot/mod.rs:19
+#: panels/scheduler/ui/src/boot/mod.rs:74
+msgid "Keeps this choice after a restart"
+msgstr "Mantiene questa scelta dopo un riavvio"
+
+#: panels/scheduler/ui/src/boot/mod.rs:70
+msgid "Another startup configuration exists; saving a choice replaces it"
+msgstr ""
+
+#: panels/scheduler/ui/src/hub.rs:77
+msgid "Couldn't apply the change:"
+msgstr "Impossibile applicare la modifica:"
+
+#: panels/scheduler/ui/src/hub.rs:99 panels/scheduler/ui/src/hub.rs:119
+msgid "The change did not complete"
+msgstr ""
+
+#: panels/scheduler/ui/src/labels.rs:22
+msgid "Recommended for gaming: keeps games smooth under load"
+msgstr "Consigliato per il gioco: mantiene i giochi fluidi anche sotto carico"
+
+#: panels/scheduler/ui/src/labels.rs:23
+msgid "Favors interactive apps, great for everyday desktop use"
+msgstr "Favorisce le app interattive, ideale per l'uso quotidiano del desktop"
+
+#: panels/scheduler/ui/src/labels.rs:24
+msgid "Lightweight and general purpose"
+msgstr "Leggero e versatile"
+
+#: panels/scheduler/ui/src/labels.rs:25
+msgid "Balanced, suits most computers"
+msgstr "Bilanciato, adatto alla maggior parte dei computer"
+
+#: panels/scheduler/ui/src/labels.rs:26
+msgid "Shares the processor fairly, with steady latency"
+msgstr "Divide il processore in modo equo, con una latenza costante"
+
+#: panels/scheduler/ui/src/labels.rs:27
+msgid "Built for processors with many cores"
+msgstr "Pensato per processori con molti core"
+
+#: panels/scheduler/ui/src/labels.rs:34
+msgid "Auto"
+msgstr "Auto"
+
+#: panels/scheduler/ui/src/labels.rs:36
+msgid "Power saving"
+msgstr "Risparmio energetico"
+
+#: panels/scheduler/ui/src/labels.rs:37
+msgid "Low latency"
+msgstr "Bassa latenza"
+
+#: panels/scheduler/ui/src/labels.rs:38
+msgid "Server"
+msgstr "Server"
+
+#: panels/scheduler/ui/src/labels.rs:44
+msgid "Scheduler defaults"
+msgstr "Impostazioni predefinite dello scheduler"
+
+#: panels/scheduler/ui/src/labels.rs:45
+msgid "Priority to the game in the foreground"
+msgstr "Priorità al gioco in primo piano"
+
+#: panels/scheduler/ui/src/labels.rs:46
+msgid "Laptops, less heat"
+msgstr "Portatili, meno calore"
+
+#: panels/scheduler/ui/src/labels.rs:47
+msgid "Audio, streaming, responsiveness"
+msgstr "Audio, streaming, reattività"
+
+#: panels/scheduler/ui/src/labels.rs:69
+msgid "GLF-scx needs a Linux kernel with sched-ext (6.12 or newer)."
+msgstr "GLF-scx richiede un kernel Linux con sched-ext (6.12 o successivo)."
+
+#: panels/scheduler/ui/src/labels.rs:72
+msgid "The scx_loader service isn't available"
+msgstr "Il servizio scx_loader non è disponibile"
+
+#: panels/scheduler/ui/src/labels.rs:75
+msgid "Turn on GLF-scx in your GLF-OS configuration, then rebuild."
+msgstr ""
+"Attiva GLF-scx nella configurazione di GLF-OS, poi ricostruisci il sistema."
+
+#: panels/scheduler/ui/src/labels.rs:77
+msgid "The scheduler settings cannot be read"
+msgstr ""
+
+#: panels/scheduler/ui/src/labels.rs:78
+msgid "The Processor panel cannot be loaded"
+msgstr ""
+
+#: panels/scheduler/ui/src/live/mod.rs:27
+msgid "Turn on the optimized scheduler"
+msgstr "Attiva lo scheduler ottimizzato"
+
+#: panels/scheduler/ui/src/live/mod.rs:28
+msgid "Spreads the processor's work better"
+msgstr "Distribuisce meglio il lavoro del processore"
+
+#: panels/scheduler/ui/src/live/mod.rs:53
+msgid "Mode"
+msgstr "Modalità"
+
+#: panels/scheduler/ui/src/live/mod.rs:61
+msgid "Scheduler"
+msgstr "Scheduler"
+
+#: panels/scheduler/ui/src/live/mod.rs:66
+msgid "Advanced"
+msgstr "Avanzate"
+
+#: panels/scheduler/ui/src/live/mod.rs:189
+msgid "Active"
+msgstr "Attivo"
+
+#: panels/scheduler/ui/src/live/mod.rs:191
+msgid "Inactive"
+msgstr "Inattivo"
+
+#: panels/scheduler/ui/src/live/mod.rs:203
+msgid "Unknown scheduler"
+msgstr "Scheduler sconosciuto"
+
+#: panels/scheduler/ui/src/live/mod.rs:205
+msgid "Optimized scheduler on"
+msgstr "Scheduler ottimizzato attivo"
+
+#: panels/scheduler/ui/src/live/mod.rs:207
+msgid "Starting the optimized scheduler…"
+msgstr "Avvio dello scheduler ottimizzato…"
+
+#. TRANSLATORS: keep {scheduler} and {mode}, e.g. "LAVD · Gaming mode".
+#: panels/scheduler/ui/src/live/mod.rs:211
+#, rust-format
+msgid "{scheduler} · {mode} mode"
+msgstr "{scheduler} · modalità {mode}"
+
+#: panels/scheduler/ui/src/live/mod.rs:217
+msgid "Optimized scheduler off"
+msgstr "Scheduler ottimizzato disattivato"
+
+#: panels/scheduler/ui/src/live/mod.rs:219
+msgid "The kernel's standard scheduler is in use"
+msgstr "È in uso lo scheduler standard del kernel"
+
+#: panels/scheduler/ui/src/live/mod.rs:238
+msgid "This scheduler has no settings for this mode"
+msgstr "Questo scheduler non ha impostazioni per questa modalità"
+
+#. Panel descriptor (title or search keyword)
+#: panels/users/core/src/lib.rs
+msgid "account"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/users/core/src/lib.rs
+msgid "accounts"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/users/core/src/lib.rs
+msgid "administrator"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/users/core/src/lib.rs
+msgid "groups"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/users/core/src/lib.rs
+msgid "home folder"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/users/core/src/lib.rs
+msgid "password"
+msgstr ""
+
+#. Panel descriptor (title or search keyword)
+#: panels/users/core/src/lib.rs
+msgid "users"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:27
+msgid "Accounts"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:29
+msgid ""
+"Accounts created here can be deleted. The account you are using and the "
+"accounts of the system configuration keep their place; only their groups can "
+"be completed."
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:33
+#: panels/users/ui/src/accounts/mod.rs:197
+msgid "Add an account"
+msgstr "Aggiungi un account"
+
+#: panels/users/ui/src/accounts/mod.rs:80
+msgid "Created here"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:81
+msgid "System configuration"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:82
+msgid "Locked: outside the configuration"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:83
+msgid "To be created"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:84
+msgid "To be deleted"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:137
+#: panels/users/ui/src/accounts/mod.rs:213
+msgid "Administrator"
+msgstr "Amministratore"
+
+#: panels/users/ui/src/accounts/mod.rs:155
+msgid "Delete this account"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:156
+msgid "Cancel the creation"
+msgstr "Annulla la creazione"
+
+#: panels/users/ui/src/accounts/mod.rs:157
+msgid "Keep this account"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:210
+msgid "Full name (optional)"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:214
+msgid "Can change the system settings"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:283
+msgid "The two passwords are different"
+msgstr ""
+
+#: panels/users/ui/src/accounts/mod.rs:329
+msgid "The full name contains a forbidden character"
+msgstr ""
+
+#: panels/users/ui/src/groups/mod.rs:52
+msgid "This group cannot be changed"
+msgstr ""
+
+#: panels/users/ui/src/home/mod.rs:30
+msgid "Delete this account?"
+msgstr ""
+
+#: panels/users/ui/src/home/mod.rs:32
+msgid ""
+"The account is deleted when the changes are applied. Choose what happens to "
+"its personal folder."
+msgstr ""
+
+#: panels/users/ui/src/home/mod.rs:39
+msgid "Delete, keep the folder"
+msgstr ""
+
+#: panels/users/ui/src/home/mod.rs:40
+msgid "Delete with the folder"
+msgstr ""
+
+#: panels/users/ui/src/home/mod.rs:55
+msgid "The folder is kept: the account is removed at the next restart"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.about.desktop:3
+msgid "About"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.about.desktop:4
+msgid "Computer name and information about GLF OS"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.about.desktop:10
+msgid ""
+"about;computer name;hostname;version;generation;channel;desktop;information;"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.customization.desktop:3
+msgid "Customization"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.customization.desktop:4
+msgid "Change the Customization settings of GLF OS"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.customization.desktop:10
+msgid "customization;profile;modules;applications;desktop;gnome;plasma;channel;testing;advanced;"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.demo.desktop:4
+msgid "Settings of GLF OS"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.demo.desktop:10
+msgid "demo;example;test;"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.disks.desktop:4
+msgid "Change the Disks settings of GLF OS"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.disks.desktop:10
+msgid "disks;partitions;mount;format;storage;drive;usb;"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.firewall.desktop:3
+msgid "Firewall"
+msgstr "Firewall"
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.firewall.desktop:4
+msgid "Change the Firewall settings of GLF OS"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.firewall.desktop:10
+msgid "firewall;ports;network;security;rules;"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.network-shares.desktop:3
+msgid "Network Shares"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.network-shares.desktop:4
+msgid "Change the Network Shares settings of GLF OS"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.network-shares.desktop:10
+msgid "network-shares;samba;smb;cifs;share;mount;nas;"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.scheduler.desktop:3
+msgid "Processor"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.scheduler.desktop:4
+msgid "Choose the processor scheduler of GLF OS"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.scheduler.desktop:10
+msgid "processor;scheduler;cpu;sched-ext;scx;gaming;latency;"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.users.desktop:3
+msgid "Users"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.users.desktop:4
+msgid "Create and delete user accounts and choose their groups"
+msgstr ""
+
+#: target/xtask/i18n/desktop/org.glfos.ControlCenter.users.desktop:10
+msgid "users;accounts;account;password;groups;administrator;home folder;"
+msgstr ""

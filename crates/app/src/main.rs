@@ -11,6 +11,7 @@ mod apply;
 mod cli;
 mod compose;
 mod demo;
+mod domain_messages;
 mod last_apply;
 mod preflight;
 mod sidebar;
