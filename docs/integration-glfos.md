@@ -235,17 +235,6 @@ fait ici, COMMON §4) :
 
 ## 10. Questions ouvertes qui touchent l'intégration (décisions de l'utilisateur)
 
-- **TODO Q4** (spec §4.6) : l'index `customConfig/GLF-Apps/default.nix` généré par
-  le helper ne liste que les modules qui **existent** après le plan ; la spec dit
-  « tous les panneaux compilés, éventuellement vides ». Comportement actuel gardé
-  en attendant : rien à changer dans glf-os, mais la spec et le code divergent.
-- **TODO Q5** (spec §8.7) : la MSRV 1.92 n'est pas vérifiée en CI (la chaîne Rust
-  vient de nixpkgs, 1.99) ; ajouter `rust-overlay` au flake pour un job MSRV, ou
-  seulement déclarer `rust-version`. Sans effet sur glf-os tant que le paquet est
-  construit avec le Rust de nixpkgs.
-- **TODO Q7** : un mot de passe Samba en clair est stocké dans
-  `/var/lib/nix-samba/pending-passwords/<compte>` (0600 dans 0700) quand le
-  compte n'existe pas encore (BUG-TEST-12-003). Option recommandée par l'équipe :
-  refuser tant que le compte n'existe pas. À trancher **avant** de livrer le
-  panneau Partages réseau à tous les utilisateurs.
+Q4, Q5 et Q7 sont tranchées (spec §4.6 et §8.7, README du panneau Partages réseau). Reste :
+
 - Spec §11.5 : renommer ou non `/var/lib/glf-scx/config.toml` (section 5).

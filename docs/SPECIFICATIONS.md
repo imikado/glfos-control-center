@@ -429,7 +429,7 @@ Au chargement, le panneau calcule l'empreinte du `.nix` présent et la compare �
 
 **Décision (équipe)** : **`customConfig/default.nix` importe `./GLF-Apps`**, sur une seule ligne. `customized.nix` n'est pas modifié.
 
-- **Un seul import pour toutes les applications** : `GLF-Apps/default.nix` (généré) liste les modules de chaque application. Ajouter un panneau plus tard ne demande pas de retoucher `customConfig/default.nix`.
+- **Un seul import pour toutes les applications** : `GLF-Apps/default.nix` (généré) liste les modules qui existent après le plan d'application (un panneau sans fichier généré n'y figure pas ; un panneau ajouté plus tard y apparaît dès son premier fichier). Ajouter un panneau plus tard ne demande pas de retoucher `customConfig/default.nix`.
 - **Visible pour l'utilisateur** : en ouvrant son `default.nix`, il voit d'où viennent les réglages des applications GLF.
 - **Ligne repérable** : elle est ajoutée avec un commentaire qui l'identifie, ce qui permet de la retrouver de façon fiable.
 - **Vérification à chaque ouverture** : comme `default.nix` appartient à l'utilisateur, la ligne peut disparaître. Le Control Center vérifie sa présence à chaque lancement (contrôle global du socle, hors panneaux : `core::usecase::check_wiring`), et à chaque application. Si elle manque, il la signale et la remet dans le même plan d'application, avec l'accord de l'utilisateur. Insertion idempotente : elle n'est jamais ajoutée deux fois.

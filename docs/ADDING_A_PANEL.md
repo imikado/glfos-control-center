@@ -270,10 +270,8 @@ Et à la relecture :
 - [ ] données factices variées, captures prises avec `--demo` ;
 - [ ] pas de secret dans les journaux ni dans `Debug`.
 
-## Points ouverts (décisions de l'utilisateur)
+## Index des modules
 
-- **TODO Q4** : `customConfig/GLF-Apps/default.nix` (index des modules) ne liste
-  aujourd'hui que les modules qui **existent** après le plan ; la spec (§4.6) dit
-  « tous les panneaux compilés, éventuellement vides ». Cela ne change rien pour
-  l'ajout d'un panneau (aucune action à faire dans les deux cas), mais ce guide
-  suivra la décision.
+`customConfig/GLF-Apps/default.nix` (index généré) ne liste que les modules qui
+existent après le plan d'application (spec §4.6). Rien à faire pour ajouter un
+panneau : l'index le reprend dès que son premier fichier est écrit.
