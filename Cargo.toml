@@ -39,9 +39,9 @@ default-members = ["crates/app", "crates/helper"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-# MSRV : le maximum exigé par les dépendances (gtk4-rs 0.11, glib 0.22 : 1.92).
+# MSRV : le maximum exigé par les dépendances (gtk4-rs 0.11, glib 0.22 : 1.92; alignée sur le Rust du nixpkgs de GLF OS).
 # La chaîne réelle est celle de nixpkgs 26.11 (1.99), spec §8.7.
-rust-version = "1.92"
+rust-version = "1.99"
 license = "GPL-3.0-or-later"
 authors = ["GLF OS Team"]
 repository = "https://framagit.org/gaming-linux-fr/glf-os/glfos-control-center"

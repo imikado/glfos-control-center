@@ -1081,7 +1081,7 @@ Pour nix-firewall-mngt et nix-disk, peu ou pas testés, on écrit d'abord des te
 
 | Élément | Version / exigence | Remarque |
 |---|---|---|
-| Rust | édition 2021, version de nixpkgs stable de GLF OS ; MSRV déclarée dans `Cargo.toml` (`rust-version`) et vérifiée en CI | Pas de `rust-toolchain` séparé : la chaîne vient de nixpkgs, comme pour le paquet |
+| Rust | édition 2021, version de nixpkgs stable de GLF OS ; MSRV (`rust-version` de `Cargo.toml`, 1.99) = version du Rust du nixpkgs de GLF OS, sans vérification séparée | Pas de `rust-toolchain` séparé : la chaîne vient de nixpkgs, comme pour le paquet |
 | GTK | ≥ 4.14 (gtk4-rs 0.11, feature `v4_14`) | Déjà exigé par glf-scx |
 | Libadwaita | ≥ 1.6 (libadwaita-rs 0.9, feature `v1_6`) | `AdwSpinner`, `AdwDialog`, `AdwNavigationSplitView` |
 | Nix | `nix-instantiate`, `nix eval` (flakes activés, déjà le cas dans `configuration.nix`) | Pré-évaluation, migration, validation |
