@@ -179,6 +179,8 @@ self_test() {
     )
     # Mot interdit par empreinte, fourni par la variable facultative.
     bad+=('description = "machine Secret-Host-Xyz";')
+    # Nom d'utilisateur réel du système d'origine (empreinte intégrée), reconstitué sans le littéral.
+    bad+=("users.users.$(printf '%s%s' mi ka) = {")
     local secret_sum
     secret_sum="$(printf '%s' 'secret-host-xyz' | sha256sum | cut -d' ' -f1)"
     export GLFOS_CC_FORBIDDEN_SHA256="15:$secret_sum ${GLFOS_CC_FORBIDDEN_SHA256:-}"
