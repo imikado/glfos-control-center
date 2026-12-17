@@ -10,6 +10,7 @@ mod discovery;
 mod forms;
 mod local;
 mod remote;
+mod requirements;
 mod shared;
 
 use std::cell::RefCell;
