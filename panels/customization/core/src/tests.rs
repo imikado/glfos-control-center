@@ -437,3 +437,25 @@ fn another_panel_can_edit_the_state_file_in_the_same_plan() {
     assert!(state.contains("\"hostname\" = \"salon\";"), "{state}");
     assert!(state.contains("\"gaming.enable\" = true;"), "{state}");
 }
+
+/// BUG-QA-01-005 : la fenêtre affiche `health()` ; chaque message doit y être
+/// une seule fois (le panneau n'a pas de groupe « Notes » propre).
+#[test]
+fn an_unreadable_customized_file_is_reported_once() {
+    let backend = loaded_from(&Files {
+        customized: Some("this is { not nix"),
+        ..Files::default()
+    });
+    let health = backend.health();
+    let count = health
+        .iter()
+        .filter(|i| i.message.contains("customized.nix is not understood"))
+        .count();
+    assert_eq!(count, 1, "{health:?}");
+    for (n, issue) in health.iter().enumerate() {
+        assert!(
+            !health[n + 1..].contains(issue),
+            "message répété : {issue:?}"
+        );
+    }
+}
