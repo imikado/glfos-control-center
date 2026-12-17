@@ -15,7 +15,7 @@ tools/legacy-harness/run.sh nix-firewall-mngt nix-disk
 
 ## Principe
 
-- Le code d'origine (`/home/mika/code/github/glf/apps/<application>`, ou
+- Le code d'origine (`~/code/github/glf/apps/<application>`, ou
   `GLF_LEGACY_APPS`) n'est **jamais modifié ni compilé dans son dossier**, et
   jamais commité ici. `run.sh` en recopie les modules utiles dans
   `/tmp/claude-1000/glfos-cc/test-00/legacy/<application>/` (ou

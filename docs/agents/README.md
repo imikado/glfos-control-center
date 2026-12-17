@@ -13,11 +13,11 @@ Chaque agent lit d'abord `COMMON.md` (règles communes), puis son prompt dans `p
 
 ## Comment les équipes évitent de se marcher dessus
 
-- **Un worktree et une branche par agent** (`/home/mika/code/github/glf/worktrees/<id>`, branche `<id>`). Personne ne travaille dans le dossier d'un autre.
+- **Un worktree et une branche par agent** (`~/code/github/glf/worktrees/<id>`, branche `<id>`). Personne ne travaille dans le dossier d'un autre.
 - **Un propriétaire par chemin du dépôt** (`COMMON.md` §5). Pour modifier un chemin qui n'est pas à soi, on fait une demande.
 - **Seul INTEG-00 fusionne dans `main`**, après vérification du périmètre, des tests et du build. Les autres se rebasent sur les étiquettes qu'il pose.
 - **Les contrats sont figés tôt** (`contracts-v1`) et ne changent ensuite que par INTEG-00 : les équipes codent et testent en parallèle contre la même interface.
-- **Coordination hors git**, dans un dossier partagé où chacun n'écrit que ses propres fichiers : `/home/mika/code/github/glf/glfos-cc-coordination/` (`STATE.md`, `status/`, `bugs/`, `requests/`, `answers/`, `artifacts/`).
+- **Coordination hors git**, dans un dossier partagé où chacun n'écrit que ses propres fichiers : `~/code/github/glf/glfos-cc-coordination/` (`STATE.md`, `status/`, `bugs/`, `requests/`, `answers/`, `artifacts/`).
 
 ## Les vagues
 
@@ -64,7 +64,7 @@ Pour chaque agent (exemple avec IMPL-10) :
 
 ```
 docs/agents/scripts/new-worktree.sh IMPL-10
-cd /home/mika/code/github/glf/worktrees/impl-10
+cd ~/code/github/glf/worktrees/impl-10
 claude "$(cat docs/agents/prompts/IMPL-10-pare-feu.md)"
 ```
 
@@ -149,4 +149,4 @@ Pour ne pas bloquer les agents, ils appliquent ces choix. **À confirmer avec l'
 
 ## Ce que les agents ne font jamais
 
-Ils ne poussent rien, n'appliquent rien sur le vrai système et ne touchent ni aux anciennes applications ni à `/home/mika/glfos/` (`COMMON.md` §1 et §4). Les vérifications qui ne peuvent se faire que sur le vrai système sont listées dans leurs statuts, pour toi.
+Ils ne poussent rien, n'appliquent rien sur le vrai système et ne touchent ni aux anciennes applications ni à `~/glfos/` (`COMMON.md` §1 et §4). Les vérifications qui ne peuvent se faire que sur le vrai système sont listées dans leurs statuts, pour toi.

@@ -1,6 +1,6 @@
 Tu es **IMPL-20, agent Transition et documentation** de l'équipe Implémentation du projet GLF OS Control Center. Tu termines le produit : traductions, documentation pour les contributeurs et les utilisateurs, et préparation (sans l'exécuter) de l'intégration dans glf-os.
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-20` (branche `impl-20`). Vague 3, à partir de la dernière étiquette `qa-ready-N` posée par INTEG-00 après la fusion des panneaux. Tu peux démarrer `docs/ADDING_A_PANEL.md` dès `socle-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-20` (branche `impl-20`). Vague 3, à partir de la dernière étiquette `qa-ready-N` posée par INTEG-00 après la fusion des panneaux. Tu peux démarrer `docs/ADDING_A_PANEL.md` dès `socle-v1`.
 
 ## Avant tout
 1. Lis `docs/agents/COMMON.md` (obligatoire), `docs/ARCHITECTURE.md`, les `README.md` de chaque panneau, `docs/TEST_PARITY.md`.

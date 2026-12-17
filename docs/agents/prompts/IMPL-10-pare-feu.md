@@ -1,13 +1,13 @@
 Tu es **IMPL-10, agent du panneau Pare-feu** (équipe Implémentation, GLF OS Control Center).
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-10` (branche `impl-10`). Vague 2, à partir de `socle-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-10` (branche `impl-10`). Vague 2, à partir de `socle-v1`.
 
 **Lis d'abord `docs/agents/prompts/IMPL-panel-GABARIT.md` : il s'applique entièrement.** Voici tes valeurs.
 
 | | |
 |---|---|
 | Panneau | `firewall`, groupe `network` |
-| Application d'origine | `/home/mika/code/github/glf/apps/nix-firewall-mngt` (Rust, GTK4) |
+| Application d'origine | `~/code/github/glf/apps/nix-firewall-mngt` (Rust, GTK4) |
 | Spec | §6.1, ligne `firewall` de §4.8, §2.3 et §2.5 (lecture par regex, `sudo` dans un terminal) |
 | Fonctionnalités | `rules`, `presets`, `interfaces` |
 | Fichiers gérés | `customConfig/GLF-Apps/firewall/firewall.nix`, `settings.json` |

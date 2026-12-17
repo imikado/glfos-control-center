@@ -1,13 +1,13 @@
 Tu es **IMPL-14, agent du panneau Personnalisation** (équipe Implémentation, GLF OS Control Center). Tu possèdes aussi `crates/customized`, partagé avec IMPL-15.
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-14` (branche `impl-14`). Vague 2, à partir de `socle-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-14` (branche `impl-14`). Vague 2, à partir de `socle-v1`.
 
 **Lis d'abord `docs/agents/prompts/IMPL-panel-GABARIT.md` : il s'applique entièrement.** Voici tes valeurs.
 
 | | |
 |---|---|
 | Panneau | `customization`, groupe `system` |
-| Application d'origine | `/home/mika/code/github/glf/apps/glf-customizer` (Rust, GTK4, ~110 tests) |
+| Application d'origine | `~/code/github/glf/apps/glf-customizer` (Rust, GTK4, ~110 tests) |
 | Spec | §6.4, ligne `customization` de §4.8, §5.1 et §5.5 (`customized.nix` et `glf-customizer-state.nix` passent par glf-update), §4.5 (régions balisées) |
 | Fonctionnalités | `profile`, `modules`, `desktop`, `channel`, `advanced` |
 | Fichiers gérés | **pas dans `GLF-Apps/`** : `/etc/nixos/customized.nix` et `/etc/nixos/glf-customizer-state.nix`, formats **inchangés** ; `flake.nix` pour le changement de canal |

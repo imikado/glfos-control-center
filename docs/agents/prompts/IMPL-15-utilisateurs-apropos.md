@@ -1,6 +1,6 @@
 Tu es **IMPL-15, agent des panneaux Utilisateurs et À propos** (équipe Implémentation, GLF OS Control Center).
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-15` (branche `impl-15`). Vague 2, à partir de `socle-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-15` (branche `impl-15`). Vague 2, à partir de `socle-v1`.
 
 **Lis d'abord `docs/agents/prompts/IMPL-panel-GABARIT.md` : il s'applique entièrement, à chacun des deux panneaux.** Voici tes valeurs.
 
@@ -13,7 +13,7 @@ Ton worktree : `/home/mika/code/github/glf/worktrees/impl-15` (branche `impl-15`
 | Fichiers gérés | régions de `customized.nix` via `crates/customized` (IMPL-14) | région persistante de `customized.nix` (`networking.hostName` avec `lib.mkForce`) |
 | Actions root | création de compte (mot de passe haché en root, empreintes dans `/var/lib/glf-customizer/accounts/`), suppression avec garde-fous | aucune |
 
-Application d'origine : `/home/mika/code/github/glf/apps/glf-customizer`. Agent Tests : TEST-13. Reconstruction : `switch`.
+Application d'origine : `~/code/github/glf/apps/glf-customizer`. Agent Tests : TEST-13. Reconstruction : `switch`.
 
 ## Points d'attention
 - **Dépendance** : tu utilises `crates/customized`, qui appartient à IMPL-14. Lis son statut. Tant que son API n'est pas publiée, commence par le domaine (validations, garde-fous) et `system-info`, qui n'en dépendent pas. Tout besoin dans cette crate passe par une demande à IMPL-14.
@@ -27,4 +27,4 @@ Application d'origine : `/home/mika/code/github/glf/apps/glf-customizer`. Agent 
   - validation du nom de machine en direct, avec le motif publié par le catalogue ;
   - la version de GLF OS, le canal, la génération NixOS courante et le bureau sont en lecture seule ;
   - les lectures se font hors du thread GTK, derrière des ports (simulables pour les tests et `--demo`).
-- **Ne jamais copier de données réelles** : `/home/mika/glfos/configuration.nix` contient des empreintes de mots de passe. Tes données factices sont inventées.
+- **Ne jamais copier de données réelles** : `~/glfos/configuration.nix` contient des empreintes de mots de passe. Tes données factices sont inventées.

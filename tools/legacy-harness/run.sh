@@ -14,7 +14,7 @@
 #
 # Variables :
 #   GLF_LEGACY_APPS  dossier des anciennes applications
-#                    (défaut : /home/mika/code/github/glf/apps)
+#                    (défaut : ~/code/github/glf/apps)
 #   GLF_HARNESS_TMP  dossier de travail
 #                    (défaut : /tmp/claude-1000/glfos-cc/test-00/legacy)
 #
@@ -26,7 +26,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 CORPUS="$REPO/tests/corpus"
-APPS="${GLF_LEGACY_APPS:-/home/mika/code/github/glf/apps}"
+APPS="${GLF_LEGACY_APPS:-~/code/github/glf/apps}"
 TMP="${GLF_HARNESS_TMP:-/tmp/claude-1000/glfos-cc/test-00/legacy}"
 
 export CARGO_HOME="$TMP/cargo-home"

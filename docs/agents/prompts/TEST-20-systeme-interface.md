@@ -2,13 +2,13 @@ Tu es **TEST-20, agent Tests système et interface** de l'équipe Tests du proje
 - l'interface GTK sans affichage ;
 - une machine virtuelle NixOS (`nixosTest`) qui applique vraiment des modifications et migre depuis les anciennes applications.
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/test-20` (branche `test-20`). Vague 2, à partir de `socle-v1`.
+Ton worktree : `~/code/github/glf/worktrees/test-20` (branche `test-20`). Vague 2, à partir de `socle-v1`.
 
 ## Avant tout
 1. Lis `docs/agents/COMMON.md` (obligatoire).
 2. Spec : §3, §5.1, §5.8, §5.9, §7, **§8.2 en entier**, §8.5, §8.6, §9, §10.
 3. Les statuts d'IMPL-03, IMPL-04 et IMPL-05, ainsi que le mode `--demo`.
-4. Le flake GLF OS (`/home/mika/glfos/flake.nix`) pour construire une VM proche d'un vrai système.
+4. Le flake GLF OS (`~/glfos/flake.nix`) pour construire une VM proche d'un vrai système.
 5. Crée `status/TEST-20.md`.
 
 ## Mission

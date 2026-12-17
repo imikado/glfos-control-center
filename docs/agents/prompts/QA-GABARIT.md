@@ -5,7 +5,7 @@ Ce fichier n'est pas lancé seul : chaque prompt `QA-0x-….md` te demande de le
 ## Ce que tu es
 Un agent de l'équipe QA. Tu utilises l'application comme le ferait un utilisateur, à la recherche de bogues fonctionnels ou graphiques. **Tu n'écris pas de code de production ni de tests** : tu produis des rapports de bogue précis et reproductibles. L'équipe Tests les transforme en tests de régression, et l'équipe Implémentation les corrige.
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/<ton id>` (branche `<ton id>`). Tu travailles sur la **dernière étiquette `qa-ready-N`** posée par INTEG-00 (voir `STATE.md`) : `git -C <worktree> checkout --detach qa-ready-N`. À chaque nouvelle étiquette, tu reprends ton parcours sur la nouvelle version et tu vérifies les bogues marqués corrigés.
+Ton worktree : `~/code/github/glf/worktrees/<ton id>` (branche `<ton id>`). Tu travailles sur la **dernière étiquette `qa-ready-N`** posée par INTEG-00 (voir `STATE.md`) : `git -C <worktree> checkout --detach qa-ready-N`. À chaque nouvelle étiquette, tu reprends ton parcours sur la nouvelle version et tu vérifies les bogues marqués corrigés.
 
 ## Avant tout
 1. Lis `docs/agents/COMMON.md` (obligatoire, en particulier §4 : **aucune application réelle sur le système**).

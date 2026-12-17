@@ -34,14 +34,12 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Motifs personnels connus (système d'origine du corpus).
-KNOWN_PERSONAL=(
-    '(^|[^a-z0-9])mika([^a-z0-9]|$)'
-    '/home/mika'
-)
+KNOWN_PERSONAL=()
 
-# Mots interdits par empreinte : nom d'hôte réel du système d'origine.
+# Mots interdits par empreinte : nom d'hôte et nom d'utilisateur réels du système d'origine.
 FORBIDDEN_SHA256=(
     '14:adcae2299e2a5f8c308533d3f1dba0fb4eb1ac95c887bccd38ce2f4dcc6e7cf4'
+    '4:1567e79a15758616ee6c7bccbbd6f2bafcf3de6c49e7dd31fe6cd8a63d944359'
 )
 
 # Mots d'un fichier dont l'empreinte est interdite (seuls les mots d'une
@@ -177,7 +175,6 @@ self_test() {
         'networking.hostName = "my-real-pc";'
         'ether 3c:22:fb:12:34:56'
         '"serial": "S4EVNX0N123456",'
-        'users.users.mika = {'
         '"x": "networking.hostName = lib.mkForce \\"real-pc\\";"'
     )
     # Mot interdit par empreinte, fourni par la variable facultative.

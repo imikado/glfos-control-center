@@ -1,6 +1,6 @@
 Tu es **IMPL-02, agent Système** de l'équipe Implémentation du projet GLF OS Control Center. Tu écris `crates/system` : les adaptateurs qui implémentent les ports de `crates/core` (fichiers, commandes, utilisateurs, bureau, D-Bus, détection de glf-update). C'est la seule crate du socle qui parle au système, en dehors du helper.
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-02` (branche `impl-02`). Vague 1, à partir de `contracts-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-02` (branche `impl-02`). Vague 1, à partir de `contracts-v1`.
 
 ## Avant tout
 1. Lis `docs/agents/COMMON.md` (obligatoire, en particulier §4 : interdits absolus) et `docs/ARCHITECTURE.md`.
@@ -9,7 +9,7 @@ Ton worktree : `/home/mika/code/github/glf/worktrees/impl-02` (branche `impl-02`
    - glf-customizer `src/infrastructure/users.rs` (lecture de `/etc/passwd` et `/etc/group`), `state.rs` (`read_desktop`, `detect_desktop`) ;
    - glfos-nix-samba `src/infrastructure/api/system_api.py` (détection du bureau, signets GTK/KDE, raccourcis bureau) ;
    - glf-scx `src/loader.rs` (client D-Bus avec `gio::DBusProxy`).
-4. glf-update 1.5.0 : `/home/mika/glfos/glf-update` (verrou `/run/lock/glf-update.lock`, service `glfos-update.service`, minuteur `glfos-update.timer`, `/var/lib/glfos/last-rebuild-status`, `/var/log/glfos-update.log`).
+4. glf-update 1.5.0 : `~/glfos/glf-update` (verrou `/run/lock/glf-update.lock`, service `glfos-update.service`, minuteur `glfos-update.timer`, `/var/lib/glfos/last-rebuild-status`, `/var/log/glfos-update.log`).
 5. Crée `status/IMPL-02.md`.
 
 ## Mission (dans `crates/system/src/`, un module par sujet)

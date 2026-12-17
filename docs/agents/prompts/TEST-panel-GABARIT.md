@@ -9,7 +9,7 @@ Un agent de l'équipe Tests chargé des tests boîte noire d'un ou plusieurs pan
 1. Lis `docs/agents/COMMON.md` (obligatoire), `docs/ARCHITECTURE.md`, `crates/panel-testkit/README.md`.
 2. Spec : §4.5, §4.6, §4.8, **§8.2 en entier**, la section de §6 de ton ou tes panneaux.
 3. `docs/TEST_PARITY.md` (lignes de ton périmètre), `tests/corpus/` et `tests/corpus/expected/legacy/` (TEST-00).
-4. L'ancienne application et ses tests, en lecture seule, sous `/home/mika/code/github/glf/apps/`.
+4. L'ancienne application et ses tests, en lecture seule, sous `~/code/github/glf/apps/`.
 5. Le statut de l'agent d'implémentation de ton panneau : il publie au fil de l'eau les fonctionnalités prêtes et leurs points d'entrée.
 6. Crée `status/<ton ID>.md`.
 

@@ -5,7 +5,7 @@ Tu es **IMPL-03, agent Pipeline et helper** de l'équipe Implémentation du proj
 
 C'est la partie la plus sensible du projet : elle s'exécute en root.
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-03` (branche `impl-03`). Vague 1, à partir de `contracts-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-03` (branche `impl-03`). Vague 1, à partir de `contracts-v1`.
 
 ## Avant tout
 1. Lis `docs/agents/COMMON.md` (obligatoire, en particulier §4 : **tu n'exécutes jamais le helper sans `--dry-run` ou hors bac à sable**) et `docs/ARCHITECTURE.md`, `docs/protocol/`.
@@ -15,7 +15,7 @@ Ton worktree : `/home/mika/code/github/glf/worktrees/impl-03` (branche `impl-03`
    - glf-customizer `src/infrastructure/accounts.rs` pour le format des secrets ;
    - glf-scx `src/bin/glf-scx-boot.rs` (helper minimal) ;
    - glfos-nix-samba `src/infrastructure/ui/rebuild_dialog.py` (codes pkexec 126/127, 75).
-4. glf-update 1.5.0 : `/home/mika/glfos/glf-update`, en particulier `_staged_files_valid`, `_validate_staged_directory`, `_install_staged_configuration`, `_begin_transaction`, codes 0/1/2/75/76.
+4. glf-update 1.5.0 : `~/glfos/glf-update`, en particulier `_staged_files_valid`, `_validate_staged_directory`, `_install_staged_configuration`, `_begin_transaction`, codes 0/1/2/75/76.
 5. Crée `status/IMPL-03.md`.
 
 ## Mission

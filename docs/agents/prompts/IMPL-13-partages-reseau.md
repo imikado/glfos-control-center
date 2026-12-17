@@ -1,13 +1,13 @@
 Tu es **IMPL-13, agent du panneau Partages réseau** (équipe Implémentation, GLF OS Control Center).
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-13` (branche `impl-13`). Vague 2, à partir de `socle-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-13` (branche `impl-13`). Vague 2, à partir de `socle-v1`.
 
 **Lis d'abord `docs/agents/prompts/IMPL-panel-GABARIT.md` : il s'applique entièrement.** Voici tes valeurs.
 
 | | |
 |---|---|
 | Panneau | `network-shares`, groupe `network` |
-| Application d'origine | `/home/mika/code/github/glf/apps/glfos-nix-samba` (**Python**, GTK4, Clean Architecture : c'est le modèle d'architecture du projet) |
+| Application d'origine | `~/code/github/glf/apps/glfos-nix-samba` (**Python**, GTK4, Clean Architecture : c'est le modèle d'architecture du projet) |
 | Spec | §6.3, ligne `network-shares` de §4.8, §2.5 (pratiques à corriger), §5.7 (actions côté utilisateur), §8.1 |
 | Fonctionnalités | `remote`, `local`, `credentials`, `discovery`, `bookmarks`, `requirements`, plus `shared/` (ex. `SambaUser`) |
 | Fichiers gérés | `customConfig/GLF-Apps/network-shares/samba.nix`, `samba-server.nix`, `settings.json` |

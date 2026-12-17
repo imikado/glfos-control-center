@@ -6,7 +6,7 @@ Tu es **IMPL-05, agent Outillage et packaging** de l'équipe Implémentation du 
 - l'outillage de traduction ;
 - l'outil de captures d'écran.
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-05` (branche `impl-05`). Vague 1, à partir de `contracts-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-05` (branche `impl-05`). Vague 1, à partir de `contracts-v1`.
 
 ## Avant tout
 1. Lis `docs/agents/COMMON.md` (obligatoire) et `docs/ARCHITECTURE.md`.

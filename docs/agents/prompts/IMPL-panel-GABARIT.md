@@ -8,7 +8,7 @@ Un agent de l'équipe Implémentation chargé d'**un panneau** du GLF OS Control
 ## Avant tout
 1. Lis `docs/agents/COMMON.md` (obligatoire), `docs/ARCHITECTURE.md`, `docs/ADDING_A_PANEL.md` s'il existe déjà, sinon le statut d'IMPL-05 pour les commandes `xtask`.
 2. Spec : §4.3, §4.4, §4.5 (dont le tableau des empreintes), §4.6, **§4.7 et §4.8 en entier**, §5.6 et §5.7 si ton panneau a des actions immédiates ou côté utilisateur, §7, §8.1, **ta section de §6**, et la ligne de ton panneau dans le tableau de §4.8.
-3. Lis l'application d'origine (lecture seule, sous `/home/mika/code/github/glf/apps/`), en entier, avant d'écrire du code. Dresse dans ton statut la **liste exhaustive de ses fonctions** (ce sera ta liste de parité) et de ses tests.
+3. Lis l'application d'origine (lecture seule, sous `~/code/github/glf/apps/`), en entier, avant d'écrire du code. Dresse dans ton statut la **liste exhaustive de ses fonctions** (ce sera ta liste de parité) et de ses tests.
 4. Lis les productions de l'équipe Tests sur ton panneau :
    - `docs/TEST_PARITY.md` et `tests/corpus/` (TEST-00) ;
    - le statut de l'agent TEST de ton panneau (voir ton prompt) ;

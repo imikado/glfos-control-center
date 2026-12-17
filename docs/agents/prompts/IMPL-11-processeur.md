@@ -1,13 +1,13 @@
 Tu es **IMPL-11, agent du panneau Processeur** (équipe Implémentation, GLF OS Control Center).
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-11` (branche `impl-11`). Vague 2, à partir de `socle-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-11` (branche `impl-11`). Vague 2, à partir de `socle-v1`.
 
 **Lis d'abord `docs/agents/prompts/IMPL-panel-GABARIT.md` : il s'applique entièrement.** Voici tes valeurs.
 
 | | |
 |---|---|
 | Panneau | `scheduler`, groupe `system` |
-| Application d'origine | `/home/mika/code/github/glf/apps/glf-scx` (Rust, gtk4-rs 0.11, libadwaita 1.6) |
+| Application d'origine | `~/code/github/glf/apps/glf-scx` (Rust, gtk4-rs 0.11, libadwaita 1.6) |
 | Spec | §6.6, ligne `scheduler` de §4.8, §5.6 (actions immédiates), §3.3 (réglages immédiats) |
 | Fonctionnalités | `live` (scx_loader par D-Bus), `boot` (ordonnanceur au démarrage) |
 | Fichiers gérés | aucun `.nix` : ton panneau ne contribue **pas** à la reconstruction. Il écrit `/var/lib/glf-scx/config.toml` par action du helper |

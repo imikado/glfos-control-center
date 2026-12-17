@@ -1,13 +1,13 @@
 Tu es **IMPL-12, agent du panneau Disques** (équipe Implémentation, GLF OS Control Center).
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-12` (branche `impl-12`). Vague 2, à partir de `socle-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-12` (branche `impl-12`). Vague 2, à partir de `socle-v1`.
 
 **Lis d'abord `docs/agents/prompts/IMPL-panel-GABARIT.md` : il s'applique entièrement.** Voici tes valeurs.
 
 | | |
 |---|---|
 | Panneau | `disks`, groupe `system` |
-| Application d'origine | `/home/mika/code/github/glf/apps/nix-disk` (Rust, GTK4) |
+| Application d'origine | `~/code/github/glf/apps/nix-disk` (Rust, GTK4) |
 | Spec | §6.2, ligne `disks` de §4.8, §4.6 (migration de `hardware-configuration.nix`), §5.6 (formatage) |
 | Fonctionnalités | `inventory` (lsblk), `mounts`, `missing` (partitions absentes), `format` |
 | Fichiers gérés | `customConfig/GLF-Apps/disks/disks.nix`, `settings.json` |

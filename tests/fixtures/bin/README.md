@@ -17,7 +17,7 @@ d'appel permettent de vérifier les arguments reçus.
 ## `glf-update` (glf-update 1.5.0)
 
 Reproduit l'ordre des contrôles du vrai `/run/current-system/sw/bin/glf-update`
-(`/home/mika/glfos/glf-update`) :
+(`~/glfos/glf-update`) :
 
 1. `--capabilities` → `apply-config=1` (ou `FAKE_GLF_UPDATE_CAPABILITIES`), code 0 ;
 2. arguments invalides (`--staged` sans `--apply-config`, argument inconnu) → code `2` ;

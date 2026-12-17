@@ -13,7 +13,7 @@ pas vert ici.
 - **Destinations** (spec §4.2, §4.8) : `panels/<id>/core/tests/` pour le
   domaine d'un panneau, `crates/<crate>/tests/` pour le socle. Le nom exact du
   fichier est laissé à l'agent TEST responsable.
-- Sources (lecture seule) : `/home/mika/code/github/glf/apps/<application>`,
+- Sources (lecture seule) : `~/code/github/glf/apps/<application>`,
   versions et commits relevés dans `tests/corpus/expected/legacy/*/_meta.json`
   (glf-customizer 0.3.1 `c49daa8`, glfos-nix-samba 1.4.0 `1b93d80`, glf-scx 0.1.0 `7376207`, nix-disk 2.3.5 `8a5b400`,
   nix-firewall-mngt 1.0.9 `d589f97`).

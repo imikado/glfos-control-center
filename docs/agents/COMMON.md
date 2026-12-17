@@ -4,17 +4,17 @@ Ce fichier s'applique à **tous** les agents (Implémentation, Tests, QA, Coordi
 
 ## 1. Projet et documents de référence
 
-- Dépôt : `/home/mika/code/github/glf/glfos-control-center` (branche `main`).
+- Dépôt : `~/code/github/glf/glfos-control-center` (branche `main`).
 - Spécification : `docs/SPECIFICATIONS.md`. **Elle fait foi.** Si ton travail s'en écarte, c'est un bogue ou une demande (§6 ci-dessous), jamais une initiative silencieuse.
 - Décisions provisoires prises pour lancer le travail (questions ouvertes du §11 de la spec) : `docs/agents/README.md`, section « Décisions provisoires ».
-- Anciennes applications, **en lecture seule** : `/home/mika/code/github/glf/apps/` (`glf-customizer`, `glfos-nix-samba`, `nix-disk`, `nix-firewall-mngt`, `glf-scx`). Tu ne les modifies jamais, tu ne les compiles pas dans leur dossier ; si tu dois les exécuter, copie-les d'abord dans ton dossier temporaire.
-- Fichiers réels d'un système GLF OS, **en lecture seule** : `/home/mika/glfos/` (`configuration.nix`, `flake.nix`, `default.nix` = `customConfig/default.nix` de l'installeur, `glf-update` 1.5.0).
+- Anciennes applications, **en lecture seule** : `~/code/github/glf/apps/` (`glf-customizer`, `glfos-nix-samba`, `nix-disk`, `nix-firewall-mngt`, `glf-scx`). Tu ne les modifies jamais, tu ne les compiles pas dans leur dossier ; si tu dois les exécuter, copie-les d'abord dans ton dossier temporaire.
+- Fichiers réels d'un système GLF OS, **en lecture seule** : `~/glfos/` (`configuration.nix`, `flake.nix`, `default.nix` = `customConfig/default.nix` de l'installeur, `glf-update` 1.5.0).
   - `configuration.nix` contient des empreintes de mots de passe (`hashedPassword`) : **ne les recopie jamais** dans le dépôt, un rapport ou un message. Tout fichier repris dans le corpus de tests est anonymisé (mots de passe, nom d'hôte, UUID, nom d'utilisateur).
 
 ## 2. Où tu travailles
 
 - Chaque agent a **son propre worktree git et sa propre branche**, créés par `docs/agents/scripts/new-worktree.sh <ID>` :
-  - worktree : `/home/mika/code/github/glf/worktrees/<id>` (ID en minuscules, ex. `impl-10`) ;
+  - worktree : `~/code/github/glf/worktrees/<id>` (ID en minuscules, ex. `impl-10`) ;
   - branche : `<id>` (ex. `impl-10`), partie de `main`.
 - Tu ne travailles **que** dans ton worktree. Tu ne fais jamais de `checkout` d'une autre branche dans le dépôt principal ni dans le worktree d'un autre agent.
 - Tu commites sur ta branche, souvent, par petits commits cohérents. Tu ne fusionnes rien dans `main` et tu ne pousses rien vers `origin` : c'est le rôle du coordinateur (INTEG-00).
@@ -88,7 +88,7 @@ Précisions :
 Les branches ne voient pas le travail des autres avant fusion. La coordination en temps réel passe donc par un dossier **hors git**, visible de tous :
 
 ```
-/home/mika/code/github/glf/glfos-cc-coordination/
+~/code/github/glf/glfos-cc-coordination/
 ├── STATE.md               # état global : vague en cours, étiquettes, fusions (INTEG-00 seul)
 ├── status/<ID>.md         # ton statut (toi seul l'écris)
 ├── bugs/BUG-<ID>-<nnn>-<titre>.md     # un fichier par bogue, écrit par son auteur

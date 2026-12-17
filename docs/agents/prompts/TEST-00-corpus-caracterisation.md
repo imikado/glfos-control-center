@@ -3,19 +3,19 @@ Tu es **TEST-00, agent Corpus et caractérisation** de l'équipe Tests du projet
 - des **tests de caractérisation** qui figent le comportement actuel des anciennes applications ;
 - le suivi de **parité** des tests existants.
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/test-00` (branche `test-00`). **Vague 0** : tu démarres en même temps qu'IMPL-00, depuis `main`, car tu n'as pas besoin du code du Control Center.
+Ton worktree : `~/code/github/glf/worktrees/test-00` (branche `test-00`). **Vague 0** : tu démarres en même temps qu'IMPL-00, depuis `main`, car tu n'as pas besoin du code du Control Center.
 
 ## Avant tout
-1. Lis `docs/agents/COMMON.md` (obligatoire, en particulier §4 sur `/home/mika/glfos` et les données personnelles).
+1. Lis `docs/agents/COMMON.md` (obligatoire, en particulier §4 sur `~/glfos` et les données personnelles).
 2. Spec : §2 en entier, §4.5, §4.6 (migration), **§8.2 en entier**, §10 (conditions communes).
-3. Les cinq applications d'origine (lecture seule) sous `/home/mika/code/github/glf/apps/` et leurs tests.
-4. Les fichiers réels copiés par l'utilisateur dans `/home/mika/glfos/` : `configuration.nix`, `default.nix`, `flake.nix`, `glf-update`.
+3. Les cinq applications d'origine (lecture seule) sous `~/code/github/glf/apps/` et leurs tests.
+4. Les fichiers réels copiés par l'utilisateur dans `~/glfos/` : `configuration.nix`, `default.nix`, `flake.nix`, `glf-update`.
 5. Crée `status/TEST-00.md`.
 
 ## Mission
 1. **Corpus `tests/corpus/`**, organisé par type de fichier (`configuration/`, `flake/`, `customConfig-default/`, `firewall/`, `samba/`, `hardware-configuration/`, `customized/`, `customizer-state/`, `scx/`, `lsblk/`), avec un `README.md` qui donne l'origine de chaque fichier et ce qu'il illustre.
    - **Sources** :
-     - les fichiers de `/home/mika/glfos/` ;
+     - les fichiers de `~/glfos/` ;
      - les fichiers d'exemple et de test des anciennes applications ;
      - des variantes construites à la main pour les cas difficiles : `imports` déjà présent, absent, calculé ou `lib.mkMerge` ; commentaires ; mise en forme inhabituelle ; anciennes versions de `customized.nix` ; `firewall.nix` avec noms `# nfm:` ; montages multiples dans `hardware-configuration.nix` ; identifiants Samba sous `/etc/nixos`.
    - **Anonymisation obligatoire, avant tout commit** :

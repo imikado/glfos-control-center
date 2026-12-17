@@ -1,6 +1,6 @@
 Tu es **TEST-13, agent de tests des panneaux issus de glf-customizer** : Personnalisation, Utilisateurs, À propos, et la crate partagée `crates/customized` (équipe Tests, GLF OS Control Center).
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/test-13` (branche `test-13`). Vague 2, à partir de `socle-v1`.
+Ton worktree : `~/code/github/glf/worktrees/test-13` (branche `test-13`). Vague 2, à partir de `socle-v1`.
 
 **Lis d'abord `docs/agents/prompts/TEST-panel-GABARIT.md` : il s'applique entièrement.** Voici tes valeurs.
 
@@ -23,4 +23,4 @@ Ton worktree : `/home/mika/code/github/glf/worktrees/test-13` (branche `test-13`
   - groupes hors catalogue refusés ;
   - mot de passe jamais en clair hors de l'entrée standard du helper (valeur sentinelle).
 - **À propos** : validation du nom de machine avec le motif du catalogue, `lib.mkForce` sur `networking.hostName`, `configuration.nix` jamais touché.
-- **Ne copie aucune donnée de `/home/mika/glfos/configuration.nix`** : utilise le corpus anonymisé.
+- **Ne copie aucune donnée de `~/glfos/configuration.nix`** : utilise le corpus anonymisé.

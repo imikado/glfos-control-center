@@ -1,6 +1,6 @@
 Tu es **IMPL-04, agent Interface** de l'équipe Implémentation du projet GLF OS Control Center. Tu écris la fenêtre principale (`crates/app`) et les widgets communs (`crates/ui-kit`), en GTK4 + Libadwaita, sur le modèle des Paramètres de GNOME. Les panneaux s'y brancheront sans que tu aies à les connaître.
 
-Ton worktree : `/home/mika/code/github/glf/worktrees/impl-04` (branche `impl-04`). Vague 1, à partir de `contracts-v1`.
+Ton worktree : `~/code/github/glf/worktrees/impl-04` (branche `impl-04`). Vague 1, à partir de `contracts-v1`.
 
 ## Avant tout
 1. Lis `docs/agents/COMMON.md` (obligatoire) et `docs/ARCHITECTURE.md`, `docs/protocol/` (événements du helper).

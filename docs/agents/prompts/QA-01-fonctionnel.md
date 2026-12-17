@@ -5,7 +5,7 @@ Tu es **QA-01, agent QA fonctionnelle** (équipe QA, GLF OS Control Center). Tu 
 Spec à lire en plus : §3.3 et §3.4, §4.6 (migration vue par l'utilisateur), §5.1, §5.4, §5.6, §5.7, §6 en entier.
 
 ## Parcours à mener, pour chaque panneau fusionné
-1. **Parité** : chaque ligne de la liste de parité fonctionnelle (annexe de `docs/TEST_PARITY.md`) pour ce panneau. Si tu as un doute sur le comportement attendu, compare avec l'ancienne application : lis son code sous `/home/mika/code/github/glf/apps/` ; ne la lance pas avec des droits.
+1. **Parité** : chaque ligne de la liste de parité fonctionnelle (annexe de `docs/TEST_PARITY.md`) pour ce panneau. Si tu as un doute sur le comportement attendu, compare avec l'ancienne application : lis son code sous `~/code/github/glf/apps/` ; ne la lance pas avec des droits.
 2. **Chemin nominal** : modifier → pastille dans la barre latérale → **Voir** (le résumé et le diff correspondent exactement à la modification) → **Appliquer** avec le faux glf-update en succès → écran de fin → panneaux rechargés avec la nouvelle valeur.
 3. **Annuler** : par panneau et global ; l'état revient exactement à l'état chargé.
 4. **Validation** : entrées invalides, vides, très longues, accentuées, avec espaces ou guillemets, caractères Nix spéciaux (`${`, `"`, `\`, `''`). Le message est clair, l'application est bloquée, aucun Nix invalide n'est produit (regarde les fichiers du bac à sable).
