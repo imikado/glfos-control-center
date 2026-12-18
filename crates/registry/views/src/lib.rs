@@ -56,7 +56,15 @@ mod tests {
         let ports = Ports::unimplemented(SystemPaths::under_root("/nonexistent"));
         let views = views(&ports);
         let ids: Vec<_> = views.iter().map(|p| p.descriptor.id).collect();
-        let expected: Vec<_> = glfos_registry::descriptors().iter().map(|d| d.id).collect();
+        // Les dev-dependencies (testkit, helper) activent `glfos-registry/demo`
+        // sans activer la feature `demo` de ce crate (unification des
+        // features de Cargo) : le panneau Démo n'est attendu ici que si ce
+        // crate l'a lui-même (BUG-IMPL-20-003).
+        let expected: Vec<_> = glfos_registry::descriptors()
+            .iter()
+            .map(|d| d.id)
+            .filter(|id| cfg!(feature = "demo") || *id != "demo")
+            .collect();
         assert_eq!(ids, expected);
         for panel in &views {
             assert_eq!(panel.backend.borrow().descriptor().id, panel.descriptor.id);
