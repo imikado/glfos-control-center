@@ -20,6 +20,9 @@
 # Fichiers produits : <panneau>-<langue>-<thème>.png, plus home-<langue>-<thème>.png
 # (fenêtre sans --panel), et index.txt.
 #
+# Rendu : GSK_RENDERER=cairo et GDK_BACKEND=x11 sont forcés (le rendu GL par
+# défaut donne une image noire sous Xvfb sans DRI3).
+#
 # Outils : xvfb-run et xdotool (devShell), `import` d'ImageMagick (pris dans
 # nixpkgs, verrouillé par le flake du dépôt, s'il manque).
 set -euo pipefail
@@ -36,7 +39,7 @@ while [ $# -gt 0 ]; do
     --size) size=$2; shift 2 ;;
     --delay) delay=$2; shift 2 ;;
     --list) list=1; shift ;;
-    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
+    -h|--help) sed -n "2,28p" "$0"; exit 0 ;;
     *) echo "unknown option: $1 (see --help)" >&2; exit 64 ;;
   esac
 done
@@ -103,18 +106,26 @@ capture() {
   [ "$panel" = home ] || args+=(--panel "$panel")
   LANGUAGE=$lang LANG=$(locale_of "$lang") LC_ALL=$(locale_of "$lang") \
   ADW_DEBUG_COLOR_SCHEME=prefer-$theme GTK_A11Y=none NO_AT_BRIDGE=1 \
-  APP="$app" FILE="$file" DELAY="$delay" ARGS="${args[*]}" \
+  GSK_RENDERER=cairo GDK_BACKEND=x11 \
+  APP="$app" FILE="$file" DELAY="$delay" SIZE="$size" APPARGS="${args[*]}" \
     xvfb-run --auto-servernum --server-args="-screen 0 ${size}x24" bash -c '
-      "$APP" $ARGS &
+      "$APP" $APPARGS &
       pid=$!
-      wid=$(timeout 30 xdotool search --sync --onlyvisible --class org.glfos.ControlCenter | head -n 1) || true
+      # GTK4 sous Xvfb sans WM_CLASS : recherche par nom (vide).
+      wid=$(timeout 30 xdotool search --sync --onlyvisible --name "" | head -n 1) || true
       if [ -z "$wid" ]; then
         kill "$pid" 2>/dev/null || true
         echo "no window: does glfos-control-center support --demo and --panel yet (IMPL-04)?" >&2
         exit 1
       fi
       sleep "$DELAY"
-      import -window "$wid" "$FILE"
+      # `import -window <id>` rend noir sans DRI3 : capture de la racine, rognée.
+      # Fenêtre de application : ni la racine ni les fenêtres minuscules.
+      for w in $(xdotool search --onlyvisible --name ""); do
+        eval "$(xdotool getwindowgeometry --shell "$w")"
+        [ "$WIDTH" -gt 100 ] && [ "$WIDTH" -lt "${SIZE%x*}" ] && break
+      done
+      import -window root -crop "${WIDTH}x${HEIGHT}+${X}+${Y}" +repage "$FILE"
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
     '
