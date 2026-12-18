@@ -16,11 +16,9 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gettextrs::{bind_textdomain_codeset, bindtextdomain, gettext};
-use glfos_panel_api::{Availability, PanelBackend};
+use gettextrs::{bind_textdomain_codeset, bindtextdomain};
 use glfos_panel_customization::Backend;
 use glfos_panel_view::{PanelView, ViewContext};
-use glfos_ui_kit::issues::issues_group;
 
 /// Rafraîchit toutes les pages du panneau (changer de profil change les
 /// applications, par exemple).
@@ -70,8 +68,6 @@ pub fn view(backend: Rc<RefCell<Backend>>) -> Box<dyn PanelView> {
 
 /// Pièces de la page, créées par `build()`.
 struct Parts {
-    stack: gtk::Stack,
-    problem: adw::Bin,
     groups: Rc<RefCell<Vec<Box<dyn FeatureGroup>>>>,
 }
 
@@ -107,17 +103,9 @@ impl PanelView for HomeView {
         }
         *built.borrow_mut() = all;
 
-        let problem = adw::Bin::new();
-        let stack = gtk::Stack::new();
-        stack.add_named(&page, Some("main"));
-        stack.add_named(&problem, Some("problem"));
-        *self.parts.borrow_mut() = Some(Parts {
-            stack: stack.clone(),
-            problem,
-            groups: built,
-        });
+        *self.parts.borrow_mut() = Some(Parts { groups: built });
         self.refresh();
-        stack.upcast()
+        page.upcast()
     }
 
     fn refresh(&self) {
@@ -125,34 +113,10 @@ impl PanelView for HomeView {
         let Some(parts) = parts.as_ref() else {
             return;
         };
-        let backend = self.backend.borrow();
-        // Un panneau illisible n'affiche pas de pages vides : il dit pourquoi
-        // et reste en lecture seule (§4.3).
-        match backend.availability() {
-            Availability::Degraded(issues) => {
-                let translated: Vec<_> = issues
-                    .into_iter()
-                    .map(|mut i| {
-                        i.message = gettext(&i.message);
-                        i
-                    })
-                    .collect();
-                let page = adw::PreferencesPage::new();
-                page.add(&issues_group(
-                    &gettext("The Customization settings cannot be read"),
-                    &translated,
-                ));
-                parts.problem.set_child(Some(&page));
-                parts.stack.set_visible_child_name("problem");
-            }
-            _ => {
-                parts.stack.set_visible_child_name("main");
-                // Remarques sans gravité : modifications à la main, mode avancé masqué.
-                drop(backend);
-                for group in parts.groups.borrow().iter() {
-                    group.refresh();
-                }
-            }
+        // Panneau illisible : la fenêtre affiche seule le message (§4.3), les
+        // pages restent en lecture seule.
+        for group in parts.groups.borrow().iter() {
+            group.refresh();
         }
     }
 }
@@ -162,6 +126,7 @@ mod tests {
     use super::*;
     use glfos_core::contract::Ports;
     use glfos_core::SystemPaths;
+    use glfos_panel_api::PanelBackend;
 
     /// Construire la vue n'ouvre aucun affichage : seul `build()` en a besoin
     /// (tests d'interface sans affichage : équipe Tests, §8.2).

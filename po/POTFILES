@@ -24,7 +24,6 @@ panels/about/ui/src/system_info/mod.rs
 panels/customization/ui/src/advanced/mod.rs
 panels/customization/ui/src/channel/mod.rs
 panels/customization/ui/src/desktop/mod.rs
-panels/customization/ui/src/lib.rs
 panels/customization/ui/src/modules/mod.rs
 panels/customization/ui/src/profile/mod.rs
 panels/demo/ui/src/message.rs

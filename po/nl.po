@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: glfos-control-center 0.1.0\n"
 "Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-"
 "control-center/-/issues\n"
-"POT-Creation-Date: 2026-12-17 21:54+0100\n"
+"POT-Creation-Date: 2026-12-18 21:28+0100\n"
 "PO-Revision-Date: 2026-12-17 00:00+0100\n"
 "Last-Translator: GLF OS Team\n"
 "Language-Team: nl\n"
@@ -224,485 +224,501 @@ msgid "The Customization panel cannot be loaded"
 msgstr ""
 
 #: crates/app/src/domain_messages.rs:34
-msgid "The GLF OS catalog cannot be read"
+msgid "glf-customizer-state.nix has no readable format line"
 msgstr ""
 
 #: crates/app/src/domain_messages.rs:35
-msgid "Advanced mode is hidden: its catalog cannot be read"
+msgid ""
+"glf-customizer-state.nix contains a line the Control Center does not "
+"understand"
 msgstr ""
 
 #: crates/app/src/domain_messages.rs:36
-msgid "An advanced setting has a value outside its choices"
+msgid ""
+"glf-customizer-state.nix was written by a newer version; nothing will be "
+"changed"
 msgstr ""
 
 #: crates/app/src/domain_messages.rs:37
-msgid "The channel cannot be changed: flake.nix has an unknown schema"
+msgid "The GLF OS catalog cannot be read"
 msgstr ""
 
 #: crates/app/src/domain_messages.rs:38
-msgid "The profile is not in the GLF OS catalog"
+msgid "Advanced mode is hidden: its catalog cannot be read"
 msgstr ""
 
 #: crates/app/src/domain_messages.rs:39
-msgid "The desktop is not in the GLF OS catalog"
+msgid "An advanced setting has a value outside its choices"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:40
+msgid "The channel cannot be changed: flake.nix has an unknown schema"
 msgstr ""
 
 #: crates/app/src/domain_messages.rs:41
-msgid "This partition no longer exists"
+msgid "The profile is not in the GLF OS catalog"
 msgstr ""
 
 #: crates/app/src/domain_messages.rs:42
+msgid "The desktop is not in the GLF OS catalog"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:44
+msgid "This partition no longer exists"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:45
 msgid ""
 "The mounts of hardware-configuration.nix cannot be understood; none is "
 "migrated and the file is left as it is"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:43
+#: crates/app/src/domain_messages.rs:46
 msgid "The mounts of hardware-configuration.nix cannot be migrated"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:44
+#: crates/app/src/domain_messages.rs:47
 msgid ""
 "A mount of hardware-configuration.nix cannot be migrated and stays where it "
 "is"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:45
+#: crates/app/src/domain_messages.rs:48
 msgid "The disks cannot be read"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:46
+#: crates/app/src/domain_messages.rs:49
 msgid "The Disks panel cannot be loaded"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:47
+#: crates/app/src/domain_messages.rs:50
 msgid "The disks are not loaded"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:48
+#: crates/app/src/domain_messages.rs:51
 msgid "This partition is used by the system and cannot be changed"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:49
+#: crates/app/src/domain_messages.rs:52
 msgid "This partition has no UUID and cannot be mounted by name"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:50
+#: crates/app/src/domain_messages.rs:53
 msgid "The mount does not exist"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:51
+#: crates/app/src/domain_messages.rs:54
 msgid "This is not a whole disk"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:52
+#: crates/app/src/domain_messages.rs:55
 msgid "This disk is read-only"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:53
+#: crates/app/src/domain_messages.rs:56
 msgid "This disk has mounted partitions or is used as swap"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:54
+#: crates/app/src/domain_messages.rs:57
 msgid "This disk holds the operating system"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:55
+#: crates/app/src/domain_messages.rs:58
 msgid "This disk is a member of a storage pool or array"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:56
+#: crates/app/src/domain_messages.rs:59
 msgid "The label is too long (16 bytes at most)"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:57
+#: crates/app/src/domain_messages.rs:60
 msgid "The label contains a forbidden character"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:58
+#: crates/app/src/domain_messages.rs:61
 msgid "This is not a disk that can be formatted"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:59
+#: crates/app/src/domain_messages.rs:62
 msgid "The owner is not a regular user"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:60
+#: crates/app/src/domain_messages.rs:63
 msgid "The mount point must be an absolute path"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:61
+#: crates/app/src/domain_messages.rs:64
 msgid "The mount point must not contain spaces or control characters"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:62
+#: crates/app/src/domain_messages.rs:65
 msgid "The mount point contains a forbidden character"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:63
+#: crates/app/src/domain_messages.rs:66
 msgid "The mount point must be a normalized path"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:64
+#: crates/app/src/domain_messages.rs:67
 msgid "This mount point belongs to the system and cannot be used"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:65
+#: crates/app/src/domain_messages.rs:68
 msgid "The mount has no device or file system"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:66
+#: crates/app/src/domain_messages.rs:69
 msgid "This mount point is already used"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:68
+#: crates/app/src/domain_messages.rs:71
 msgid ""
 "The file is too large to be read (1 MiB at most); nothing will be overwritten"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:69
+#: crates/app/src/domain_messages.rs:72
 msgid ""
 "The file contains a NUL byte and cannot be understood; nothing will be "
 "overwritten"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:70
+#: crates/app/src/domain_messages.rs:73
 msgid ""
 "The old customConfig/firewall.nix is still present and is not read; remove "
 "it to avoid conflicting definitions"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:71
+#: crates/app/src/domain_messages.rs:74
 msgid "The old firewall.nix cannot be understood; it is left in place"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:72
+#: crates/app/src/domain_messages.rs:75
 msgid "The Firewall settings cannot be read"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:73
+#: crates/app/src/domain_messages.rs:76
 msgid "The Firewall panel cannot be loaded"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:74
+#: crates/app/src/domain_messages.rs:77
 msgid "The firewall is not loaded"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:75
+#: crates/app/src/domain_messages.rs:78
 msgid "The rule does not exist"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:76
+#: crates/app/src/domain_messages.rs:79
 msgid "Ports must be between 1 and 65535"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:77
+#: crates/app/src/domain_messages.rs:80
 msgid "The start of the range must be lower than its end"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:78
+#: crates/app/src/domain_messages.rs:81
 msgid "Enter at least one port"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:79
+#: crates/app/src/domain_messages.rs:82
 msgid "The interface name cannot be empty"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:80
+#: crates/app/src/domain_messages.rs:83
 msgid "The interface name is too long (15 characters at most)"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:81
+#: crates/app/src/domain_messages.rs:84
 msgid "The interface name can only contain letters, digits and . _ - +"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:82
+#: crates/app/src/domain_messages.rs:85
 msgid "The interface name is not valid"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:83
+#: crates/app/src/domain_messages.rs:86
 msgid ""
 "The interface name is not valid (+ is only allowed at the end, after a "
 "prefix)"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:84
+#: crates/app/src/domain_messages.rs:87
 msgid "The interface is already trusted"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:85
+#: crates/app/src/domain_messages.rs:88
 msgid "The rule needs a name"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:86
+#: crates/app/src/domain_messages.rs:89
 msgid "The rule name is too long"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:87
+#: crates/app/src/domain_messages.rs:90
 msgid "The rule name cannot contain control characters"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:88
+#: crates/app/src/domain_messages.rs:91
 msgid "A rule with the same protocol and ports exists"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:90
+#: crates/app/src/domain_messages.rs:93
 msgid ""
 "The old Samba files of customConfig are still present and are not read; "
 "remove them to avoid conflicting definitions"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:91
+#: crates/app/src/domain_messages.rs:94
 msgid "The old Samba files cannot be migrated; they are left in place"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:92
+#: crates/app/src/domain_messages.rs:95
 msgid "A bookmark or desktop shortcut could not be updated"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:93
+#: crates/app/src/domain_messages.rs:96
 msgid "The Network Shares settings cannot be read"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:94
+#: crates/app/src/domain_messages.rs:97
 msgid "The Network Shares panel cannot be loaded"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:95
+#: crates/app/src/domain_messages.rs:98
 msgid ""
 "A credentials file under /etc/nixos is copied to the Nix store, readable by "
 "everyone"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:96
+#: crates/app/src/domain_messages.rs:99
 msgid "A password is required for a new account"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:97
+#: crates/app/src/domain_messages.rs:100
 msgid "The password cannot contain a line break"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:98 crates/app/src/domain_messages.rs:142
+#: crates/app/src/domain_messages.rs:101 crates/app/src/domain_messages.rs:145
 msgid "The password is too long"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:99
+#: crates/app/src/domain_messages.rs:102
 msgid "This account name is already used"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:100
+#: crates/app/src/domain_messages.rs:103
 msgid "The panel is not loaded"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:101
+#: crates/app/src/domain_messages.rs:104
 msgid "The share does not exist"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:102
+#: crates/app/src/domain_messages.rs:105
 msgid "This name belongs to a system account"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:103
+#: crates/app/src/domain_messages.rs:106
 msgid "Account name: lowercase letters, digits, \"-\" and \"_\" only"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:104
+#: crates/app/src/domain_messages.rs:107
 msgid "The credentials file must be an absolute path"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:105
+#: crates/app/src/domain_messages.rs:108
 msgid "The credentials file path cannot contain a comma or a line break"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:106
+#: crates/app/src/domain_messages.rs:109
 msgid "The credentials file path cannot contain \"..\""
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:107
+#: crates/app/src/domain_messages.rs:110
 msgid ""
 "A credentials file under /etc/nixos would be copied to the Nix store, "
 "readable by everyone: use /etc/samba/credentials"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:108
+#: crates/app/src/domain_messages.rs:111
 msgid "The bookmark name is required"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:109
+#: crates/app/src/domain_messages.rs:112
 msgid "The bookmark name cannot contain a line break"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:110
+#: crates/app/src/domain_messages.rs:113
 msgid "The mount path must be an absolute path"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:111
+#: crates/app/src/domain_messages.rs:114
 msgid "The mount path is not valid"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:112
+#: crates/app/src/domain_messages.rs:115
 msgid "The remote address must look like //server/share"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:113
+#: crates/app/src/domain_messages.rs:116
 msgid "A mount option is not valid"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:114
+#: crates/app/src/domain_messages.rs:117
 msgid "A timeout is a number, optionally followed by s, m or h"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:115
+#: crates/app/src/domain_messages.rs:118
 msgid "Another share already uses this mount path"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:116
+#: crates/app/src/domain_messages.rs:119
 msgid "The file name may only contain letters, digits, \".\", \"-\" and \"_\""
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:117
+#: crates/app/src/domain_messages.rs:120
 msgid "A user name is required"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:118
+#: crates/app/src/domain_messages.rs:121
 msgid "The domain cannot contain a line break"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:119
+#: crates/app/src/domain_messages.rs:122
 msgid "A password is required"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:120
+#: crates/app/src/domain_messages.rs:123
 msgid "cifs-utils is not installed by the configuration"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:121
+#: crates/app/src/domain_messages.rs:124
 msgid "The setuid wrapper of mount.cifs is missing"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:122
+#: crates/app/src/domain_messages.rs:125
 msgid ""
 "The share name may only contain letters, digits, spaces, \".\", \"-\" and "
 "\"_\""
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:123
+#: crates/app/src/domain_messages.rs:126
 msgid "This share name is reserved or starts or ends with a space"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:124
+#: crates/app/src/domain_messages.rs:127
 msgid "The shared folder must be an absolute path"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:125
+#: crates/app/src/domain_messages.rs:128
 msgid "The comment cannot contain a line break"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:126
+#: crates/app/src/domain_messages.rs:129
 msgid "The folder owner is not valid"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:127
+#: crates/app/src/domain_messages.rs:130
 msgid "Choose at least one user"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:128
+#: crates/app/src/domain_messages.rs:131
 msgid "A user name is not valid"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:129
+#: crates/app/src/domain_messages.rs:132
 msgid "The account name is not valid"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:130
+#: crates/app/src/domain_messages.rs:133
 msgid "The passwords do not match"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:131
+#: crates/app/src/domain_messages.rs:134
 msgid "The password is not valid"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:132
+#: crates/app/src/domain_messages.rs:135
 msgid "Another share already has this name"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:134 panels/scheduler/ui/src/labels.rs:66
+#: crates/app/src/domain_messages.rs:137 panels/scheduler/ui/src/labels.rs:66
 msgid "Your kernel can't run these schedulers"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:136 panels/users/ui/src/lib.rs:119
+#: crates/app/src/domain_messages.rs:139 panels/users/ui/src/lib.rs:119
 msgid "The user accounts cannot be read"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:137
+#: crates/app/src/domain_messages.rs:140
 msgid "The Users panel cannot be loaded"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:138
+#: crates/app/src/domain_messages.rs:141
 msgid ""
 "Use lowercase letters, digits, hyphens and underscores, up to 32 characters, "
 "starting with a letter or an underscore"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:139
+#: crates/app/src/domain_messages.rs:142
 msgid "This name is reserved for the system"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:140
+#: crates/app/src/domain_messages.rs:143
 msgid "This account already exists"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:141
+#: crates/app/src/domain_messages.rs:144
 msgid "The password must have at least 8 characters"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:143
+#: crates/app/src/domain_messages.rs:146
 msgid "The password contains a forbidden character"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:144
+#: crates/app/src/domain_messages.rs:147
 msgid "Only accounts created here can be deleted"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:145
+#: crates/app/src/domain_messages.rs:148
 msgid "The account you are using cannot be deleted"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:146
+#: crates/app/src/domain_messages.rs:149
 msgid "The last administrator cannot be deleted"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:148
+#: crates/app/src/domain_messages.rs:151
 msgid "The message cannot be empty"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:149
+#: crates/app/src/domain_messages.rs:152
 msgid "The message is too long"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:150
+#: crates/app/src/domain_messages.rs:153
 msgid "The message cannot contain control characters"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:152
+#: crates/app/src/domain_messages.rs:155
 msgid ""
 "This build has no system adapters (feature `system`): changes cannot be "
 "applied."
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:153
+#: crates/app/src/domain_messages.rs:156
 msgid ""
 "The privileged helper of the Control Center is missing: changes cannot be "
 "applied."
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:154
+#: crates/app/src/domain_messages.rs:157
 msgid ""
 "The import of ./GLF-Apps is missing from customConfig/default.nix; it will "
 "be added at the next apply"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:155
+#: crates/app/src/domain_messages.rs:158
 msgid ""
 "configuration.nix does not import ./customConfig: the settings of the "
 "Control Center are not used"
@@ -1511,10 +1527,6 @@ msgstr ""
 
 #: panels/customization/ui/src/desktop/mod.rs:23
 msgid "Desktop environment"
-msgstr ""
-
-#: panels/customization/ui/src/lib.rs:142
-msgid "The Customization settings cannot be read"
 msgstr ""
 
 #: panels/customization/ui/src/modules/mod.rs:54
