@@ -300,7 +300,7 @@ impl Window {
             ),
             _ => (gettext("Notices"), health),
         };
-        let list = dedup_issues(list);
+        let list = translate_issues(dedup_issues(list));
         if !list.is_empty() {
             slot.issues.append(&issues::issues_group(&title, &list));
         }
@@ -324,6 +324,20 @@ impl Window {
             self.load_panel_as(index, pending).await;
         }
     }
+}
+
+/// Traduit le message de chaque problème : c'est un msgid anglais produit par
+/// le `core` (extrait via `domain_messages.rs`, BUG-QA-01-009). Un message
+/// inconnu du catalogue reste tel quel ; le détail technique n'est pas traduit.
+pub(super) fn translate_issues(list: Vec<Issue>) -> Vec<Issue> {
+    list.into_iter()
+        .map(|mut issue| {
+            if !issue.message.is_empty() {
+                issue.message = gettext(issue.message.as_str());
+            }
+            issue
+        })
+        .collect()
 }
 
 /// Retire les problèmes en double (même gravité, message et chemin) : un
@@ -354,5 +368,15 @@ mod tests {
         assert_eq!(out.len(), 2);
         assert_eq!(out[0].message, "cannot read disks.nix");
         assert_eq!(out[1].message, "autre");
+    }
+
+    #[test]
+    fn traduction_garde_chemin_detail_et_message_inconnu() {
+        let issue = Issue::error("message sans traduction")
+            .with_path("/etc/nixos/x.nix")
+            .with_detail("détail technique");
+        let out = translate_issues(vec![issue.clone(), Issue::warning("")]);
+        assert_eq!(out[0], issue);
+        assert_eq!(out[1].message, "");
     }
 }
