@@ -139,7 +139,9 @@ impl crate::Feature for Rules {
         let (Some(loaded), Some(current)) = (&self.loaded, &self.current) else {
             return vec![];
         };
-        let change = |kind, text: String| ChangeDescription::new(kind, text).in_feature(SECTION);
+        let change = |kind, template: &'static str, name: &str| {
+            ChangeDescription::templated(kind, template, [name]).in_feature(SECTION)
+        };
         let mut out = Vec::new();
         if loaded.enable != current.enable {
             let text = if current.enable {
@@ -147,7 +149,7 @@ impl crate::Feature for Rules {
             } else {
                 "Firewall disabled"
             };
-            out.push(change(ChangeKind::Modified, text.to_owned()));
+            out.push(ChangeDescription::new(ChangeKind::Modified, text).in_feature(SECTION));
         }
         for rule in &current.items {
             if loaded.items.contains(rule) {
@@ -158,12 +160,12 @@ impl crate::Feature for Rules {
             } else {
                 ChangeKind::Added
             };
-            let verb = if kind == ChangeKind::Added {
-                "Rule added"
+            let template = if kind == ChangeKind::Added {
+                "Rule added: {0}"
             } else {
-                "Rule modified"
+                "Rule modified: {0}"
             };
-            let mut c = change(kind, format!("{verb}: {}", rule.name));
+            let mut c = change(kind, template, &rule.name);
             c.detail = Some(if rule.enabled {
                 rule.label()
             } else {
@@ -173,7 +175,7 @@ impl crate::Feature for Rules {
         }
         for rule in &loaded.items {
             if !current.items.iter().any(|r| r.name == rule.name) {
-                let mut c = change(ChangeKind::Removed, format!("Rule removed: {}", rule.name));
+                let mut c = change(ChangeKind::Removed, "Rule removed: {0}", &rule.name);
                 c.detail = Some(rule.label());
                 out.push(c);
             }

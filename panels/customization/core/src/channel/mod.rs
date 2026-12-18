@@ -56,13 +56,13 @@ impl crate::Feature for Channel {
         if !self.choice.changed() {
             return vec![];
         }
-        vec![ChangeDescription::new(
+        vec![ChangeDescription::templated(
             ChangeKind::Modified,
-            format!(
-                "Channel: {} → {} (takes effect after a restart)",
+            "Channel: {0} → {1} (takes effect after a restart)",
+            [
                 self.choice.loaded().unwrap_or("?"),
-                self.choice.current().unwrap_or("?")
-            ),
+                self.choice.current().unwrap_or("?"),
+            ],
         )
         .in_feature(NAME)]
     }

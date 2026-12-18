@@ -55,13 +55,10 @@ impl crate::Feature for Desktop {
         if !self.choice.changed() {
             return vec![];
         }
-        vec![ChangeDescription::new(
+        vec![ChangeDescription::templated(
             ChangeKind::Modified,
-            format!(
-                "Desktop: {} → {} (takes effect after a restart)",
-                self.choice.loaded(),
-                self.choice.current()
-            ),
+            "Desktop: {0} → {1} (takes effect after a restart)",
+            [self.choice.loaded(), self.choice.current()],
         )
         .in_feature(NAME)]
     }

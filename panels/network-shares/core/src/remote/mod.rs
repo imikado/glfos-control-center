@@ -137,16 +137,18 @@ impl crate::Feature for Remote {
                 .find(|l| l.mount_path == share.mount_path)
             {
                 None => out.push(
-                    ChangeDescription::new(
+                    ChangeDescription::templated(
                         ChangeKind::Added,
-                        format!("Remote share {} ({})", share.label, share.mount_path),
+                        "Remote share {0} ({1})",
+                        [share.label.as_str(), share.mount_path.as_str()],
                     )
                     .in_feature(SECTION),
                 ),
                 Some(old) if old != share => out.push(
-                    ChangeDescription::new(
+                    ChangeDescription::templated(
                         ChangeKind::Modified,
-                        format!("Remote share {} ({})", share.label, share.mount_path),
+                        "Remote share {0} ({1})",
+                        [share.label.as_str(), share.mount_path.as_str()],
                     )
                     .in_feature(SECTION),
                 ),
@@ -156,9 +158,10 @@ impl crate::Feature for Remote {
         for old in &loaded.items {
             if !current.items.iter().any(|c| c.mount_path == old.mount_path) {
                 out.push(
-                    ChangeDescription::new(
+                    ChangeDescription::templated(
                         ChangeKind::Removed,
-                        format!("Remote share {} ({})", old.label, old.mount_path),
+                        "Remote share {0} ({1})",
+                        [old.label.as_str(), old.mount_path.as_str()],
                     )
                     .in_feature(SECTION),
                 );

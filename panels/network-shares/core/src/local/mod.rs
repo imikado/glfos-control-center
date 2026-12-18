@@ -260,20 +260,22 @@ impl crate::Feature for Local {
         };
         let mut out = Vec::new();
         for share in &current.items {
-            let label = format!("Local share {}", share.name);
+            let label =
+                |kind| ChangeDescription::templated(kind, "Local share {0}", [share.name.as_str()]);
             match loaded.items.iter().find(|l| l.name == share.name) {
-                None => out.push(ChangeDescription::new(ChangeKind::Added, label)),
+                None => out.push(label(ChangeKind::Added)),
                 Some(old) if old != share => {
-                    out.push(ChangeDescription::new(ChangeKind::Modified, label));
+                    out.push(label(ChangeKind::Modified));
                 }
                 Some(_) => {
                     let changed = share
                         .dedicated_account()
                         .is_some_and(|a| self.passwords.contains_key(a.as_str()));
                     if changed {
-                        out.push(ChangeDescription::new(
+                        out.push(ChangeDescription::templated(
                             ChangeKind::Modified,
-                            format!("Local share {} (new password)", share.name),
+                            "Local share {0} (new password)",
+                            [share.name.as_str()],
                         ));
                     }
                 }
@@ -281,9 +283,10 @@ impl crate::Feature for Local {
         }
         for old in &loaded.items {
             if !current.items.iter().any(|c| c.name == old.name) {
-                out.push(ChangeDescription::new(
+                out.push(ChangeDescription::templated(
                     ChangeKind::Removed,
-                    format!("Local share {}", old.name),
+                    "Local share {0}",
+                    [old.name.as_str()],
                 ));
             }
         }

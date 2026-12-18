@@ -91,8 +91,12 @@ impl crate::Feature for Presets {
                 .filter(|id| !loaded.applied.contains(id))
                 .filter_map(|id| domain::catalog().find(id))
                 .map(|p| {
-                    ChangeDescription::new(ChangeKind::Added, format!("Preset added: {}", p.name))
-                        .in_feature(SECTION)
+                    ChangeDescription::templated(
+                        ChangeKind::Added,
+                        "Preset added: {0}",
+                        [p.name.as_str()],
+                    )
+                    .in_feature(SECTION)
                 })
                 .collect(),
             _ => vec![],

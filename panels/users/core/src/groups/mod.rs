@@ -96,18 +96,15 @@ impl crate::Feature for Groups {
             .changes(&Default::default())
             .into_iter()
             .map(|(name, added, removed)| {
-                let mut parts = Vec::new();
-                if !added.is_empty() {
-                    parts.push(format!("added {}", added.join(", ")));
-                }
-                if !removed.is_empty() {
-                    parts.push(format!("removed {}", removed.join(", ")));
-                }
-                ChangeDescription::new(
-                    ChangeKind::Modified,
-                    format!("Groups of {name}: {}", parts.join("; ")),
-                )
-                .in_feature(NAME)
+                let (template, args) = match (added.is_empty(), removed.is_empty()) {
+                    (false, true) => ("Groups of {0}: added {1}", vec![name, added.join(", ")]),
+                    (true, false) => ("Groups of {0}: removed {1}", vec![name, removed.join(", ")]),
+                    _ => (
+                        "Groups of {0}: added {1}; removed {2}",
+                        vec![name, added.join(", "), removed.join(", ")],
+                    ),
+                };
+                ChangeDescription::templated(ChangeKind::Modified, template, args).in_feature(NAME)
             })
             .collect()
     }

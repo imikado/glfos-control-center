@@ -76,9 +76,10 @@ impl crate::Feature for Advanced {
         for (id, value) in &after.values {
             if before.values.get(id) != Some(value) {
                 out.push(
-                    ChangeDescription::new(
+                    ChangeDescription::templated(
                         ChangeKind::Modified,
-                        format!("Advanced setting {id}: {value}"),
+                        "Advanced setting {0}: {1}",
+                        [id.to_string(), value.to_string()],
                     )
                     .in_feature(NAME),
                 );

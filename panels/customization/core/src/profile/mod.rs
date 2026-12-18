@@ -57,13 +57,10 @@ impl crate::Feature for Profile {
         if !self.choice.changed() {
             return vec![];
         }
-        vec![ChangeDescription::new(
+        vec![ChangeDescription::templated(
             ChangeKind::Modified,
-            format!(
-                "Profile: {} → {}",
-                self.choice.loaded(),
-                self.choice.current()
-            ),
+            "Profile: {0} → {1}",
+            [self.choice.loaded(), self.choice.current()],
         )
         .in_feature(NAME)]
     }

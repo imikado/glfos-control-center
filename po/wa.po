@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: glfos-control-center 0.1.0\n"
 "Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-"
 "control-center/-/issues\n"
-"POT-Creation-Date: 2026-12-17 21:54+0100\n"
+"POT-Creation-Date: 2026-12-18 20:44+0100\n"
 "PO-Revision-Date: 2026-12-17 00:00+0100\n"
 "Last-Translator: GLF OS Team\n"
 "Language-Team: wa\n"
@@ -684,25 +684,224 @@ msgstr ""
 msgid "The message cannot contain control characters"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:152
+#: crates/app/src/domain_messages.rs:153
+#, rust-format
+msgid "Profile: {0} → {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:154
+#, rust-format
+msgid "Application enabled: {0} / {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:155
+#, rust-format
+msgid "Application disabled: {0} / {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:156
+#, rust-format
+msgid "Desktop: {0} → {1} (takes effect after a restart)"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:157
+#, rust-format
+msgid "Channel: {0} → {1} (takes effect after a restart)"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:158
+#, rust-format
+msgid "Advanced setting {0}: {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:159
+msgid "Advanced mode turned on"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:160
+msgid "Advanced mode turned off"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:161
+#, rust-format
+msgid "Move {0} mount(s) from hardware-configuration.nix to disks.nix"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:162
+#, rust-format
+msgid "Mount {0} on {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:163
+#, rust-format
+msgid "Change the mount on {0}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:164
+#, rust-format
+msgid "Stop mounting {0} on {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:165
+#, rust-format
+msgid "Groups of {0}: added {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:166
+#, rust-format
+msgid "Groups of {0}: removed {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:167
+#, rust-format
+msgid "Groups of {0}: added {1}; removed {2}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:168
+#, rust-format
+msgid ""
+"Personal folder of {0} kept (the account is removed at the next restart)"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:169
+#, rust-format
+msgid "Personal folder of {0} deleted"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:170
+#, rust-format
+msgid "Administrator account {0} created"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:171
+#, rust-format
+msgid "Account {0} created"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:172
+#, rust-format
+msgid "Account {0} deleted"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:173
+#, rust-format
+msgid "Preset added: {0}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:174
+#, fuzzy, rust-format
+#| msgid "Trusted interfaces"
+msgid "Trusted interface added: {0}"
+msgstr "Interfaces di confyince"
+
+#: crates/app/src/domain_messages.rs:175
+#, fuzzy, rust-format
+#| msgid "Trusted interfaces"
+msgid "Trusted interface removed: {0}"
+msgstr "Interfaces di confyince"
+
+#: crates/app/src/domain_messages.rs:176
+#, fuzzy
+#| msgid "Firewall"
+msgid "Firewall enabled"
+msgstr "Morea d' feu"
+
+#: crates/app/src/domain_messages.rs:177
+#, fuzzy
+#| msgid "Firewall"
+msgid "Firewall disabled"
+msgstr "Morea d' feu"
+
+#: crates/app/src/domain_messages.rs:178
+#, rust-format
+msgid "Rule added: {0}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:179
+#, rust-format
+msgid "Rule modified: {0}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:180
+#, rust-format
+msgid "Rule removed: {0}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:181
+#, rust-format
+msgid "Computer name set to {0}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:182
+msgid "Computer name back to the installed one"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:183
+#, rust-format
+msgid "Local share {0}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:184
+#, rust-format
+msgid "Local share {0} (new password)"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:185
+#, rust-format
+msgid "Remote share {0} ({1})"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:186
+msgid "firewall.nix was reformatted and will be regenerated"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:187
+msgid "firewall.nix is missing and will be regenerated"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:188
+msgid "The old firewall.nix will be migrated"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:189
+msgid "disks.nix was reformatted and will be regenerated"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:190
+msgid "disks.nix is missing and will be regenerated"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:191
+msgid "The mounts of hardware-configuration.nix will be migrated"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:192
+msgid "The old Samba files will be migrated"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:193
+msgid "The prerequisites of CIFS mounts will be added"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:195
 msgid ""
 "This build has no system adapters (feature `system`): changes cannot be "
 "applied."
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:153
+#: crates/app/src/domain_messages.rs:196
 msgid ""
 "The privileged helper of the Control Center is missing: changes cannot be "
 "applied."
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:154
+#: crates/app/src/domain_messages.rs:197
 msgid ""
 "The import of ./GLF-Apps is missing from customConfig/default.nix; it will "
 "be added at the next apply"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:155
+#: crates/app/src/domain_messages.rs:198
 msgid ""
 "configuration.nix does not import ./customConfig: the settings of the "
 "Control Center are not used"
@@ -1547,21 +1746,6 @@ msgstr ""
 
 #: panels/customization/ui/src/profile/mod.rs:26
 msgid "Profile"
-msgstr ""
-
-#. Panel descriptor (title or search keyword)
-#: panels/demo/core/src/lib.rs
-msgid "demo"
-msgstr ""
-
-#. Panel descriptor (title or search keyword)
-#: panels/demo/core/src/lib.rs
-msgid "example"
-msgstr ""
-
-#. Panel descriptor (title or search keyword)
-#: panels/demo/core/src/lib.rs
-msgid "test"
 msgstr ""
 
 #: panels/demo/ui/src/message.rs:39
@@ -2605,14 +2789,6 @@ msgstr ""
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.customization.desktop:10
 msgid "customization;profile;modules;applications;desktop;gnome;plasma;channel;testing;advanced;"
-msgstr ""
-
-#: target/xtask/i18n/desktop/org.glfos.ControlCenter.demo.desktop:4
-msgid "Settings of GLF OS"
-msgstr ""
-
-#: target/xtask/i18n/desktop/org.glfos.ControlCenter.demo.desktop:10
-msgid "demo;example;test;"
 msgstr ""
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.disks.desktop:4

@@ -100,15 +100,15 @@ impl crate::Feature for Accounts {
 
     fn pending_summary(&self) -> Vec<ChangeDescription> {
         let created = self.model.created().iter().map(|(name, account)| {
-            let summary = if account.admin {
-                format!("Administrator account {name} created")
+            let template = if account.admin {
+                "Administrator account {0} created"
             } else {
-                format!("Account {name} created")
+                "Account {0} created"
             };
-            ChangeDescription::new(ChangeKind::Added, summary)
+            ChangeDescription::templated(ChangeKind::Added, template, [name])
         });
         let deleted = self.model.deleted().iter().map(|name| {
-            ChangeDescription::new(ChangeKind::Removed, format!("Account {name} deleted"))
+            ChangeDescription::templated(ChangeKind::Removed, "Account {0} deleted", [name])
         });
         created.chain(deleted).map(|c| c.in_feature(NAME)).collect()
     }

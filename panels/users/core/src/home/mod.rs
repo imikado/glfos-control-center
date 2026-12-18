@@ -55,12 +55,12 @@ impl crate::Feature for Home {
             .decisions
             .homes_to_delete()
             .map(|name| {
-                let summary = if self.decisions.deferred() {
-                    format!("Personal folder of {name} kept (the account is removed at the next restart)")
+                let template = if self.decisions.deferred() {
+                    "Personal folder of {0} kept (the account is removed at the next restart)"
                 } else {
-                    format!("Personal folder of {name} deleted")
+                    "Personal folder of {0} deleted"
                 };
-                ChangeDescription::new(ChangeKind::Removed, summary).in_feature(NAME)
+                ChangeDescription::templated(ChangeKind::Removed, template, [name]).in_feature(NAME)
             })
             .collect();
         out.sort_by(|a, b| a.summary.cmp(&b.summary));

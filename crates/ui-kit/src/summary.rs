@@ -159,7 +159,7 @@ fn change_row(change: &ChangeDescription) -> gtk::Widget {
         None => kind,
     };
     let row = adw::ActionRow::builder()
-        .title(crate::text::markup(&change.summary).as_str())
+        .title(crate::text::markup(&change.localized(|s| gettext(s))).as_str())
         .subtitle(crate::text::markup(&subtitle).as_str())
         .subtitle_selectable(true)
         .build();

@@ -70,11 +70,18 @@ impl crate::Feature for Hostname {
         if !self.choice.changed() {
             return vec![];
         }
-        let summary = match self.choice.stored() {
-            Some(name) => format!("Computer name set to {name}"),
-            None => "Computer name back to the installed one".to_owned(),
+        let change = match self.choice.stored() {
+            Some(name) => ChangeDescription::templated(
+                ChangeKind::Modified,
+                "Computer name set to {0}",
+                [name],
+            ),
+            None => ChangeDescription::new(
+                ChangeKind::Modified,
+                "Computer name back to the installed one",
+            ),
         };
-        vec![ChangeDescription::new(ChangeKind::Modified, summary).in_feature(NAME)]
+        vec![change.in_feature(NAME)]
     }
 
     fn validate(&self) -> Vec<ValidationError> {

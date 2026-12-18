@@ -55,7 +55,7 @@ mod secret;
 mod status;
 
 pub use backend::{LoadJob, Loaded, PanelBackend};
-pub use change::{ChangeDescription, ChangeKind, ValidationError};
+pub use change::{render_template, ChangeDescription, ChangeKind, ValidationError};
 pub use contribution::{Contribution, FileOp, KeyValue, RebuildMode, StateSection};
 pub use descriptor::{is_valid_panel_id, PanelDescriptor, PanelGroup, GLF_APPS_DIR};
 pub use error::{ActionError, PanelError, Refusal};

@@ -76,9 +76,12 @@ impl crate::Feature for Modules {
                 } else {
                     ChangeKind::Removed
                 };
-                let verb = if on { "enabled" } else { "disabled" };
-                ChangeDescription::new(kind, format!("Application {verb}: {group} / {app}"))
-                    .in_feature(NAME)
+                let template = if on {
+                    "Application enabled: {0} / {1}"
+                } else {
+                    "Application disabled: {0} / {1}"
+                };
+                ChangeDescription::templated(kind, template, [group, app]).in_feature(NAME)
             })
             .collect()
     }

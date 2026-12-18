@@ -167,7 +167,9 @@ impl crate::Feature for Mounts {
             return vec![];
         };
         let mut out = Vec::new();
-        let change = |kind, text: String| ChangeDescription::new(kind, text).in_feature(SECTION);
+        let change = |kind, template: &'static str, args: &[&str]| {
+            ChangeDescription::templated(kind, template, args.iter().copied()).in_feature(SECTION)
+        };
         for new in &current.items {
             match loaded
                 .items
@@ -176,11 +178,13 @@ impl crate::Feature for Mounts {
             {
                 None => out.push(change(
                     ChangeKind::Added,
-                    format!("Mount {} on {}", new.device, new.mount_point),
+                    "Mount {0} on {1}",
+                    &[new.device.as_ref(), new.mount_point.as_ref()],
                 )),
                 Some(old) if old != new => out.push(change(
                     ChangeKind::Modified,
-                    format!("Change the mount on {}", new.mount_point),
+                    "Change the mount on {0}",
+                    &[new.mount_point.as_ref()],
                 )),
                 Some(_) => {}
             }
@@ -193,7 +197,8 @@ impl crate::Feature for Mounts {
             {
                 out.push(change(
                     ChangeKind::Removed,
-                    format!("Stop mounting {} on {}", old.device, old.mount_point),
+                    "Stop mounting {0} on {1}",
+                    &[old.device.as_ref(), old.mount_point.as_ref()],
                 ));
             }
         }

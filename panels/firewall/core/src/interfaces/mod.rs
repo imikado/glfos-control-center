@@ -93,7 +93,9 @@ impl crate::Feature for Interfaces {
         let (Some(loaded), Some(current)) = (&self.loaded, &self.current) else {
             return vec![];
         };
-        let change = |kind, text: String| ChangeDescription::new(kind, text).in_feature(SECTION);
+        let change = |kind, template: &'static str, name: &str| {
+            ChangeDescription::templated(kind, template, [name]).in_feature(SECTION)
+        };
         let added = current
             .trusted
             .iter()
@@ -103,13 +105,10 @@ impl crate::Feature for Interfaces {
             .iter()
             .filter(|t| !current.trusted.contains(t));
         added
-            .map(|n| change(ChangeKind::Added, format!("Trusted interface added: {n}")))
-            .chain(removed.map(|n| {
-                change(
-                    ChangeKind::Removed,
-                    format!("Trusted interface removed: {n}"),
-                )
-            }))
+            .map(|n| change(ChangeKind::Added, "Trusted interface added: {0}", n))
+            .chain(
+                removed.map(|n| change(ChangeKind::Removed, "Trusted interface removed: {0}", n)),
+            )
             .collect()
     }
 

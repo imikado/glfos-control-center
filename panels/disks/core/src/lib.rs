@@ -586,12 +586,10 @@ impl PanelBackend for DisksBackend {
         };
         let mut out = Vec::new();
         if !ready.candidates.is_empty() {
-            out.push(ChangeDescription::new(
+            out.push(ChangeDescription::templated(
                 ChangeKind::Migration,
-                format!(
-                    "Move {} mount(s) from hardware-configuration.nix to disks.nix",
-                    ready.candidates.len()
-                ),
+                "Move {0} mount(s) from hardware-configuration.nix to disks.nix",
+                [ready.candidates.len().to_string()],
             ));
         } else if let Some(reason) = &ready.regenerate {
             out.push(ChangeDescription::new(ChangeKind::Modified, reason.clone()));
