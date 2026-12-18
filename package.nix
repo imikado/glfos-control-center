@@ -118,12 +118,18 @@ rustPlatform.buildRustPackage {
     util-linux # flock du faux glf-update
   ];
   preCheck = ''
+    # Les tests activent le panneau `demo` (dev-dependencies) : compilés dans un
+    # dossier à part, ils ne remplacent pas les binaires livrés (BUG-IMPL-20-003).
+    export CARGO_TARGET_DIR=$TMPDIR/test-target
     export HOME=$TMPDIR/home NIX_STATE_DIR=$TMPDIR/nix-state NIX_LOG_DIR=$TMPDIR/nix-log NIX_STORE_DIR=$TMPDIR/nix-store
     # Pas de base SQLite partagée entre tests parallèles : magasin factice.
     export NIX_REMOTE=dummy://
     mkdir -p "$HOME" "$NIX_STATE_DIR" "$NIX_LOG_DIR"
     # Pas de /usr/bin/env dans le bac à sable : faux programmes sur le bash du store.
     patchShebangs tests/fixtures/bin panels/network-shares/core/tests/fixtures/smbclient
+  '';
+  postCheck = ''
+    unset CARGO_TARGET_DIR
   '';
 
   nativeBuildInputs = [

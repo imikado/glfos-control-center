@@ -17,6 +17,9 @@ path = "src/main.rs"
 default = ["system"]
 # Adaptateurs du vrai système (glfos-system, IMPL-02).
 system = ["dep:glfos-system"]
+# Panneau de démonstration (exemple du contrat), absent du paquet livré
+# (BUG-IMPL-20-003) : développement et captures.
+demo-panel = ["glfos-registry/demo", "glfos-registry-views/demo"]
 
 [dependencies]
 glfos-core.workspace = true

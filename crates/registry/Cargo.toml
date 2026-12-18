@@ -10,11 +10,13 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["demo", "firewall", "scheduler", "disks", "network-shares", "customization", "users", "about"]
+default = ["firewall", "scheduler", "disks", "network-shares", "customization", "users", "about"]
 # Un panneau = une feature (§4.7), activée par défaut. Les mêmes features
 # existent dans `glfos-registry-views` (views/Cargo.toml).
-# `demo` : panneau de démonstration, exemple vivant du contrat. À retirer des
-# features par défaut dès que les vrais panneaux sont inscrits.
+# `demo` : panneau de démonstration, exemple vivant du contrat. Hors des
+# features par défaut (BUG-IMPL-20-003) : le paquet livré ne le contient pas.
+# Activée par les tests (dev-dependencies) ou à la main :
+# `cargo run -p glfos-control-center --features demo-panel`.
 demo = ["dep:glfos-panel-demo"]
 firewall = ["dep:glfos-panel-firewall"]
 scheduler = ["dep:glfos-panel-scheduler"]

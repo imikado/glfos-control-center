@@ -42,6 +42,15 @@ pkgs.runCommand "glfos-cc-package-contents"
     done
     grep -l -- '--panel' $out_pkg/share/applications/*.desktop > /dev/null
 
+    # Le panneau de démonstration n'est pas livré (BUG-IMPL-20-003) : ni son
+    # .desktop, ni son code dans l'interface, ni son fichier de marque.
+    if ls $out_pkg/share/applications/ | grep -qi demo; then echo "demo panel .desktop shipped" >&2; exit 1; fi
+    if grep -rl -- '--panel demo' $out_pkg/share/applications/; then echo "demo panel launcher shipped" >&2; exit 1; fi
+    for bin in $out_pkg/bin/.glfos-control-center-wrapped $out_pkg/bin/glfos-control-center $helper; do
+      [ -f "$bin" ] || continue
+      if strings "$bin" | grep -q "glfos-demo.txt"; then echo "demo panel compiled into $bin" >&2; exit 1; fi
+    done
+
     # Traductions : un .mo par langue de po/.
     for p in $po/*.po; do
       [ -e "$p" ] || continue

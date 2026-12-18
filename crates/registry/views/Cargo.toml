@@ -10,8 +10,9 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["demo", "firewall", "scheduler", "disks", "network-shares", "customization", "users", "about"]
-# Mêmes features que glfos-registry, une par panneau.
+default = ["firewall", "scheduler", "disks", "network-shares", "customization", "users", "about"]
+# Mêmes features que glfos-registry, une par panneau (`demo` : hors défaut,
+# BUG-IMPL-20-003).
 demo = ["glfos-registry/demo", "dep:glfos-panel-demo-ui"]
 firewall = ["glfos-registry/firewall", "dep:glfos-panel-firewall-ui"]
 scheduler = ["glfos-registry/scheduler", "dep:glfos-panel-scheduler-ui"]

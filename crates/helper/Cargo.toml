@@ -44,5 +44,9 @@ rustix = { version = "1.1", features = ["fs", "process"] }
 # Licence Apache-2.0 / MIT, déjà dans le graphe (glfos-system).
 tempfile = "3"
 
+# Les tests pilotent le panneau `demo`, absent du paquet livré.
+[dev-dependencies]
+glfos-registry = { workspace = true, features = ["demo"] }
+
 [lints]
 workspace = true
