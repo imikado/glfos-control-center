@@ -131,7 +131,12 @@ pub fn interpret(snapshot: &Snapshot) -> Outcome {
                     StateError::UnsupportedFormat(_) => {
                         "glf-customizer-state.nix was written by a newer version; nothing will be changed"
                     }
-                    _ => "glf-customizer-state.nix cannot be read",
+                    StateError::MissingFormat | StateError::InvalidFormat => {
+                        "glf-customizer-state.nix has no readable format line"
+                    }
+                    StateError::InvalidBoolean { .. } => {
+                        "glf-customizer-state.nix contains a line the Control Center does not understand"
+                    }
                 };
                 return degraded(message, &snapshot.state.real_path, error.to_string());
             }

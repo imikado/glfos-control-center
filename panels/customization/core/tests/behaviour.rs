@@ -304,3 +304,26 @@ fn a_setting_defined_by_hand_and_by_the_region_blocks_the_application() {
         .any(|e| format!("{e:?}").contains("glf.profile")));
     assert!(b.contribution().is_err());
 }
+
+/// BUG-QA-01-008 : le panneau dégradé dit pourquoi (la fenêtre affiche seule
+/// le message, le panneau n'a plus de page propre).
+#[test]
+fn a_degraded_state_says_why_it_cannot_be_read() {
+    let t = tree_with(None, Some("customizer-state/missing-format.nix"));
+    let b = load(&t);
+    let issues = b.health();
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    assert_eq!(
+        issues[0].message,
+        "glf-customizer-state.nix has no readable format line"
+    );
+
+    let bad =
+        corpus_text("customizer-state/v1-real-advanced.nix").replacen("= true;", "= maybe;", 1);
+    let t = tree_with(None, None).with_file(STATE, bad);
+    let issues = load(&t).health();
+    assert_eq!(
+        issues[0].message,
+        "glf-customizer-state.nix contains a line the Control Center does not understand"
+    );
+}
