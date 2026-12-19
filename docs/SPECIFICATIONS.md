@@ -1141,7 +1141,7 @@ Aucun jalon ne dépend d'une modification de glf-update (§5.5). Seule l'intégr
 2. **Découpage de glf-customizer** en trois panneaux (Personnalisation, Utilisateurs, À propos) ou un seul panneau ?
 3. **Évolutions de glf-update** (non bloquantes, §5.5) : lesquelles proposer à l'équipe glf-os, et à quelle échéance ?
 4. **Historique Git** : importer l'historique des cinq dépôts (`git subtree`) ou repartir d'un historique neuf en référençant les dépôts d'origine ?
-5. **Ordonnanceur au démarrage** : garder `/var/lib/glf-scx/config.toml` (chemin lu par le module glf-os via `/etc/scx_loader/config.toml`) ou le renommer avec une migration côté glf-os ?
+5. **Ordonnanceur au démarrage** : garder `/var/lib/glf-scx/config.toml` (chemin lu par le module glf-os via `/etc/scx_loader/config.toml`) ou le renommer avec une migration côté glf-os ? **Tranché (2026-12-19) : chemin gardé, aucune migration.**
 6. **Découverte SMB** : `smbclient` (dépendance système) ou crate native ?
 7. **Données en JSON** (§4.5) : valider `GLF-Apps/<id>/settings.json` comme source de vérité, avec le `.nix` généré à côté et son empreinte dans le JSON pour décider s'il faut le relire. Alternative : pas de JSON, et relecture systématique du `.nix` par son arbre syntaxique. C'est plus lent, et les métadonnées sans équivalent Nix (noms de règles) retournent dans des commentaires.
 8. **Réseau en `--apply-config`** (§5.5) : glf-update 1.5.0 attend Internet jusqu'à 10 min même pour une modification locale. Le proposer comme évolution à l'équipe glf-os ? En attendant, l'interface prévient avant d'appliquer.

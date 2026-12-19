@@ -61,16 +61,20 @@ appelle par leur chemin du store, fixé à la compilation (jamais par `PATH`).
 Constat : `modules/glf-apps/glf-update/default.nix` (l.55-70) utilise `pkgs.nix` et
 `pkgs.nixos-rebuild` ; **aucun module de glf-os n'utilise `config.nix.package` ni
 `config.system.build.nixos-rebuild`** (ce dernier est **[à vérifier]** sur le nixpkgs
-des canaux GLF). Deux options, au choix de l'utilisateur :
+des canaux GLF).
 
-- dans l'overlay (`final.callPackage "${glfos-control-center}/package.nix" { }`) :
-  `nix` et `nixos-rebuild` sont alors ceux de nixpkgs (`final.nix`,
-  `final.nixos-rebuild`), les mêmes que ceux de `glf-update` tant que les canaux
-  sont communs ; le plus simple, aligné sur les autres paquets ;
-- dans un module (où `config` existe), avec `nix = config.nix.package;
-  inherit (pkgs) nixos-rebuild;` : exactement le `nix` du système
-  (ANS-REQ-IMPL-02-001). Un module du sous-flake `glf-apps` n'a pas `inputs` en
-  argument : passer la source par `specialArgs`, ou placer le module dans `modules/`.
+**Décision de l'utilisateur (2026-12-19) : dans l'overlay**, comme les autres
+GLF Apps, enveloppé dans `retagGlfApp` (section 4) :
+
+```nix
+glfos-control-center = retagGlfApp (final.callPackage "${glfos-control-center}/package.nix" { });
+```
+
+`nix` et `nixos-rebuild` sont alors ceux de nixpkgs (`final.nix`,
+`final.nixos-rebuild`), les mêmes que ceux de `glf-update` ; glf-os ne change pas
+`nix.package`, donc `final.nix` est aussi le `nix` du système. Si glf-os change un
+jour `nix.package` (Lix…), passer l'appel dans un module avec
+`nix = config.nix.package; inherit (pkgs) nixos-rebuild;` (ANS-REQ-IMPL-02-001).
 
 Autres programmes figés à la compilation (`passthru.helperPrograms`) :
 `nix-instantiate`, `nixfmt`, `lsblk`, `blkid`, `sgdisk`, `mkfs.ext4`, `smbpasswd`,
@@ -191,8 +195,9 @@ et un fichier par panneau :
 de catégorie `X-GLF-Apps`, que `retagGlfApp` impose aux anciennes applications. Le
 `.desktop` du Centre de contrôle a `Categories=Settings;`
 (`data/org.glfos.ControlCenter.desktop.in`) : il ne sera **pas** dans « GLF Apps ».
-À décider : l'envelopper dans `retagGlfApp` côté glf-os (aucun changement ici), ou
-changer les catégories dans ce dépôt (BUG-IMPL-20-004). Le dossier GNOME `GLF-System`
+**Décision de l'utilisateur (2026-12-19)** : glf-os l'enveloppe dans `retagGlfApp`
+(section 1) ; les `.desktop` de ce dépôt gardent `Categories=Settings;`, standard
+hors glf-os (BUG-IMPL-20-004 clos sans changement de code). Le dossier GNOME `GLF-System`
 (liste explicite d'identifiants) ne contient aucun des anciens lanceurs.
 
 ## 5. Module glf-scx  [vérifié]
@@ -224,8 +229,8 @@ c'est **`modules/gaming/scx.nix`**, activé par `glf.features.gaming.apps.scx.en
 3. **Fichier de démarrage** : le panneau lit et écrit toujours
    `/var/lib/glf-scx/config.toml`, même chemin et même format que glf-scx ;
    `/etc/scx_loader/config.toml` pointe dessus (vérifié). Question de la spec §11.5
-   (renommer avec migration côté glf-os ?) : **gardé tel quel** tant que
-   l'utilisateur ne décide pas autrement. Qui crée ce fichier au premier démarrage
+   (renommer avec migration côté glf-os ?) : **gardé tel quel**, décision de
+   l'utilisateur (2026-12-19) ; aucune migration. Qui crée ce fichier au premier démarrage
    (le lien est pendant tant qu'il n'existe pas) : le binaire `glf-scx` n'est pas
    dans glf-os, **[à vérifier]**.
 
@@ -293,7 +298,8 @@ c'est **`modules/gaming/scx.nix`**, activé par `glf.features.gaming.apps.scx.en
   `services.samba` est déclaré par les fichiers que génère le Centre de contrôle.
   **`cifs-utils`** n'est installé par **aucun** module de glf-os (grep) : sans lui,
   les montages distants du panneau Partages réseau signalent un prérequis manquant ;
-  à ajouter au module du Centre de contrôle si l'utilisateur le souhaite.
+  **décision de l'utilisateur (2026-12-19)** : le module du Centre de contrôle
+  ajoute `pkgs.cifs-utils` à `environment.systemPackages`.
   `nixos-rebuild`, `nix`, `systemd`, `polkit` : présents.
 
 ## 7. Données des utilisateurs : rien à migrer côté glf-os
@@ -327,10 +333,10 @@ glf-os n'a rien à livrer pour cela. À savoir pour le support :
 Sur une machine virtuelle ou un système GLF OS réel (rien de ceci n'a pu être
 fait ici, COMMON §4) :
 
-- `nix build` du paquet dans glf-os (overlay ou module, section 1) ; l'existence de `config.system.build.nixos-rebuild` ;
+- `nix build` du paquet dans glf-os (overlay avec `retagGlfApp`, section 1) ;
 - noms réels des binaires, `.desktop` et actions polkit des cinq anciennes applications (sections 2 et 3) ;
 - qui crée `/var/lib/glf-scx/config.toml` au premier démarrage (section 5) ;
-- `Categories` du `.desktop` du Centre de contrôle dans les menus GNOME et Plasma (section 4) ;
+- le Centre de contrôle et ses lanceurs dans le dossier « GLF Apps » des menus GNOME et Plasma, après `retagGlfApp` (section 4) ;
 - les fichiers hérités `customConfig/firewall.nix`, `samba*.nix` : `userconfig/` ne livre que `customConfig/default.nix`, ils sont écrits par les anciennes applications (leur forme exacte vient de leurs dépôts) ;
 - `pkexec` : une application réelle, avec la fenêtre polkit de l'action
   `org.glfos.control-center.apply` ;
@@ -343,6 +349,7 @@ fait ici, COMMON §4) :
 
 ## 10. Questions ouvertes qui touchent l'intégration (décisions de l'utilisateur)
 
-Q4, Q5 et Q7 sont tranchées (spec §4.6 et §8.7, README du panneau Partages réseau). Reste :
-
-- Spec §11.5 : renommer ou non `/var/lib/glf-scx/config.toml` (section 5).
+Q4, Q5 et Q7 sont tranchées (spec §4.6 et §8.7, README du panneau Partages réseau).
+Tranchées le 2026-12-19 : paquet appelé dans l'overlay avec `retagGlfApp`
+(sections 1 et 4), `cifs-utils` installé par le module (section 6), spec §11.5 :
+`/var/lib/glf-scx/config.toml` gardé (section 5). Aucune question ouverte ici.
