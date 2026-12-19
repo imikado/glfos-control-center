@@ -1535,19 +1535,19 @@ msgstr ""
 
 #: data/org.glfos.ControlCenter.desktop.in:3
 msgid "GLF OS Control Center"
-msgstr ""
+msgstr "Centro di controllo di GLF OS"
 
 #: data/org.glfos.ControlCenter.desktop.in:4
 msgid "Settings"
-msgstr ""
+msgstr "Impostazioni"
 
 #: data/org.glfos.ControlCenter.desktop.in:5
 msgid "All the settings of GLF OS in one place"
-msgstr ""
+msgstr "Tutte le impostazioni di GLF OS in un unico posto"
 
 #: data/org.glfos.ControlCenter.desktop.in:10
 msgid "settings;preferences;configuration;glf;nixos;"
-msgstr ""
+msgstr "impostazioni;preferenze;configurazione;glf;nixos;"
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:9
 msgid ""
@@ -1933,7 +1933,7 @@ msgstr ""
 
 #: panels/disks/ui/src/inventory/mod.rs:20
 msgid "Disks"
-msgstr ""
+msgstr "Dischi"
 
 #: panels/disks/ui/src/inventory/mod.rs:21
 msgid "Disks and partitions detected on this computer"
@@ -2849,11 +2849,11 @@ msgstr ""
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.about.desktop:3
 msgid "About"
-msgstr ""
+msgstr "Informazioni"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.about.desktop:4
 msgid "Computer name and information about GLF OS"
-msgstr ""
+msgstr "Nome del computer e informazioni su GLF OS"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.about.desktop:10
 msgid ""
@@ -2862,23 +2862,23 @@ msgstr ""
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.customization.desktop:3
 msgid "Customization"
-msgstr ""
+msgstr "Personalizzazione"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.customization.desktop:4
 msgid "Change the Customization settings of GLF OS"
-msgstr ""
+msgstr "Modifica le impostazioni di personalizzazione di GLF OS"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.customization.desktop:10
 msgid "customization;profile;modules;applications;desktop;gnome;plasma;channel;testing;advanced;"
-msgstr ""
+msgstr "personalizzazione;profilo;moduli;applicazioni;desktop;gnome;plasma;canale;testing;avanzate;"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.disks.desktop:4
 msgid "Change the Disks settings of GLF OS"
-msgstr ""
+msgstr "Modifica le impostazioni dei dischi di GLF OS"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.disks.desktop:10
 msgid "disks;partitions;mount;format;storage;drive;usb;"
-msgstr ""
+msgstr "dischi;partizioni;montare;formattare;archiviazione;unità;usb;"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.firewall.desktop:3
 msgid "Firewall"
@@ -2886,44 +2886,44 @@ msgstr "Firewall"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.firewall.desktop:4
 msgid "Change the Firewall settings of GLF OS"
-msgstr ""
+msgstr "Modifica le impostazioni del firewall di GLF OS"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.firewall.desktop:10
 msgid "firewall;ports;network;security;rules;"
-msgstr ""
+msgstr "firewall;porte;rete;sicurezza;regole;"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.network-shares.desktop:3
 msgid "Network Shares"
-msgstr ""
+msgstr "Condivisioni di rete"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.network-shares.desktop:4
 msgid "Change the Network Shares settings of GLF OS"
-msgstr ""
+msgstr "Modifica le impostazioni delle condivisioni di rete di GLF OS"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.network-shares.desktop:10
 msgid "network-shares;samba;smb;cifs;share;mount;nas;"
-msgstr ""
+msgstr "condivisioni di rete;samba;smb;cifs;condivisione;montare;nas;"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.scheduler.desktop:3
 msgid "Processor"
-msgstr ""
+msgstr "Processore"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.scheduler.desktop:4
 msgid "Choose the processor scheduler of GLF OS"
-msgstr ""
+msgstr "Scegli lo scheduler del processore di GLF OS"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.scheduler.desktop:10
 msgid "processor;scheduler;cpu;sched-ext;scx;gaming;latency;"
-msgstr ""
+msgstr "processore;scheduler;cpu;sched-ext;scx;giochi;latenza;"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.users.desktop:3
 msgid "Users"
-msgstr ""
+msgstr "Utenti"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.users.desktop:4
 msgid "Create and delete user accounts and choose their groups"
-msgstr ""
+msgstr "Crea ed elimina account utente e scegli i loro gruppi"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.users.desktop:10
 msgid "users;accounts;account;password;groups;administrator;home folder;"
-msgstr ""
+msgstr "utenti;account;password;gruppi;amministratore;cartella personale;"
