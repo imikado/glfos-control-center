@@ -353,10 +353,7 @@ impl PanelBackend for DemoBackend {
         };
         let mut out = Vec::new();
         if let Some(migration) = &ready.migration {
-            out.push(
-                ChangeDescription::new(ChangeKind::Migration, migration.describe())
-                    .in_feature("message"),
-            );
+            out.push(migration.change().in_feature("message"));
         }
         if let Some(reason) = &ready.regenerate {
             out.push(

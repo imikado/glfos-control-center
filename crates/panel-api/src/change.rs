@@ -36,6 +36,12 @@ pub struct ChangeDescription {
     pub args: Vec<String>,
     /// Détail facultatif (valeurs avant/après).
     pub detail: Option<String>,
+    /// Gabarit anglais traduisible du détail (comme `msgid`), s'il en a un.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail_msgid: Option<String>,
+    /// Valeurs insérées dans le gabarit du détail (jamais traduites).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub detail_args: Vec<String>,
 }
 
 impl ChangeDescription {
@@ -48,6 +54,8 @@ impl ChangeDescription {
             msgid: None,
             args: Vec::new(),
             detail: None,
+            detail_msgid: None,
+            detail_args: Vec::new(),
         }
     }
 
@@ -68,6 +76,8 @@ impl ChangeDescription {
             msgid: Some(template.to_owned()),
             args,
             detail: None,
+            detail_msgid: None,
+            detail_args: Vec::new(),
         }
     }
 
@@ -77,6 +87,29 @@ impl ChangeDescription {
         match &self.msgid {
             Some(template) => render_template(&translate(template), &self.args),
             None => translate(&self.summary),
+        }
+    }
+
+    /// Détail décrit par un gabarit traduisible (à lister dans
+    /// `crates/app/src/domain_messages.rs`), rempli avec `args`.
+    pub fn with_templated_detail<I, S>(mut self, template: &'static str, args: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        let args: Vec<String> = args.into_iter().map(Into::into).collect();
+        self.detail = Some(render_template(template, &args));
+        self.detail_msgid = Some(template.to_owned());
+        self.detail_args = args;
+        self
+    }
+
+    /// Détail à afficher : le gabarit traduit par `translate` puis rempli, ou
+    /// le détail brut (valeurs, jamais traduit).
+    pub fn localized_detail(&self, translate: impl Fn(&str) -> String) -> Option<String> {
+        match &self.detail_msgid {
+            Some(template) => Some(render_template(&translate(template), &self.detail_args)),
+            None => self.detail.clone(),
         }
     }
 
@@ -156,6 +189,17 @@ mod tests {
         assert_eq!(
             c.localized(|t| t.replace("Rule", "Règle")),
             "Règle a{1} on b"
+        );
+    }
+
+    #[test]
+    fn templated_detail_is_translated_then_filled() {
+        let c = ChangeDescription::new(ChangeKind::Added, "x")
+            .with_templated_detail("{0} (disabled)", ["SSH"]);
+        assert_eq!(c.detail.as_deref(), Some("SSH (disabled)"));
+        assert_eq!(
+            c.localized_detail(|t| t.replace("disabled", "désactivée")),
+            Some("SSH (désactivée)".to_owned())
         );
     }
 

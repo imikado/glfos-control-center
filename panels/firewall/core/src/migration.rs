@@ -4,7 +4,9 @@
 //! `GLF-Apps/firewall/` ; cette migration retire l'ancien fichier et son
 //! import de `customConfig/default.nix`.
 
-use glfos_panel_api::{FileOp, Migration, MigrationItem, PanelError};
+use glfos_panel_api::{
+    ChangeDescription, ChangeKind, FileOp, Migration, MigrationItem, PanelError,
+};
 
 use crate::files::{ReadFile, LEGACY_IMPORT};
 use crate::DESCRIPTOR;
@@ -49,7 +51,15 @@ impl Migration for LegacyFirewallMigration {
     }
 
     fn describe(&self) -> String {
-        format!("Move {} to {}", self.legacy.path, DESCRIPTOR.glf_apps_dir())
+        self.change().summary
+    }
+
+    fn change(&self) -> ChangeDescription {
+        ChangeDescription::templated(
+            ChangeKind::Migration,
+            "Move {0} to {1}",
+            [self.legacy.path.to_string(), DESCRIPTOR.glf_apps_dir()],
+        )
     }
 
     fn items(&self) -> Vec<MigrationItem> {

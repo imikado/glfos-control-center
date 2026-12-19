@@ -770,10 +770,7 @@ impl PanelBackend for NetworkSharesBackend {
         };
         let mut out = Vec::new();
         if let Some(migration) = &ready.migration {
-            out.push(ChangeDescription::new(
-                ChangeKind::Migration,
-                migration.describe(),
-            ));
+            out.push(migration.change());
         }
         if let Some(reason) = &ready.regenerate {
             if ready.migration.is_none() {

@@ -13,7 +13,9 @@
 //! avant d'appliquer est pris en compte, et `contribution()` n'écrit pas les
 //! mêmes fichiers (le pipeline refuse deux écritures du même fichier).
 
-use glfos_panel_api::{FileOp, Migration, MigrationItem, PanelError};
+use glfos_panel_api::{
+    ChangeDescription, ChangeKind, FileOp, Migration, MigrationItem, PanelError,
+};
 
 use crate::files::ReadFile;
 use crate::nix;
@@ -54,10 +56,14 @@ impl Migration for LegacyDisksMigration {
     }
 
     fn describe(&self) -> String {
-        format!(
-            "Move the mounts of {} to {}",
-            self.hardware.path,
-            DESCRIPTOR.glf_apps_dir()
+        self.change().summary
+    }
+
+    fn change(&self) -> ChangeDescription {
+        ChangeDescription::templated(
+            ChangeKind::Migration,
+            "Move the mounts of {0} to {1}",
+            [self.hardware.path.to_string(), DESCRIPTOR.glf_apps_dir()],
         )
     }
 

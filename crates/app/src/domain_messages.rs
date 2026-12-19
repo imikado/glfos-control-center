@@ -196,8 +196,42 @@ pub fn domain_messages() -> Vec<String> {
         gettext("The prerequisites of CIFS mounts will be added"),
         // app
         gettext("This build has no system adapters (feature `system`): changes cannot be applied."),
+        // wiring (check_privileges)
+        gettext("pkexec is not executable"),
+        gettext("pkexec is not setuid root"),
+        gettext("pkexec is not a regular file"),
+        gettext("pkexec is missing"),
+        gettext("pkexec cannot be checked"),
+        gettext("The privileged helper is not executable"),
+        gettext("The privileged helper is not setuid root"),
+        gettext("The privileged helper is not a regular file"),
+        gettext("The privileged helper is missing"),
+        gettext("The privileged helper cannot be checked"),
+        // details of changes and migrations
+        gettext("{0} (disabled)"),
+        gettext("Move {0} to {1}"),
+        gettext("Move the mounts of {0} to {1}"),
+        gettext("Move the Samba files to {0}"),
         gettext("The privileged helper of the Control Center is missing: changes cannot be applied."),
         gettext("The import of ./GLF-Apps is missing from customConfig/default.nix; it will be added at the next apply"),
         gettext("configuration.nix does not import ./customConfig: the settings of the Control Center are not used"),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Chaque message de `check_privileges` doit être extractible
+    /// (BUG-INTEG-00-011).
+    #[test]
+    fn every_wiring_message_is_listed_for_extraction() {
+        let listed = domain_messages();
+        for message in glfos_core::usecase::privilege_messages() {
+            assert!(
+                listed.iter().any(|m| m == message),
+                "message de câblage non listé : {message}"
+            );
+        }
+    }
 }

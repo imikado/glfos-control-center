@@ -293,36 +293,81 @@ pub fn check_wiring(
     }
 }
 
+/// Fichier dont `check_privileges` vérifie la présence et les droits.
+#[derive(Clone, Copy)]
+enum Target {
+    Pkexec,
+    Helper,
+}
+
+/// Défaut constaté sur un fichier privilégié.
+#[derive(Clone, Copy)]
+enum Defect {
+    NotExecutable,
+    NotSetuidRoot,
+    NotRegularFile,
+    Missing,
+    CannotBeChecked,
+}
+
+/// Phrases complètes (une par cas) : chacune est un msgid traduisible, listé
+/// dans `crates/app/src/domain_messages.rs` (BUG-INTEG-00-011).
+const fn privilege_message(target: Target, defect: Defect) -> &'static str {
+    match (target, defect) {
+        (Target::Pkexec, Defect::NotExecutable) => "pkexec is not executable",
+        (Target::Pkexec, Defect::NotSetuidRoot) => "pkexec is not setuid root",
+        (Target::Pkexec, Defect::NotRegularFile) => "pkexec is not a regular file",
+        (Target::Pkexec, Defect::Missing) => "pkexec is missing",
+        (Target::Pkexec, Defect::CannotBeChecked) => "pkexec cannot be checked",
+        (Target::Helper, Defect::NotExecutable) => "The privileged helper is not executable",
+        (Target::Helper, Defect::NotSetuidRoot) => "The privileged helper is not setuid root",
+        (Target::Helper, Defect::NotRegularFile) => "The privileged helper is not a regular file",
+        (Target::Helper, Defect::Missing) => "The privileged helper is missing",
+        (Target::Helper, Defect::CannotBeChecked) => "The privileged helper cannot be checked",
+    }
+}
+
+/// Tous les messages de `check_privileges`, pour l'extraction et les tests.
+pub fn privilege_messages() -> Vec<&'static str> {
+    let mut out = Vec::new();
+    for target in [Target::Pkexec, Target::Helper] {
+        for defect in [
+            Defect::NotExecutable,
+            Defect::NotSetuidRoot,
+            Defect::NotRegularFile,
+            Defect::Missing,
+            Defect::CannotBeChecked,
+        ] {
+            out.push(privilege_message(target, defect));
+        }
+    }
+    out
+}
+
 /// `pkexec` setuid root, helper exécutable (§5.8, dernière ligne du tableau
 /// « Pannes pendant l'application »).
 pub fn check_privileges(fs: &dyn FileSystem, paths: &SystemPaths) -> Vec<Issue> {
     let mut issues = Vec::new();
-    let mut check = |path: &Path, what: &str, setuid: bool| match fs.metadata(path) {
-        Ok(Some(info)) if info.kind == FileKind::File => {
-            if info.mode & 0o111 == 0 {
-                issues.push(
-                    Issue::error(format!("{what} is not executable")).with_path(path.to_owned()),
-                );
-            } else if setuid && (info.uid != 0 || info.mode & 0o4000 == 0) {
-                issues.push(
-                    Issue::error(format!("{what} is not setuid root")).with_path(path.to_owned()),
-                );
+    let mut check = |path: &Path, target: Target, setuid: bool| {
+        let report = |defect: Defect| {
+            Issue::error(privilege_message(target, defect)).with_path(path.to_owned())
+        };
+        match fs.metadata(path) {
+            Ok(Some(info)) if info.kind == FileKind::File => {
+                if info.mode & 0o111 == 0 {
+                    issues.push(report(Defect::NotExecutable));
+                } else if setuid && (info.uid != 0 || info.mode & 0o4000 == 0) {
+                    issues.push(report(Defect::NotSetuidRoot));
+                }
             }
+            Ok(Some(_)) => issues.push(report(Defect::NotRegularFile)),
+            Ok(None) => issues.push(report(Defect::Missing)),
+            Err(e) => issues.push(report(Defect::CannotBeChecked).with_detail(e.to_string())),
         }
-        Ok(Some(_)) => issues
-            .push(Issue::error(format!("{what} is not a regular file")).with_path(path.to_owned())),
-        Ok(None) => {
-            issues.push(Issue::error(format!("{what} is missing")).with_path(path.to_owned()))
-        }
-        Err(e) => issues.push(
-            Issue::error(format!("{what} cannot be checked"))
-                .with_path(path.to_owned())
-                .with_detail(e.to_string()),
-        ),
     };
     // En bac à sable (faux pkexec des tests), pas d'exigence de setuid.
-    check(&paths.pkexec, "pkexec", !paths.is_sandboxed());
-    check(&paths.helper, "The privileged helper", false);
+    check(&paths.pkexec, Target::Pkexec, !paths.is_sandboxed());
+    check(&paths.helper, Target::Helper, false);
     issues
 }
 

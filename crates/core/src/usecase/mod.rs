@@ -36,6 +36,6 @@ pub use whitelist::{
 };
 pub use wiring::{
     check_privileges, check_wiring, glf_apps_import_status, index_modules, managed_modules,
-    read_wiring, wiring_ops, ImportStatus, ReadFile, WiringError, WiringReport, WiringState,
-    MANUAL_IMPORT_LINE,
+    privilege_messages, read_wiring, wiring_ops, ImportStatus, ReadFile, WiringError, WiringReport,
+    WiringState, MANUAL_IMPORT_LINE,
 };

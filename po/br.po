@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: glfos-control-center 0.1.0\n"
 "Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-"
 "control-center/-/issues\n"
-"POT-Creation-Date: 2026-12-18 22:18+0100\n"
+"POT-Creation-Date: 2026-12-19 10:37+0100\n"
 "PO-Revision-Date: 2026-12-17 00:00+0100\n"
 "Last-Translator: GLF OS Team\n"
 "Language-Team: br\n"
@@ -905,19 +905,79 @@ msgid ""
 "applied."
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:199
+#: crates/app/src/domain_messages.rs:200
+msgid "pkexec is not executable"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:201
+msgid "pkexec is not setuid root"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:202
+msgid "pkexec is not a regular file"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:203
+msgid "pkexec is missing"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:204
+msgid "pkexec cannot be checked"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:205
+msgid "The privileged helper is not executable"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:206
+msgid "The privileged helper is not setuid root"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:207
+msgid "The privileged helper is not a regular file"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:208
+msgid "The privileged helper is missing"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:209
+msgid "The privileged helper cannot be checked"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:211
+#, rust-format
+msgid "{0} (disabled)"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:212
+#, rust-format
+msgid "Move {0} to {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:213
+#, rust-format
+msgid "Move the mounts of {0} to {1}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:214
+#, rust-format
+msgid "Move the Samba files to {0}"
+msgstr ""
+
+#: crates/app/src/domain_messages.rs:215
 msgid ""
 "The privileged helper of the Control Center is missing: changes cannot be "
 "applied."
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:200
+#: crates/app/src/domain_messages.rs:216
 msgid ""
 "The import of ./GLF-Apps is missing from customConfig/default.nix; it will "
 "be added at the next apply"
 msgstr ""
 
-#: crates/app/src/domain_messages.rs:201
+#: crates/app/src/domain_messages.rs:217
 msgid ""
 "configuration.nix does not import ./customConfig: the settings of the "
 "Control Center are not used"

@@ -2,7 +2,9 @@
 //! (exemple du mécanisme de §4.6 : suppression de l'ancien fichier et retrait
 //! de son import, le nouveau module étant écrit par la contribution).
 
-use glfos_panel_api::{FileOp, Migration, MigrationItem, PanelError};
+use glfos_panel_api::{
+    ChangeDescription, ChangeKind, FileOp, Migration, MigrationItem, PanelError,
+};
 
 use crate::message::infrastructure::{ReadFile, LEGACY_IMPORT};
 use crate::DESCRIPTOR;
@@ -47,7 +49,15 @@ impl Migration for LegacyDemoMigration {
     }
 
     fn describe(&self) -> String {
-        format!("Move {} to {}", self.legacy.path, DESCRIPTOR.glf_apps_dir())
+        self.change().summary
+    }
+
+    fn change(&self) -> ChangeDescription {
+        ChangeDescription::templated(
+            ChangeKind::Migration,
+            "Move {0} to {1}",
+            [self.legacy.path.to_string(), DESCRIPTOR.glf_apps_dir()],
+        )
     }
 
     fn items(&self) -> Vec<MigrationItem> {

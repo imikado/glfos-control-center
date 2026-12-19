@@ -151,15 +151,18 @@ impl SummaryDialog {
 }
 
 fn change_row(change: &ChangeDescription) -> gtk::Widget {
+    // Un gabarit ou un message venu d'un backend peut contenir un NUL :
+    // gettext paniquerait (BUG-QA-03-004).
+    let translate = |s: &str| gettext(crate::text::gtk_text(s).as_ref());
     let (icon_name, kind) = kind_label(change.kind);
     let icon = gtk::Image::from_icon_name(icon_name);
     icon.set_accessible_role(gtk::AccessibleRole::Presentation);
-    let subtitle = match &change.detail {
+    let subtitle = match change.localized_detail(translate) {
         Some(detail) => format!("{kind} — {detail}"),
         None => kind,
     };
     let row = adw::ActionRow::builder()
-        .title(crate::text::markup(&change.localized(|s| gettext(s))).as_str())
+        .title(crate::text::markup(&change.localized(translate)).as_str())
         .subtitle(crate::text::markup(&subtitle).as_str())
         .subtitle_selectable(true)
         .build();

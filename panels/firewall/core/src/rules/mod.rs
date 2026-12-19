@@ -166,11 +166,11 @@ impl crate::Feature for Rules {
                 "Rule modified: {0}"
             };
             let mut c = change(kind, template, &rule.name);
-            c.detail = Some(if rule.enabled {
-                rule.label()
+            if rule.enabled {
+                c.detail = Some(rule.label());
             } else {
-                format!("{} (disabled)", rule.label())
-            });
+                c = c.with_templated_detail("{0} (disabled)", [rule.label()]);
+            }
             out.push(c);
         }
         for rule in &loaded.items {

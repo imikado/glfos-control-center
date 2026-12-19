@@ -7,7 +7,9 @@
 //! Idempotente : sans ancien fichier, aucune opération.
 
 use glfos_nix::imports::remove_imports;
-use glfos_panel_api::{FileOp, Migration, MigrationItem, PanelError};
+use glfos_panel_api::{
+    ChangeDescription, ChangeKind, FileOp, Migration, MigrationItem, PanelError,
+};
 
 use crate::files::{ReadFile, Snapshot};
 use crate::shared::LEGACY_IMPORTS;
@@ -70,7 +72,15 @@ impl Migration for LegacySambaMigration {
     }
 
     fn describe(&self) -> String {
-        format!("Move the Samba files to {}", DESCRIPTOR.glf_apps_dir())
+        self.change().summary
+    }
+
+    fn change(&self) -> ChangeDescription {
+        ChangeDescription::templated(
+            ChangeKind::Migration,
+            "Move the Samba files to {0}",
+            [DESCRIPTOR.glf_apps_dir()],
+        )
     }
 
     fn items(&self) -> Vec<MigrationItem> {

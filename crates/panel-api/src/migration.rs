@@ -37,6 +37,12 @@ pub trait Migration {
     /// Description lisible de la migration, déjà traduite.
     fn describe(&self) -> String;
 
+    /// Ligne du résumé « Voir » décrivant la migration : gabarit traduisible
+    /// (`ChangeDescription::templated`). Par défaut, [`Self::describe`] tel quel.
+    fn change(&self) -> crate::ChangeDescription {
+        crate::ChangeDescription::new(crate::ChangeKind::Migration, self.describe())
+    }
+
     /// Éléments migrés, pour le résumé.
     fn items(&self) -> Vec<MigrationItem>;
 
