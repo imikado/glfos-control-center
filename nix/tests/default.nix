@@ -14,8 +14,21 @@ let
   cc = package.overrideAttrs (_: {
     doCheck = false;
   });
+  # Les scénarios des VM appliquent un plan du panneau Démo, absent du paquet livré
+  # (BUG-IMPL-20-003) : ils tournent sur une variante qui compile aussi ce panneau
+  # dans le registre. Seuls `package-contents` et `package-icon-theme` éprouvent le
+  # paquet livré lui-même.
+  ccDemo = cc.overrideAttrs (old: {
+    cargoBuildFlags = old.cargoBuildFlags ++ [
+      "--features"
+      "glfos-registry/demo"
+    ];
+  });
   fixtures = ../../tests/fixtures/bin;
-  common = import ./common.nix { inherit pkgs cc fixtures; };
+  common = import ./common.nix {
+    inherit pkgs fixtures;
+    cc = ccDemo;
+  };
   vm =
     name: script:
     pkgs.testers.runNixOSTest {
