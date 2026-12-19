@@ -69,7 +69,15 @@ pub struct SystemPaths {
 }
 
 /// Chemin par défaut du helper quand rien n'est fixé à la compilation.
-pub const DEFAULT_HELPER: &str = "/run/current-system/sw/libexec/glfos-control-center-helper";
+pub const FALLBACK_HELPER: &str = "/run/current-system/sw/libexec/glfos-control-center-helper";
+
+/// Chemin du helper : celui fixé à la compilation par le paquet (chemin du
+/// store, identique à celui de la policy polkit), sinon le repli ci-dessus.
+/// `/run/current-system/sw/libexec` n'existe pas sur GLF OS 26.11.
+pub const DEFAULT_HELPER: &str = match option_env!("GLFOS_CC_HELPER") {
+    Some(p) if !p.is_empty() => p,
+    _ => FALLBACK_HELPER,
+};
 
 impl Default for SystemPaths {
     fn default() -> Self {
@@ -191,6 +199,16 @@ fn join_under(root: &Path, system_path: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn default_helper_follows_compile_time_value() {
+        // Sans GLFOS_CC_HELPER à la compilation : repli ; sinon : la valeur du paquet.
+        let expected = option_env!("GLFOS_CC_HELPER")
+            .filter(|p| !p.is_empty())
+            .unwrap_or(FALLBACK_HELPER);
+        assert_eq!(DEFAULT_HELPER, expected);
+        assert_eq!(SystemPaths::system().helper, Path::new(expected));
+    }
 
     #[test]
     fn system_paths() {
