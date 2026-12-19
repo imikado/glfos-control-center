@@ -5,14 +5,38 @@ Centre de contrôle remplace les cinq anciennes applications. **Rien de tout cel
 n'est fait** : ce document ne modifie pas glf-os, ne pousse rien, et c'est à
 l'utilisateur de décider quoi appliquer et quand (spec §9, §10 J5).
 
-Limite : le dépôt glf-os n'est pas dans l'environnement de travail. Les noms de
-paquets, de politiques polkit et de lanceurs ci-dessous sont ceux **relevés sur
-un système GLF OS installé** (`/run/current-system/sw/...`) et dans les dépôts des
-anciennes applications ; les **chemins des fichiers de glf-os** (modules,
-liste de paquets) sont marqués « à vérifier » quand ils ne sont pas certains.
-Seul `modules/glf-apps/glf-scx` est cité par le README de glf-scx.
+**Vérifié** contre le dépôt réel de glf-os (commit `3ffe975`, branche `testing`,
+lecture seule). Les chemins cités sont relatifs à ce dépôt. Légende : **[vérifié]**
+= constaté dans le dépôt ; **[à vérifier]** = le dépôt ne permet pas de trancher
+(sources des anciennes applications absentes, besoin d'un système installé ou
+d'une VM).
 
-## 1. Le paquet
+## 1. Comment glf-os importe et appelle les paquets  [vérifié]
+
+Structure réelle :
+
+- `flake.nix` (racine) : inputs `glf-channels`, `nixpkgs`, `nixpkgs-unstable` et
+  **`glf-apps` = `path:./modules/glf-apps`**, un sous-flake. Il expose
+  `nixosModules.default` (= `./modules` + `glf-apps.nixosModules.glf-openrgb`, avec
+  `nixpkgs.overlays = [ glfOverlay ]`) et `overlays.default`.
+- `modules/glf-apps/flake.nix` : un input **`flake = false`** par application
+  (`nix-disk`, `nix-firewall-mngt`, `glf-customizer`, `glf-scx` (épinglé à une
+  révision), `glfos-nix-samba`, etc.) et un **overlay** qui les construit :
+  `nix-disk = retagGlfApp (final.callPackage "${nix-disk}/package.nix" { })`,
+  `glf-customizer` (`…/package.nix`), `glf-scx` (`…/package.nix`),
+  `glfos-nix-samba` (`…/default.nix`), `nix-firewall-mngt`
+  (`final.callPackage nix-firewall-mngt { }`). `retagGlfApp` remplace la ligne
+  `Categories=` des `.desktop` par `X-GLF-Apps;` (section 4). Les paquets sont
+  aussi listés dans `packages.<système>` du sous-flake.
+- `modules/glf-apps/default.nix` importe `./glf-customizer`, `./glf-update`,
+  `./glf-app-menu.nix`, `./glfos-nix-samba.nix`, `./glfos-welcome-screen.nix`,
+  `./nix-disk.nix`, `./nix-firewall-mngt.nix`, `./pkexec.nix`. Chaque module
+  d'application est une ligne `environment.systemPackages = [ pkgs.<nom> ]`.
+- Le système installé (`userconfig/flake.nix`, en-tête `# GLF-FLAKE-SCHEMA: 2`)
+  prend `glf.nixosModules.default`, `./configuration.nix`, `./customized.nix`, et
+  passe `inputs` et `pkgs-unstable` en `specialArgs`.
+
+### Le paquet du Centre de contrôle
 
 Ce dépôt expose `packages.<système>.glfos-control-center` (aussi `default`) par
 son `flake.nix`, construit par `package.nix` (`rustPlatform.buildRustPackage`,
@@ -22,95 +46,119 @@ sans Meson). Il contient :
 |---|---|
 | `bin/glfos-control-center` | l'application (seule enveloppée par `wrapGAppsHook4`) |
 | `libexec/glfos-control-center-helper` | le helper root, **non enveloppé** (pkexec exécute exactement le chemin de la policy) |
-| `share/applications/` | `org.glfos.ControlCenter.desktop` et un `org.glfos.ControlCenter.<panneau>.desktop` par panneau |
+| `share/applications/` | `org.glfos.ControlCenter.desktop` et un `org.glfos.ControlCenter.<panneau>.desktop` par panneau (sans le panneau Démo, retiré des features par défaut : BUG-IMPL-20-003) |
 | `share/polkit-1/actions/org.glfos.control-center.policy` | l'action unique `org.glfos.control-center.apply` (`auth_admin_keep`), `exec.path` = le helper |
 | `share/metainfo/`, `share/icons/`, `share/locale/` | metainfo, icônes, traductions (`fr`, `de`, `es`, `it`, `pt`, `br`, `nl`, `wa`) |
 
-### Comment glf-os l'appelle
+### Comment l'ajouter à glf-os
 
-`nix` et `nixos-rebuild` sont des **arguments** du paquet : le helper les appelle
-par leur chemin du store, fixé à la compilation (jamais par `PATH`). Pour qu'ils
-soient ceux du système (même version que celle qui reconstruit), glf-os doit
-appeler le paquet ainsi (ANS-REQ-IMPL-02-001) :
+Suivre le mécanisme existant : dans `modules/glf-apps/flake.nix`, un input
+`glfos-control-center` (`flake = false`) et une ligne d'overlay ; puis un module
+`modules/glf-apps/glfos-control-center.nix` importé par `modules/glf-apps/default.nix`.
 
-```nix
-glfos-control-center = pkgs.callPackage <chemin>/package.nix {
-  nix = config.nix.package;
-  nixos-rebuild = config.system.build.nixos-rebuild;
-};
-```
+`nix` et `nixos-rebuild` sont des **arguments** de `package.nix` : le helper les
+appelle par leur chemin du store, fixé à la compilation (jamais par `PATH`).
+Constat : `modules/glf-apps/glf-update/default.nix` (l.55-70) utilise `pkgs.nix` et
+`pkgs.nixos-rebuild` ; **aucun module de glf-os n'utilise `config.nix.package` ni
+`config.system.build.nixos-rebuild`** (ce dernier est **[à vérifier]** sur le nixpkgs
+des canaux GLF). Deux options, au choix de l'utilisateur :
 
-Avec le flake du dépôt directement (`inputs.glfos-control-center.packages.${system}.default`),
-le `nix` de nixpkgs est utilisé : acceptable, mais pas aligné sur le système.
-Autres programmes figés à la compilation (`passthru.helperPrograms`) : `nix-instantiate`,
-`nixfmt`, `lsblk`, `blkid`, `sgdisk`, `mkfs.ext4`, `smbpasswd`, `mkpasswd`,
-`loginctl`, `pkill`, `pgrep`, `umount`, `stat`, `rm`.
+- dans l'overlay (`final.callPackage "${glfos-control-center}/package.nix" { }`) :
+  `nix` et `nixos-rebuild` sont alors ceux de nixpkgs (`final.nix`,
+  `final.nixos-rebuild`), les mêmes que ceux de `glf-update` tant que les canaux
+  sont communs ; le plus simple, aligné sur les autres paquets ;
+- dans un module (où `config` existe), avec `nix = config.nix.package;
+  inherit (pkgs) nixos-rebuild;` : exactement le `nix` du système
+  (ANS-REQ-IMPL-02-001). Un module du sous-flake `glf-apps` n'a pas `inputs` en
+  argument : passer la source par `specialArgs`, ou placer le module dans `modules/`.
 
-## 2. Paquets à remplacer et à retirer
+Autres programmes figés à la compilation (`passthru.helperPrograms`) :
+`nix-instantiate`, `nixfmt`, `lsblk`, `blkid`, `sgdisk`, `mkfs.ext4`, `smbpasswd`,
+`mkpasswd`, `loginctl`, `pkill`, `pgrep`, `umount`, `stat`, `rm` : rien à fournir
+côté glf-os.
 
-Dans la liste des paquets du système de glf-os (à vérifier : probablement
-`environment.systemPackages` d'un module `glf-apps/…`, avec le dépôt de chacune
-des applications en entrée de flake ou en paquet local) :
+## 2. Paquets à remplacer et à retirer  [vérifié]
 
-| À retirer | pname / binaire (relevés sur un système installé) | Remplacé par |
-|---|---|---|
-| GLF Customizer | `glf-customizer` (`bin/glf-customizer`), `org.glfos.customizer.desktop` | panneaux Personnalisation, Utilisateurs, À propos |
-| Nix Firewall Manager | `nix-firewall-mngt`, `org.glfos.nixfirewall.desktop` | panneau Pare-feu |
-| Nix-disk | `nix-disk`, `nix-disk.desktop` | panneau Disques |
-| GLF Nix Samba | `glfos-nix-samba` (1.4.0), `glfos-nix-samba.desktop` | panneau Partages réseau |
-| GLF-scx | `glf-scx` (`bin/glf-scx`, `libexec/glf-scx-boot`), `org.glfos.scx.desktop` | panneau Processeur |
+| À retirer | Où dans glf-os |
+|---|---|
+| `glf-customizer` | `modules/glf-apps/glf-customizer/default.nix` : `environment.systemPackages = [ pkgs.glf-customizer ]`, sous `glf.packages.glf-customizer.enable` (défaut : `config.glf.environment.enable`). **Le dossier reste** (catalogue, options, migrations : section 6) : seule la ligne du paquet et l'option associée partent. |
+| `nix-firewall-mngt` | `modules/glf-apps/nix-firewall-mngt.nix` (fichier entier, et son import dans `modules/glf-apps/default.nix`) |
+| `nix-disk` | `modules/glf-apps/nix-disk.nix` (fichier entier, et son import) |
+| `glfos-nix-samba` | `modules/glf-apps/glfos-nix-samba.nix` (fichier entier, et son import) |
+| `glf-scx` | `modules/gaming/scx.nix` : `pkgs.glf-scx` dans `environment.systemPackages` (section 5) |
 
-À ajouter : `glfos-control-center` (section 1). Les cinq dépôts d'origine ne sont
-plus des entrées de flake de glf-os une fois la bascule faite.
+Pour les cinq : retirer aussi l'input, la ligne d'overlay, l'entrée de `packages` et
+le paramètre de `outputs` dans `modules/glf-apps/flake.nix` (input de `nix-disk` sur
+la branche `feat/shared-disk`, `glf-scx` sur une révision épinglée), puis régénérer
+le `flake.lock` du sous-flake (par l'équipe).
 
-Ne pas oublier les références indirectes aux anciens binaires : épinglage dans
-un lanceur de tableau de bord (GNOME `favorite-apps`, Plasma), documentation,
-scripts de glf-os qui lanceraient `glf-customizer` ou `nix-firewall-mngt` (à
-rechercher par `grep` dans glf-os : noms ci-dessus).
+Noms des binaires et des `.desktop` des paquets retirés : ils viennent des dépôts
+des anciennes applications, absents ici. **[à vérifier]** sur un système installé :
+`glf-customizer`, `nix-firewall-mngt`, `nix-disk`, `glfos-nix-samba`, `glf-scx` ;
+`org.glfos.customizer.desktop`, `org.glfos.nixfirewall.desktop`, `nix-disk.desktop`,
+`glfos-nix-samba.desktop`, `org.glfos.scx.desktop`.
 
-## 3. Policies polkit
+À ajouter : `glfos-control-center` (section 1).
 
-État actuel, relevé sur un système installé :
+### Références indirectes (recherche par grep dans glf-os)  [vérifié]
+
+- `README.md` (l.115-117) et les `README-*.md` : le tableau des applications cite
+  `nix-disk`, `nix-firewall-mngt`, `glfos-nix-samba` : à mettre à jour.
+- `modules/gaming/scx.nix` : règle polkit `org.glfos.scx.boot` (section 3).
+- `modules/glf-apps/glf-update/` ne référence **aucune** des cinq applications
+  (seulement `customized.nix`, `glf-customizer-state.nix` et `/run/glf-customizer`).
+- `ci/cache-all.nix`, `ci/tests/openrgb.nix`, `.gitlab-ci.yml`, `Justfile` ne
+  référencent que les fichiers du catalogue (`modules/glf-apps/glf-customizer/…`),
+  pas les paquets retirés. `ci/changelog-prompt.md` et `ci/mcp-framagit.py`
+  citent le dépôt `glf-customizer` comme composant du journal des modifications.
+- Aucun favori GNOME (`modules/desktop-environments/gnome-integration.nix`, l.518),
+  ni `modules/glf-apps/glf-app-menu.nix`, ni `modules/aliases.nix` ne désigne un
+  des anciens lanceurs ou binaires.
+
+## 3. Policies polkit  [vérifié côté glf-os, à vérifier côté paquets]
+
+Les fichiers `.policy` sont dans les paquets des anciennes applications (absents
+ici) ; les actions ci-dessous sont **[à vérifier]** sur un système installé :
 
 | Action | Origine | Cible |
 |---|---|---|
-| `org.glfos.customizer.apply` (`org.glfos.customizer.policy`) | glf-customizer | `exec.path` = `glf-customizer` (`pkexec glf-customizer --apply`) |
-| `org.glfos.nixfirewall` | nix-firewall-mngt | `exec.path` = `nix-firewall-mngt` |
+| `org.glfos.customizer.apply` | glf-customizer | `pkexec glf-customizer --apply` |
+| `org.glfos.nixfirewall` | nix-firewall-mngt | `nix-firewall-mngt` |
 | `org.glfos.nixdiskmanager` | nix-disk | `nix-disk` |
-| `org.glfos.scx.boot` | glf-scx | `exec.path` = `libexec/glf-scx-boot` |
+| `org.glfos.scx.boot` | glf-scx | `libexec/glf-scx-boot` |
 | (glfos-nix-samba : `pkexec bash <script>` généré dans `/tmp`) | — | aucune action propre |
 
-Elles disparaissent avec le retrait des paquets (les fichiers `.policy` sont dans
-chaque paquet). Elles sont remplacées par **une seule** action,
+Elles disparaissent avec les paquets et sont remplacées par **une seule** action,
 `org.glfos.control-center.apply`, installée par le paquet du Centre de contrôle.
 
-**Policy de `glf-scx-boot` à remplacer** : `org.glfos.scx.boot` (« Choose the CPU
-scheduler started at boot », `auth_admin_keep`) vise un exécutable qui n'existe
-plus. Son rôle (écrire `/var/lib/glf-scx/config.toml` avec une liste fermée
-d'ordonnanceurs et de modes) est absorbé par le helper commun
-(`SchedulerHandler`, mêmes validations) sous l'action
-`org.glfos.control-center.apply`. Vérifier dans glf-os qu'**aucune règle**
-(`security.polkit.extraConfig`, fichier `.rules`) ne référence
-`org.glfos.scx.boot` ou `org.glfos.customizer.apply` ; en retirer les références.
+Règles polkit dans glf-os (grep `polkit` dans `modules/`) :
 
-À ne **pas** retirer : les règles polkit du **service** `scx_loader` (D-Bus
-`org.scx.Loader`, module `glf-scx` de glf-os). Le panneau Processeur parle
-directement à ce service, qui gère lui-même son autorisation.
+- **`modules/gaming/scx.nix`** (`security.polkit.extraConfig`) : règle qui répond
+  `YES` à `org.scx.loader.manage-schedulers` **et à `org.glfos.scx.boot`** pour un
+  sujet local, actif, du groupe `wheel`. **À modifier** : retirer
+  `org.glfos.scx.boot` (l'action n'existera plus) ; **garder**
+  `org.scx.loader.manage-schedulers` (le panneau Processeur parle à `scx_loader`
+  par D-Bus). Hors du groupe `wheel`, le panneau affiche « polkit refuse ».
+- `modules/gaming/peripherals.nix` (l.39-47) : règle sans rapport, à laisser.
+- Aucune règle ne référence `org.glfos.customizer.apply`, `org.glfos.nixfirewall`
+  ni `org.glfos.nixdiskmanager`.
 
-Prérequis polkit/pkexec du système :
-
-- **`security.polkit.enable = true`** et le wrapper setuid de pkexec :
-  **`security.polkit.enablePkexecWrapper = true`** (sinon `/run/wrappers/bin/pkexec`
-  n'existe pas : le panneau signale « pkexec non setuid » au lancement et passe en
-  lecture seule). À activer dans le module de glf-os qui installe le Centre de contrôle.
-- Un agent polkit dans la session (GNOME et Plasma en fournissent un).
+Prérequis pkexec : **déjà fournis** par `modules/glf-apps/pkexec.nix`
+(`security.polkit.enablePkexecWrapper = lib.mkDefault true`, gardé par
+`options.security.polkit ? enablePkexecWrapper`, importé par
+`modules/glf-apps/default.nix`, commentaire « Customizer, nix-disk et glf-packages en
+dépendent »). Ce module **doit rester** après le retrait des anciens paquets
+(ajouter le Centre de contrôle à son commentaire). Un agent polkit est fourni par
+GNOME et Plasma.
 
 ## 4. Alias et lanceurs des anciennes applications
 
-Pendant la version de transition, fournir les anciens noms comme alias qui
-ouvrent le panneau correspondant (spec §3.4). Le paquet du Centre de contrôle
-**ne les installe pas** (aucun alias dans `package.nix`) : à définir côté glf-os,
-par exemple avec `writeShellScriptBin` :
+Constat [vérifié] : glf-os ne définit **aucun alias** vers les anciens binaires
+(`modules/aliases.nix`) ; les lanceurs viennent des paquets. Pendant la version de
+transition, fournir les anciens noms comme alias qui ouvrent le panneau
+correspondant (spec §3.4). Le paquet du Centre de contrôle **ne les installe
+pas** : à définir côté glf-os, par exemple avec `writeShellScriptBin` dans le
+nouveau module :
 
 | Ancien binaire | Alias vers |
 |---|---|
@@ -120,15 +168,13 @@ par exemple avec `writeShellScriptBin` :
 | `glfos-nix-samba` | `glfos-control-center --panel network-shares` |
 | `glf-scx` | `glfos-control-center --panel scheduler` |
 
-Un alias doit transmettre l'échec s'il y en a un (`exec`), et ne jamais
-appeler `glf-customizer --apply` : cette option n'existe plus, l'application passe
-par le helper.
+Un alias doit transmettre l'échec s'il y en a un (`exec`), et ne jamais appeler
+`glf-customizer --apply` : cette option n'existe plus, l'application passe par le
+helper.
 
-`.desktop` : les anciens fichiers (`org.glfos.customizer.desktop`,
-`org.glfos.nixfirewall.desktop`, `nix-disk.desktop`, `glfos-nix-samba.desktop`,
-`org.glfos.scx.desktop`) disparaissent avec leurs paquets. Les remplaçants,
-fournis par le Centre de contrôle, sont `org.glfos.ControlCenter.desktop` et
-un fichier par panneau :
+`.desktop` : les anciens fichiers disparaissent avec leurs paquets. Les
+remplaçants, fournis par le Centre de contrôle, sont `org.glfos.ControlCenter.desktop`
+et un fichier par panneau :
 
 | Panneau | Fichier | `Exec` |
 |---|---|---|
@@ -140,52 +186,115 @@ un fichier par panneau :
 | Disques | `org.glfos.ControlCenter.disks.desktop` | `--panel disks` |
 | Processeur | `org.glfos.ControlCenter.scheduler.desktop` | `--panel scheduler` |
 
-(le panneau `demo` a aussi son `.desktop` : la feature `demo` est dans les features par défaut du registre ; voir la section 8, étape 5.)
-Si glf-os fournit un menu ou un dossier d'applications (`glf-gaming.menu` est
-présent sur un système installé), y référencer les nouveaux identifiants.
+**Menus [vérifié]** : `modules/glf-apps/glf-app-menu.nix` range dans le dossier
+« GLF Apps » (XDG `glf-apps.menu`, dconf GNOME `folders/GLF-Apps`) les applications
+de catégorie `X-GLF-Apps`, que `retagGlfApp` impose aux anciennes applications. Le
+`.desktop` du Centre de contrôle a `Categories=Settings;`
+(`data/org.glfos.ControlCenter.desktop.in`) : il ne sera **pas** dans « GLF Apps ».
+À décider : l'envelopper dans `retagGlfApp` côté glf-os (aucun changement ici), ou
+changer les catégories dans ce dépôt (BUG-IMPL-20-004). Le dossier GNOME `GLF-System`
+(liste explicite d'identifiants) ne contient aucun des anciens lanceurs.
 
-## 5. Module de glf-scx
+## 5. Module glf-scx  [vérifié]
 
-Module : `modules/glf-apps/glf-scx` (d'après le README de glf-scx ; à vérifier).
-Il installe `scx_loader` et ses règles polkit : **il reste**. À modifier :
+Le module n'est **pas** `modules/glf-apps/glf-scx` (supposition du premier jet) :
+c'est **`modules/gaming/scx.nix`**, activé par `glf.features.gaming.apps.scx.enable`
+(catalogue : « GLF-scx (CPU scheduler for games) », section `performance`,
+**`default = false`**). `modules/gaming/scx-loader.nix` fournit un paquet
+`scx-loader` de repli quand nixpkgs n'en a pas. Le module :
 
-1. **Retirer le paquet `glf-scx`** de ce que le module installe (section 2), et
-   toute référence à `glf-scx-boot`.
-2. Ajouter le paquet `glfos-control-center` (ou le laisser au module général de
-   la section 1 ; le panneau Processeur est masqué si `scx_loader` est absent, avec
-   un message « Le service scx_loader n'est pas disponible »).
+- installe `pkgs.glf-scx`, `scxLoader` et `pkgs.scx.rustscheds` ; déclare
+  `systemd.packages`/`services.dbus.packages = [ scxLoader ]`, le service
+  `scx_loader` (`wantedBy multi-user.target`) et une assertion contre
+  `services.scx-loader.enable` ;
+- `environment.etc."scx_loader/config.toml".source = "/var/lib/glf-scx/config.toml"`
+  (lien vers le fichier de démarrage) et `environment.etc."scx_loader.toml"`
+  (`default_mode = "Auto"`, scx_loader refusant un fichier vide) ;
+- `systemd.tmpfiles.rules = [ "d /var/lib/glf-scx 0755 root root -" ]` ;
+- la règle polkit de la section 3.
+
+À modifier :
+
+1. Retirer `pkgs.glf-scx` de `environment.systemPackages` (et l'input, l'overlay,
+   `packages` du sous-flake). Le Centre de contrôle est installé par son propre
+   module, que scx soit activé ou non ; le panneau Processeur est masqué si
+   `scx_loader` est absent (« Le service scx_loader n'est pas disponible »), donc
+   **masqué par défaut** tant que `glf.features.gaming.apps.scx.enable` reste `false`.
+2. Retirer `org.glfos.scx.boot` de la règle polkit.
 3. **Fichier de démarrage** : le panneau lit et écrit toujours
-   `/var/lib/glf-scx/config.toml`, au même chemin et au même format que glf-scx ;
-   le module qui le fait lire par `scx_loader` (via `/etc/scx_loader/config.toml`)
-   ne change pas. Question de la spec §11.5 (le renommer avec une migration côté
-   glf-os ?) : **gardé tel quel** tant que l'utilisateur ne décide pas autrement.
-4. `scx_loader` doit garder sa règle polkit pour les utilisateurs de la session
-   active : sans elle, le panneau affiche le message « polkit refuse ».
+   `/var/lib/glf-scx/config.toml`, même chemin et même format que glf-scx ;
+   `/etc/scx_loader/config.toml` pointe dessus (vérifié). Question de la spec §11.5
+   (renommer avec migration côté glf-os ?) : **gardé tel quel** tant que
+   l'utilisateur ne décide pas autrement. Qui crée ce fichier au premier démarrage
+   (le lien est pendant tant qu'il n'existe pas) : le binaire `glf-scx` n'est pas
+   dans glf-os, **[à vérifier]**.
 
-## 6. Ce que glf-os doit continuer à fournir
+## 6. Ce que glf-os fournit et que le Centre de contrôle utilise  [vérifié]
 
-Le Centre de contrôle s'appuie sur des éléments de glf-os qui **ne changent pas** :
-
-- `glf-update` (≥ 1.5.0) : le helper appelle `glf-update --apply-config --staged <dossier> [--switch]`,
-  sinon le repli `nixos-rebuild`. Aucune modification de glf-update n'est requise.
-  `glfos-update.service`/`.timer` et le verrou `/run/lock/glf-update.lock` sont
-  lus pour détecter une mise à jour en cours (tout renommage côté glf-os casserait
-  cette détection : le signaler au projet).
-- `/etc/glf/customizer/catalog.json` et `advanced.json` (catalogues publiés par
-  glf-os ; les panneaux Personnalisation, Utilisateurs et À propos en dépendent).
-- Le branchement de `customized.nix` et `glf-customizer-state.nix` dans `flake.nix`,
-  et leur format (inchangé).
-- `flake.nix` avec l'en-tête `# GLF-FLAKE-SCHEMA: <n>` et `inputs`/`pkgs-unstable`
-  en `specialArgs` (les modules générés de `GLF-Apps/` les utilisent).
-- `configuration.nix` qui importe `./customConfig` ; `customConfig/default.nix`
-  recevra **une ligne** d'import `./GLF-Apps` ajoutée par le Centre de contrôle.
-  L'installeur de GLF OS ne doit rien changer à ce fichier.
-- Le domaine gettext `glf-advanced` (libellés du mode avancé), chargé à part ;
-  le Centre de contrôle utilise son propre domaine `glfos-control-center`.
-- `nixos-rebuild`, `nix`, `systemd`, `polkit`, `samba` (côté serveur, pour les
-  partages locaux), `cifs-utils` et son wrapper (pour les montages distants :
-  le panneau signale ces prérequis s'ils manquent), `smbclient` (découverte du
-  réseau, `GLFOS_CC_SMBCLIENT` ou celui du système).
+- **`glf-update` 1.5.0** (`modules/glf-apps/glf-update/default.nix`,
+  `glfUpdateVersion`) : `--capabilities` imprime `apply-config=1`
+  (`arguments.nix`) ; `--apply-config --staged DIR [--switch]` (`arguments.nix`,
+  `apply-config.nix`). Le dossier préparé doit être un enfant direct de
+  **`/run/glf-customizer`** (`STAGED_ROOT`), appartenir à root en `0700`, et ne
+  contenir que des fichiers réguliers parmi **`customized.nix`,
+  `glf-customizer-state.nix`, `flake.nix`** (les deux premiers obligatoires) : c'est
+  ce que produit le helper (`crates/helper/src/rebuild.rs`, `staged_files` et
+  `stage`). Les fichiers de `customConfig/` ne passent **pas** par le dossier
+  préparé : le helper les écrit lui-même sous `/etc/nixos` avant l'appel et les
+  restaure lui-même en cas d'échec ; la transaction de glf-update
+  (`transaction.nix`) ne sauvegarde que `flake.nix`, `flake.lock`,
+  `configuration.nix`, `customized.nix`, `glf-customizer-state.nix`.
+- Verrou **`/run/lock/glf-update.lock`**, journal **`/var/log/glfos-update.log`**,
+  unités **`glfos-update.service`** / **`glfos-update.timer`**
+  (`glf-update/default.nix`, `services.nix`) : correspondent à ce que lit le Centre
+  de contrôle. Tout renommage côté glf-os casserait la détection d'une mise à jour
+  en cours : le signaler au projet.
+- **Catalogues** : `modules/glf-apps/glf-customizer/features.nix` publie
+  `/etc/glf/customizer/catalog.json` (`builtins.toJSON` de `catalog.nix` : clés
+  `groups`, `profiles`, `profileAppOverrides`, `desktops`) et
+  `/etc/glf/customizer/locale` (domaine `glf-catalog`, un
+  `<langue>/LC_MESSAGES/glf-catalog.mo` par langue) ; `modules/advanced/default.nix`
+  publie `/etc/glf/customizer/advanced.json` (`schema = 1`, `gate`, `entries`) et
+  `/etc/glf/customizer/advanced-locale` (domaine `glf-advanced`). Le code du Centre
+  de contrôle attend exactement ces chemins : `/etc/glf/customizer`
+  (`crates/core/src/entity/paths.rs`), sous-dossier `locale`
+  (`panels/customization/core/src/lib.rs`), `advanced-locale`, domaine `glf-advanced`
+  et `SCHEMA = 1` (`crates/customized/src/advanced.rs`), domaine `glf-catalog`
+  (`crates/customized/src/catalog.rs`).
+- **Options NixOS** : `glf.profile`, `glf.features.<groupe>[.apps.<app>].enable`
+  (générées par `features.nix`) et `glf.advanced.enable` (porte du mode avancé).
+- **Migration des renommages d'applications** : `features.nix` lance à chaque
+  activation (`system.activationScripts.glf-customizer-app-renames`)
+  `migrate-app-renames.py /etc/nixos`, qui réécrit par expressions régulières
+  `customized.nix` (affectations `glf.features.<g>.apps.<a>.enable` et garde
+  `lib.hasAttrByPath [ "glf" "features" "<g>" "apps" "<a>" "enable" ] options`) et
+  `glf-customizer-state.nix` (clés `"<g>.apps.<a>.enable"`). Le Centre de contrôle
+  écrit le même format (`crates/customized/src/writer.rs`, garde `hasAttrByPath`) :
+  compatible. À maintenir : ne pas changer la forme de ces fichiers sans mettre à
+  jour ce script.
+- **`/etc/nixos`** : `userconfig/customized.nix` (région
+  `# >>> glf-customizer managed >>>` … `# <<< glf-customizer managed <<<`, en-tête
+  `{ lib, ... }:`) ; `glf-update/customizer.nix` crée ce fichier et le branche dans
+  `flake.nix` s'il manque. **`glf-customizer-state.nix` n'est pas livré** par
+  `userconfig/` : créé par l'ancienne application ou, à défaut, par le Centre de
+  contrôle (le helper l'écrit lui-même s'il manque, et choisit alors le repli
+  `nixos-rebuild`).
+- `userconfig/flake.nix` : `# GLF-FLAKE-SCHEMA: 2`, `inputs` et `pkgs-unstable` en
+  `specialArgs`. `userconfig/customConfig/default.nix` est un module
+  `{ lib, config, pkgs, pkgs-unstable, ... }:` **sans** `imports` : le Centre de
+  contrôle y ajoutera `imports = [ ./GLF-Apps ];`. L'installeur
+  (`buildiso/calamares/modules/nixos/main.py`) écrit `configuration.nix` avec
+  `imports = [ ./hardware-configuration.nix ./customConfig ]` : rien à changer.
+- Domaine gettext `glf-advanced` (libellés du mode avancé), chargé à part ; le Centre
+  de contrôle utilise son propre domaine `glfos-control-center`.
+- **Dépendances système** : `modules/network-sharing.nix` installe `pkgs.samba`
+  (client, `smbclient`, `smbpasswd`) quand `glf.environment.enable` ;
+  `modules/network-discovery.nix` lit `services.samba` pour les annonces. Le serveur
+  `services.samba` est déclaré par les fichiers que génère le Centre de contrôle.
+  **`cifs-utils`** n'est installé par **aucun** module de glf-os (grep) : sans lui,
+  les montages distants du panneau Partages réseau signalent un prérequis manquant ;
+  à ajouter au module du Centre de contrôle si l'utilisateur le souhaite.
+  `nixos-rebuild`, `nix`, `systemd`, `polkit` : présents.
 
 ## 7. Données des utilisateurs : rien à migrer côté glf-os
 
@@ -204,26 +313,25 @@ glf-os n'a rien à livrer pour cela. À savoir pour le support :
 
 1. Publier le Centre de contrôle (tag de version) et l'ajouter à glf-os **avec**
    les cinq anciennes applications (coexistence : les anciennes applications
-   continuent de fonctionner sur des fichiers non migrés) ; activer
-   `security.polkit.enablePkexecWrapper`.
+   continuent de fonctionner sur des fichiers non migrés). `security.polkit.enablePkexecWrapper` est déjà activé par défaut (`modules/glf-apps/pkexec.nix`, section 3).
 2. Fournir les alias de la section 4 sous des noms **différents** si les
    anciens paquets sont encore installés (conflit de `bin/`) ; sinon, passer
    à l'étape 3 dans la même version.
 3. Version de transition : retirer les cinq paquets, activer les alias,
    adapter le module `glf-scx`, retirer les références polkit.
 4. Version suivante : retirer les alias.
-5. **Avant toute livraison** : retirer la feature `demo` des features par défaut de
-   `crates/registry` et `crates/registry/views` (elle y est aujourd'hui, avec un
-   commentaire « à retirer dès que les vrais panneaux sont inscrits ») : sinon le
-   paquet livre le panneau Démo, son `.desktop` et son écriture de `/etc/glfos-demo.txt`.
-   Ce changement est dans ce dépôt, pas dans glf-os (demande à INTEG-00).
+5. Le panneau Démo n'est plus livré (feature `demo` retirée des features par défaut, BUG-IMPL-20-003, corrigé) ; vérifier à la première construction que `checks.package-contents` est vert.
 
 ## 9. À vérifier avant la bascule
 
 Sur une machine virtuelle ou un système GLF OS réel (rien de ceci n'a pu être
 fait ici, COMMON §4) :
 
-- `nix build` du paquet dans glf-os avec `nix`/`nixos-rebuild` du système ;
+- `nix build` du paquet dans glf-os (overlay ou module, section 1) ; l'existence de `config.system.build.nixos-rebuild` ;
+- noms réels des binaires, `.desktop` et actions polkit des cinq anciennes applications (sections 2 et 3) ;
+- qui crée `/var/lib/glf-scx/config.toml` au premier démarrage (section 5) ;
+- `Categories` du `.desktop` du Centre de contrôle dans les menus GNOME et Plasma (section 4) ;
+- les fichiers hérités `customConfig/firewall.nix`, `samba*.nix` : `userconfig/` ne livre que `customConfig/default.nix`, ils sont écrits par les anciennes applications (leur forme exacte vient de leurs dépôts) ;
 - `pkexec` : une application réelle, avec la fenêtre polkit de l'action
   `org.glfos.control-center.apply` ;
 - migration réelle de `firewall.nix`, des fichiers Samba et des montages ;
