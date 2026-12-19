@@ -168,7 +168,7 @@ Principe central : **les modifications de tous les panneaux s'accumulent en mém
 ### 3.4 Lancement direct d'un panneau
 
 - `glfos-control-center --panel <id>` ouvre directement un panneau (ex. `--panel firewall`).
-- Un fichier `.desktop` par panneau, généré à partir de son descripteur (§4.7) (`NoDisplay=false`, mots-clés propres), permet de retrouver « Pare-feu » ou « Disques » dans la recherche du bureau, comme `gnome-control-center <panneau>`.
+- Un fichier `.desktop` par panneau, généré à partir de son descripteur (§4.7), sert à ouvrir un panneau directement (`--panel <id>`). Il est caché du menu (`NoDisplay=true`) : une seule icône, celle du Centre de contrôle, apparaît dans les applications ; les mots-clés des panneaux (pare-feu, disques…) sont repris dans son `.desktop` pour la recherche du bureau.
 - Pendant la transition, les anciens noms de binaires (`nix-firewall-mngt`, `nix-disk`, `glf-customizer`, `glfos-nix-samba`) peuvent être fournis comme alias qui ouvrent le panneau correspondant.
 
 ---

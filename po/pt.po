@@ -1640,8 +1640,8 @@ msgid "All the settings of GLF OS in one place"
 msgstr "Todas as definições do GLF OS num só lugar"
 
 #: data/org.glfos.ControlCenter.desktop.in:10
-msgid "settings;preferences;configuration;glf;nixos;"
-msgstr "definições;preferências;configuração;glf;nixos;"
+msgid "settings;preferences;configuration;glf;nixos;firewall;disks;mount;network;shares;samba;processor;scheduler;users;accounts;customization;"
+msgstr "definições;preferências;configuração;glf;nixos;firewall;discos;montagem;rede;partilhas;samba;processador;escalonador;utilizadores;contas;personalização;"
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:9
 msgid ""
@@ -3069,3 +3069,6 @@ msgstr "Criar e eliminar contas de utilizador e escolher os seus grupos"
 msgid "users;accounts;account;password;groups;administrator;home folder;"
 msgstr ""
 "utilizadores;contas;conta;palavra-passe;grupos;administrador;pasta pessoal;"
+
+#~ msgid "settings;preferences;configuration;glf;nixos;"
+#~ msgstr "definições;preferências;configuração;glf;nixos;"

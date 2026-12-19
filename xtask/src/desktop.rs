@@ -69,7 +69,7 @@ pub fn render(d: &Descriptor, fragment: &[(String, String)]) -> String {
         ),
         ("Icon".into(), d.icon_name.clone()),
         ("Terminal".into(), "false".into()),
-        ("NoDisplay".into(), "false".into()),
+        ("NoDisplay".into(), "true".into()),
         ("Categories".into(), categories),
         ("Keywords".into(), keywords),
         ("StartupNotify".into(), "true".into()),
@@ -139,7 +139,7 @@ mod tests {
         assert!(text.contains("Exec=glfos-control-center --panel disks\n"));
         assert!(text.contains("Keywords=disk;mount;\n"));
         assert!(text.contains("Categories=Settings;HardwareSettings;\n"));
-        assert!(text.contains("NoDisplay=false\n"));
+        assert!(text.contains("NoDisplay=true\n"));
     }
 
     #[test]

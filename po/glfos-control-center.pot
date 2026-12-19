@@ -1539,7 +1539,7 @@ msgid "All the settings of GLF OS in one place"
 msgstr ""
 
 #: data/org.glfos.ControlCenter.desktop.in:10
-msgid "settings;preferences;configuration;glf;nixos;"
+msgid "settings;preferences;configuration;glf;nixos;firewall;disks;mount;network;shares;samba;processor;scheduler;users;accounts;customization;"
 msgstr ""
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:9

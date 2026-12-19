@@ -1658,8 +1658,8 @@ msgid "All the settings of GLF OS in one place"
 msgstr "Tous les réglages de GLF OS au même endroit"
 
 #: data/org.glfos.ControlCenter.desktop.in:10
-msgid "settings;preferences;configuration;glf;nixos;"
-msgstr "réglages;paramètres;préférences;configuration;glf;nixos;"
+msgid "settings;preferences;configuration;glf;nixos;firewall;disks;mount;network;shares;samba;processor;scheduler;users;accounts;customization;"
+msgstr "réglages;paramètres;préférences;configuration;glf;nixos;pare-feu;disques;montage;réseau;partages;samba;processeur;ordonnanceur;utilisateurs;comptes;personnalisation;"
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:9
 msgid ""
@@ -3086,6 +3086,9 @@ msgid "users;accounts;account;password;groups;administrator;home folder;"
 msgstr ""
 "utilisateurs;comptes;compte;mot de passe;groupes;administrateur;dossier "
 "personnel;"
+
+#~ msgid "settings;preferences;configuration;glf;nixos;"
+#~ msgstr "réglages;paramètres;préférences;configuration;glf;nixos;"
 
 #~ msgid "The Customization settings cannot be read"
 #~ msgstr "Les réglages de personnalisation ne peuvent pas être lus"

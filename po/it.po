@@ -1654,8 +1654,8 @@ msgid "All the settings of GLF OS in one place"
 msgstr "Tutte le impostazioni di GLF OS in un unico posto"
 
 #: data/org.glfos.ControlCenter.desktop.in:10
-msgid "settings;preferences;configuration;glf;nixos;"
-msgstr "impostazioni;preferenze;configurazione;glf;nixos;"
+msgid "settings;preferences;configuration;glf;nixos;firewall;disks;mount;network;shares;samba;processor;scheduler;users;accounts;customization;"
+msgstr "impostazioni;preferenze;configurazione;glf;nixos;firewall;dischi;montaggio;rete;condivisioni;samba;processore;scheduler;utenti;account;personalizzazione;"
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:9
 msgid ""
@@ -3080,3 +3080,6 @@ msgstr "Crea ed elimina account utente e scegli i loro gruppi"
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.users.desktop:10
 msgid "users;accounts;account;password;groups;administrator;home folder;"
 msgstr "utenti;account;password;gruppi;amministratore;cartella personale;"
+
+#~ msgid "settings;preferences;configuration;glf;nixos;"
+#~ msgstr "impostazioni;preferenze;configurazione;glf;nixos;"

@@ -7,6 +7,6 @@ Exec=glfos-control-center
 Icon=org.glfos.ControlCenter
 Terminal=false
 Categories=Settings;
-Keywords=settings;preferences;configuration;glf;nixos;
+Keywords=settings;preferences;configuration;glf;nixos;firewall;disks;mount;network;shares;samba;processor;scheduler;users;accounts;customization;
 StartupNotify=true
 StartupWMClass=org.glfos.ControlCenter

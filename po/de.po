@@ -35,7 +35,9 @@ msgstr "Einige Änderungen können nicht angewendet werden"
 
 #: crates/app/src/apply.rs:190
 msgid "Fix the following problems, then apply again:"
-msgstr "Beheben Sie die folgenden Probleme und wenden Sie die Änderungen dann erneut an:"
+msgstr ""
+"Beheben Sie die folgenden Probleme und wenden Sie die Änderungen dann erneut "
+"an:"
 
 #: crates/app/src/apply.rs:200 crates/app/src/apply.rs:515
 #: crates/app/src/window/mod.rs:331 crates/ui-kit/src/update_dialog.rs:103
@@ -50,7 +52,9 @@ msgstr "Die Systemaktualisierung dauert zu lange"
 msgid ""
 "A GLF OS update has been running for more than 2 hours. Your changes are "
 "kept; apply them later."
-msgstr "Eine GLF-OS-Aktualisierung läuft seit mehr als 2 Stunden. Ihre Änderungen bleiben erhalten; wenden Sie sie später an."
+msgstr ""
+"Eine GLF-OS-Aktualisierung läuft seit mehr als 2 Stunden. Ihre Änderungen "
+"bleiben erhalten; wenden Sie sie später an."
 
 #: crates/app/src/apply.rs:264
 msgid "The GLF OS update failed"
@@ -60,11 +64,15 @@ msgstr "Die GLF-OS-Aktualisierung ist fehlgeschlagen"
 msgid ""
 "Your changes were not applied and are kept. Check the update, then apply "
 "again."
-msgstr "Ihre Änderungen wurden nicht angewendet und bleiben erhalten. Prüfen Sie die Aktualisierung und wenden Sie die Änderungen dann erneut an."
+msgstr ""
+"Ihre Änderungen wurden nicht angewendet und bleiben erhalten. Prüfen Sie die "
+"Aktualisierung und wenden Sie die Änderungen dann erneut an."
 
 #: crates/app/src/apply.rs:275
 msgid "The GLF OS update is finished; your changes are now applied."
-msgstr "Die GLF-OS-Aktualisierung ist abgeschlossen; Ihre Änderungen sind jetzt angewendet."
+msgstr ""
+"Die GLF-OS-Aktualisierung ist abgeschlossen; Ihre Änderungen sind jetzt "
+"angewendet."
 
 #: crates/app/src/apply.rs:303 crates/app/src/window/mod.rs:284
 msgid "Changes cannot be applied"
@@ -79,7 +87,9 @@ msgstr "Nicht genügend Speicherplatz"
 msgid ""
 "An automatic GLF OS update will start at {time}. If it starts during the "
 "application, the application will wait for it to finish."
-msgstr "Um {time} startet eine automatische GLF-OS-Aktualisierung. Falls sie während des Anwendens startet, wartet das Anwenden, bis sie abgeschlossen ist."
+msgstr ""
+"Um {time} startet eine automatische GLF-OS-Aktualisierung. Falls sie während "
+"des Anwendens startet, wartet das Anwenden, bis sie abgeschlossen ist."
 
 #: crates/app/src/apply.rs:335
 msgid "Automatic update soon"
@@ -93,7 +103,10 @@ msgstr "_Anwenden"
 msgid ""
 "No Internet connection was detected. The GLF OS update tool waits up to 10 "
 "minutes for the network before rebuilding, and fails without it."
-msgstr "Es wurde keine Internetverbindung erkannt. Das GLF-OS-Aktualisierungswerkzeug wartet vor dem Neuaufbau bis zu 10 Minuten auf das Netzwerk und schlägt ohne Verbindung fehl."
+msgstr ""
+"Es wurde keine Internetverbindung erkannt. Das GLF-OS-"
+"Aktualisierungswerkzeug wartet vor dem Neuaufbau bis zu 10 Minuten auf das "
+"Netzwerk und schlägt ohne Verbindung fehl."
 
 #: crates/app/src/apply.rs:350
 msgid "No Internet connection"
@@ -175,7 +188,9 @@ msgstr "Der Bereich „Über“ kann nicht geladen werden"
 #: crates/app/src/domain_messages.rs:21
 msgid ""
 "The computer name cannot be changed: the advanced catalog cannot be read"
-msgstr "Der Computername kann nicht geändert werden: Der erweiterte Katalog kann nicht gelesen werden"
+msgstr ""
+"Der Computername kann nicht geändert werden: Der erweiterte Katalog kann "
+"nicht gelesen werden"
 
 #: crates/app/src/domain_messages.rs:22
 msgid "The system name cannot be read"
@@ -209,7 +224,9 @@ msgstr "Computernamen eingeben"
 msgid ""
 "Use lowercase letters, digits and hyphens only, up to 63 characters, not "
 "starting or ending with a hyphen"
-msgstr "Verwenden Sie nur Kleinbuchstaben, Ziffern und Bindestriche, höchstens 63 Zeichen, ohne Bindestrich am Anfang oder Ende"
+msgstr ""
+"Verwenden Sie nur Kleinbuchstaben, Ziffern und Bindestriche, höchstens 63 "
+"Zeichen, ohne Bindestrich am Anfang oder Ende"
 
 #: crates/app/src/domain_messages.rs:31
 msgid "The customization settings cannot be read"
@@ -231,13 +248,17 @@ msgstr "glf-customizer-state.nix hat keine lesbare Formatzeile"
 msgid ""
 "glf-customizer-state.nix contains a line the Control Center does not "
 "understand"
-msgstr "glf-customizer-state.nix enthält eine Zeile, die das Kontrollzentrum nicht versteht"
+msgstr ""
+"glf-customizer-state.nix enthält eine Zeile, die das Kontrollzentrum nicht "
+"versteht"
 
 #: crates/app/src/domain_messages.rs:36
 msgid ""
 "glf-customizer-state.nix was written by a newer version; nothing will be "
 "changed"
-msgstr "glf-customizer-state.nix wurde von einer neueren Version geschrieben; es wird nichts geändert"
+msgstr ""
+"glf-customizer-state.nix wurde von einer neueren Version geschrieben; es "
+"wird nichts geändert"
 
 #: crates/app/src/domain_messages.rs:37
 msgid "The GLF OS catalog cannot be read"
@@ -245,15 +266,19 @@ msgstr "Der GLF-OS-Katalog kann nicht gelesen werden"
 
 #: crates/app/src/domain_messages.rs:38
 msgid "Advanced mode is hidden: its catalog cannot be read"
-msgstr "Der erweiterte Modus ist ausgeblendet: Sein Katalog kann nicht gelesen werden"
+msgstr ""
+"Der erweiterte Modus ist ausgeblendet: Sein Katalog kann nicht gelesen werden"
 
 #: crates/app/src/domain_messages.rs:39
 msgid "An advanced setting has a value outside its choices"
-msgstr "Eine erweiterte Einstellung hat einen Wert außerhalb ihrer Auswahlmöglichkeiten"
+msgstr ""
+"Eine erweiterte Einstellung hat einen Wert außerhalb ihrer "
+"Auswahlmöglichkeiten"
 
 #: crates/app/src/domain_messages.rs:40
 msgid "The channel cannot be changed: flake.nix has an unknown schema"
-msgstr "Der Kanal kann nicht geändert werden: flake.nix hat ein unbekanntes Schema"
+msgstr ""
+"Der Kanal kann nicht geändert werden: flake.nix hat ein unbekanntes Schema"
 
 #: crates/app/src/domain_messages.rs:41
 msgid "The profile is not in the GLF OS catalog"
@@ -271,17 +296,23 @@ msgstr "Diese Partition existiert nicht mehr"
 msgid ""
 "The mounts of hardware-configuration.nix cannot be understood; none is "
 "migrated and the file is left as it is"
-msgstr "Die Einhängepunkte aus hardware-configuration.nix können nicht verstanden werden; keiner wird migriert und die Datei bleibt unverändert"
+msgstr ""
+"Die Einhängepunkte aus hardware-configuration.nix können nicht verstanden "
+"werden; keiner wird migriert und die Datei bleibt unverändert"
 
 #: crates/app/src/domain_messages.rs:46
 msgid "The mounts of hardware-configuration.nix cannot be migrated"
-msgstr "Die Einhängepunkte aus hardware-configuration.nix können nicht migriert werden"
+msgstr ""
+"Die Einhängepunkte aus hardware-configuration.nix können nicht migriert "
+"werden"
 
 #: crates/app/src/domain_messages.rs:47
 msgid ""
 "A mount of hardware-configuration.nix cannot be migrated and stays where it "
 "is"
-msgstr "Ein Einhängepunkt aus hardware-configuration.nix kann nicht migriert werden und bleibt dort, wo er ist"
+msgstr ""
+"Ein Einhängepunkt aus hardware-configuration.nix kann nicht migriert werden "
+"und bleibt dort, wo er ist"
 
 #: crates/app/src/domain_messages.rs:48
 msgid "The disks cannot be read"
@@ -297,11 +328,14 @@ msgstr "Die Datenträger sind nicht geladen"
 
 #: crates/app/src/domain_messages.rs:51
 msgid "This partition is used by the system and cannot be changed"
-msgstr "Diese Partition wird vom System verwendet und kann nicht geändert werden"
+msgstr ""
+"Diese Partition wird vom System verwendet und kann nicht geändert werden"
 
 #: crates/app/src/domain_messages.rs:52
 msgid "This partition has no UUID and cannot be mounted by name"
-msgstr "Diese Partition hat keine UUID und kann nicht über den Namen eingehängt werden"
+msgstr ""
+"Diese Partition hat keine UUID und kann nicht über den Namen eingehängt "
+"werden"
 
 #: crates/app/src/domain_messages.rs:53
 msgid "The mount does not exist"
@@ -317,7 +351,8 @@ msgstr "Dieser Datenträger ist schreibgeschützt"
 
 #: crates/app/src/domain_messages.rs:56
 msgid "This disk has mounted partitions or is used as swap"
-msgstr "Dieser Datenträger hat eingehängte Partitionen oder wird als Swap verwendet"
+msgstr ""
+"Dieser Datenträger hat eingehängte Partitionen oder wird als Swap verwendet"
 
 #: crates/app/src/domain_messages.rs:57
 msgid "This disk holds the operating system"
@@ -374,23 +409,31 @@ msgstr "Dieser Einhängepunkt wird bereits verwendet"
 #: crates/app/src/domain_messages.rs:71
 msgid ""
 "The file is too large to be read (1 MiB at most); nothing will be overwritten"
-msgstr "Die Datei ist zu groß zum Lesen (höchstens 1 MiB); es wird nichts überschrieben"
+msgstr ""
+"Die Datei ist zu groß zum Lesen (höchstens 1 MiB); es wird nichts "
+"überschrieben"
 
 #: crates/app/src/domain_messages.rs:72
 msgid ""
 "The file contains a NUL byte and cannot be understood; nothing will be "
 "overwritten"
-msgstr "Die Datei enthält ein NUL-Byte und kann nicht verstanden werden; es wird nichts überschrieben"
+msgstr ""
+"Die Datei enthält ein NUL-Byte und kann nicht verstanden werden; es wird "
+"nichts überschrieben"
 
 #: crates/app/src/domain_messages.rs:73
 msgid ""
 "The old customConfig/firewall.nix is still present and is not read; remove "
 "it to avoid conflicting definitions"
-msgstr "Die alte Datei customConfig/firewall.nix ist noch vorhanden und wird nicht gelesen; entfernen Sie sie, um widersprüchliche Definitionen zu vermeiden"
+msgstr ""
+"Die alte Datei customConfig/firewall.nix ist noch vorhanden und wird nicht "
+"gelesen; entfernen Sie sie, um widersprüchliche Definitionen zu vermeiden"
 
 #: crates/app/src/domain_messages.rs:74
 msgid "The old firewall.nix cannot be understood; it is left in place"
-msgstr "Die alte Datei firewall.nix kann nicht verstanden werden; sie bleibt unverändert"
+msgstr ""
+"Die alte Datei firewall.nix kann nicht verstanden werden; sie bleibt "
+"unverändert"
 
 #: crates/app/src/domain_messages.rs:75
 msgid "The Firewall settings cannot be read"
@@ -430,7 +473,8 @@ msgstr "Der Schnittstellenname ist zu lang (höchstens 15 Zeichen)"
 
 #: crates/app/src/domain_messages.rs:84
 msgid "The interface name can only contain letters, digits and . _ - +"
-msgstr "Der Schnittstellenname darf nur Buchstaben, Ziffern und . _ - + enthalten"
+msgstr ""
+"Der Schnittstellenname darf nur Buchstaben, Ziffern und . _ - + enthalten"
 
 #: crates/app/src/domain_messages.rs:85
 msgid "The interface name is not valid"
@@ -440,7 +484,9 @@ msgstr "Der Schnittstellenname ist ungültig"
 msgid ""
 "The interface name is not valid (+ is only allowed at the end, after a "
 "prefix)"
-msgstr "Der Schnittstellenname ist ungültig (+ ist nur am Ende nach einem Präfix erlaubt)"
+msgstr ""
+"Der Schnittstellenname ist ungültig (+ ist nur am Ende nach einem Präfix "
+"erlaubt)"
 
 #: crates/app/src/domain_messages.rs:87
 msgid "The interface is already trusted"
@@ -460,21 +506,28 @@ msgstr "Der Regelname darf keine Steuerzeichen enthalten"
 
 #: crates/app/src/domain_messages.rs:91
 msgid "A rule with the same protocol and ports exists"
-msgstr "Eine Regel mit demselben Protokoll und denselben Ports existiert bereits"
+msgstr ""
+"Eine Regel mit demselben Protokoll und denselben Ports existiert bereits"
 
 #: crates/app/src/domain_messages.rs:93
 msgid ""
 "The old Samba files of customConfig are still present and are not read; "
 "remove them to avoid conflicting definitions"
-msgstr "Die alten Samba-Dateien aus customConfig sind noch vorhanden und werden nicht gelesen; entfernen Sie sie, um widersprüchliche Definitionen zu vermeiden"
+msgstr ""
+"Die alten Samba-Dateien aus customConfig sind noch vorhanden und werden "
+"nicht gelesen; entfernen Sie sie, um widersprüchliche Definitionen zu "
+"vermeiden"
 
 #: crates/app/src/domain_messages.rs:94
 msgid "The old Samba files cannot be migrated; they are left in place"
-msgstr "Die alten Samba-Dateien können nicht migriert werden; sie bleiben unverändert"
+msgstr ""
+"Die alten Samba-Dateien können nicht migriert werden; sie bleiben unverändert"
 
 #: crates/app/src/domain_messages.rs:95
 msgid "A bookmark or desktop shortcut could not be updated"
-msgstr "Ein Lesezeichen oder eine Desktop-Verknüpfung konnte nicht aktualisiert werden"
+msgstr ""
+"Ein Lesezeichen oder eine Desktop-Verknüpfung konnte nicht aktualisiert "
+"werden"
 
 #: crates/app/src/domain_messages.rs:96
 msgid "The Network Shares settings cannot be read"
@@ -488,7 +541,9 @@ msgstr "Der Bereich „Netzwerkfreigaben“ kann nicht geladen werden"
 msgid ""
 "A credentials file under /etc/nixos is copied to the Nix store, readable by "
 "everyone"
-msgstr "Eine Zugangsdatendatei unter /etc/nixos wird in den Nix-Store kopiert und ist für alle lesbar"
+msgstr ""
+"Eine Zugangsdatendatei unter /etc/nixos wird in den Nix-Store kopiert und "
+"ist für alle lesbar"
 
 #: crates/app/src/domain_messages.rs:99
 msgid "A password is required for a new account"
@@ -528,7 +583,9 @@ msgstr "Die Zugangsdatendatei muss ein absoluter Pfad sein"
 
 #: crates/app/src/domain_messages.rs:108
 msgid "The credentials file path cannot contain a comma or a line break"
-msgstr "Der Pfad der Zugangsdatendatei darf kein Komma und keinen Zeilenumbruch enthalten"
+msgstr ""
+"Der Pfad der Zugangsdatendatei darf kein Komma und keinen Zeilenumbruch "
+"enthalten"
 
 #: crates/app/src/domain_messages.rs:109
 msgid "The credentials file path cannot contain \"..\""
@@ -538,7 +595,9 @@ msgstr "Der Pfad der Zugangsdatendatei darf kein \"..\" enthalten"
 msgid ""
 "A credentials file under /etc/nixos would be copied to the Nix store, "
 "readable by everyone: use /etc/samba/credentials"
-msgstr "Eine Zugangsdatendatei unter /etc/nixos würde in den Nix-Store kopiert und wäre für alle lesbar: Verwenden Sie /etc/samba/credentials"
+msgstr ""
+"Eine Zugangsdatendatei unter /etc/nixos würde in den Nix-Store kopiert und "
+"wäre für alle lesbar: Verwenden Sie /etc/samba/credentials"
 
 #: crates/app/src/domain_messages.rs:111
 msgid "The bookmark name is required"
@@ -566,7 +625,8 @@ msgstr "Eine Einhängeoption ist ungültig"
 
 #: crates/app/src/domain_messages.rs:117
 msgid "A timeout is a number, optionally followed by s, m or h"
-msgstr "Eine Zeitüberschreitung ist eine Zahl, optional gefolgt von s, m oder h"
+msgstr ""
+"Eine Zeitüberschreitung ist eine Zahl, optional gefolgt von s, m oder h"
 
 #: crates/app/src/domain_messages.rs:118
 msgid "Another share already uses this mount path"
@@ -574,7 +634,8 @@ msgstr "Eine andere Freigabe verwendet bereits diesen Einhängepfad"
 
 #: crates/app/src/domain_messages.rs:119
 msgid "The file name may only contain letters, digits, \".\", \"-\" and \"_\""
-msgstr "Der Dateiname darf nur Buchstaben, Ziffern, \".\", \"-\" und \"_\" enthalten"
+msgstr ""
+"Der Dateiname darf nur Buchstaben, Ziffern, \".\", \"-\" und \"_\" enthalten"
 
 #: crates/app/src/domain_messages.rs:120
 msgid "A user name is required"
@@ -600,11 +661,15 @@ msgstr "Der Setuid-Wrapper von mount.cifs fehlt"
 msgid ""
 "The share name may only contain letters, digits, spaces, \".\", \"-\" and "
 "\"_\""
-msgstr "Der Freigabename darf nur Buchstaben, Ziffern, Leerzeichen, \".\", \"-\" und \"_\" enthalten"
+msgstr ""
+"Der Freigabename darf nur Buchstaben, Ziffern, Leerzeichen, \".\", \"-\" und "
+"\"_\" enthalten"
 
 #: crates/app/src/domain_messages.rs:126
 msgid "This share name is reserved or starts or ends with a space"
-msgstr "Dieser Freigabename ist reserviert oder beginnt oder endet mit einem Leerzeichen"
+msgstr ""
+"Dieser Freigabename ist reserviert oder beginnt oder endet mit einem "
+"Leerzeichen"
 
 #: crates/app/src/domain_messages.rs:127
 msgid "The shared folder must be an absolute path"
@@ -658,7 +723,9 @@ msgstr "Der Bereich „Benutzer“ kann nicht geladen werden"
 msgid ""
 "Use lowercase letters, digits, hyphens and underscores, up to 32 characters, "
 "starting with a letter or an underscore"
-msgstr "Verwenden Sie Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche, höchstens 32 Zeichen, beginnend mit einem Buchstaben oder einem Unterstrich"
+msgstr ""
+"Verwenden Sie Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche, "
+"höchstens 32 Zeichen, beginnend mit einem Buchstaben oder einem Unterstrich"
 
 #: crates/app/src/domain_messages.rs:142
 msgid "This name is reserved for the system"
@@ -741,7 +808,9 @@ msgstr "Erweiterter Modus ausgeschaltet"
 #: crates/app/src/domain_messages.rs:164
 #, rust-format
 msgid "Move {0} mount(s) from hardware-configuration.nix to disks.nix"
-msgstr "{0} Einhängepunkt(e) von hardware-configuration.nix nach disks.nix verschieben"
+msgstr ""
+"{0} Einhängepunkt(e) von hardware-configuration.nix nach disks.nix "
+"verschieben"
 
 #: crates/app/src/domain_messages.rs:165
 #, rust-format
@@ -777,7 +846,9 @@ msgstr "Gruppen von {0}: {1} hinzugefügt; {2} entfernt"
 #, rust-format
 msgid ""
 "Personal folder of {0} kept (the account is removed at the next restart)"
-msgstr "Persönlicher Ordner von {0} behalten (das Konto wird beim nächsten Neustart entfernt)"
+msgstr ""
+"Persönlicher Ordner von {0} behalten (das Konto wird beim nächsten Neustart "
+"entfernt)"
 
 #: crates/app/src/domain_messages.rs:172
 #, rust-format
@@ -897,7 +968,9 @@ msgstr "Die Voraussetzungen für CIFS-Einhängepunkte werden hinzugefügt"
 msgid ""
 "This build has no system adapters (feature `system`): changes cannot be "
 "applied."
-msgstr "Dieser Build hat keine Systemadapter (Funktion `system`): Änderungen können nicht angewendet werden."
+msgstr ""
+"Dieser Build hat keine Systemadapter (Funktion `system`): Änderungen können "
+"nicht angewendet werden."
 
 #: crates/app/src/domain_messages.rs:200
 msgid "pkexec is not executable"
@@ -963,19 +1036,25 @@ msgstr "Die Samba-Dateien nach {0} verschieben"
 msgid ""
 "The privileged helper of the Control Center is missing: changes cannot be "
 "applied."
-msgstr "Der privilegierte Helfer des Kontrollzentrums fehlt: Änderungen können nicht angewendet werden."
+msgstr ""
+"Der privilegierte Helfer des Kontrollzentrums fehlt: Änderungen können nicht "
+"angewendet werden."
 
 #: crates/app/src/domain_messages.rs:216
 msgid ""
 "The import of ./GLF-Apps is missing from customConfig/default.nix; it will "
 "be added at the next apply"
-msgstr "Der Import von ./GLF-Apps fehlt in customConfig/default.nix; er wird beim nächsten Anwenden hinzugefügt"
+msgstr ""
+"Der Import von ./GLF-Apps fehlt in customConfig/default.nix; er wird beim "
+"nächsten Anwenden hinzugefügt"
 
 #: crates/app/src/domain_messages.rs:217
 msgid ""
 "configuration.nix does not import ./customConfig: the settings of the "
 "Control Center are not used"
-msgstr "configuration.nix importiert ./customConfig nicht: Die Einstellungen des Kontrollzentrums werden nicht verwendet"
+msgstr ""
+"configuration.nix importiert ./customConfig nicht: Die Einstellungen des "
+"Kontrollzentrums werden nicht verwendet"
 
 #: crates/app/src/preflight.rs:84
 #, rust-format
@@ -986,11 +1065,15 @@ msgstr "{path}: {available} frei, {required} benötigt"
 msgid ""
 "Free some space, for example by removing old system generations, then apply "
 "again."
-msgstr "Schaffen Sie Platz, zum Beispiel indem Sie alte Systemgenerationen entfernen, und wenden Sie die Änderungen dann erneut an."
+msgstr ""
+"Schaffen Sie Platz, zum Beispiel indem Sie alte Systemgenerationen "
+"entfernen, und wenden Sie die Änderungen dann erneut an."
 
 #: crates/app/src/preflight.rs:111
 msgid "The system configuration cannot be read: changes cannot be applied."
-msgstr "Die Systemkonfiguration kann nicht gelesen werden: Änderungen können nicht angewendet werden."
+msgstr ""
+"Die Systemkonfiguration kann nicht gelesen werden: Änderungen können nicht "
+"angewendet werden."
 
 #: crates/app/src/sidebar.rs:19 panels/about/ui/src/system_info/mod.rs:20
 msgid "System"
@@ -1052,7 +1135,9 @@ msgstr "Ein Anwendungsvorgang läuft"
 msgid ""
 "The system rebuild continues in the background if you close the window; its "
 "result will be shown at the next launch."
-msgstr "Der Neuaufbau des Systems wird im Hintergrund fortgesetzt, wenn Sie das Fenster schließen; das Ergebnis wird beim nächsten Start angezeigt."
+msgstr ""
+"Der Neuaufbau des Systems wird im Hintergrund fortgesetzt, wenn Sie das "
+"Fenster schließen; das Ergebnis wird beim nächsten Start angezeigt."
 
 #: crates/app/src/window/mod.rs:324
 msgid "Discard pending changes?"
@@ -1085,7 +1170,9 @@ msgstr "Wird geladen …"
 
 #: crates/app/src/window/slot.rs:298
 msgid "This panel cannot be used: its files could not be read"
-msgstr "Dieser Bereich kann nicht verwendet werden: Seine Dateien konnten nicht gelesen werden"
+msgstr ""
+"Dieser Bereich kann nicht verwendet werden: Seine Dateien konnten nicht "
+"gelesen werden"
 
 #: crates/app/src/window/slot.rs:301
 msgid "Notices"
@@ -1107,7 +1194,9 @@ msgstr "Das Ergebnis des letzten Anwendens kann nicht gelesen werden"
 msgid ""
 "The last application succeeded; restart the computer to use the new "
 "configuration"
-msgstr "Das letzte Anwenden war erfolgreich; starten Sie den Computer neu, um die neue Konfiguration zu verwenden"
+msgstr ""
+"Das letzte Anwenden war erfolgreich; starten Sie den Computer neu, um die "
+"neue Konfiguration zu verwenden"
 
 #: crates/app/src/window/status.rs:160
 msgid "The last application of changes failed"
@@ -1115,7 +1204,8 @@ msgstr "Das letzte Anwenden der Änderungen ist fehlgeschlagen"
 
 #: crates/app/src/window/status.rs:233
 msgid "The GLF OS update is finished; panels are reloaded."
-msgstr "Die GLF-OS-Aktualisierung ist abgeschlossen; die Bereiche werden neu geladen."
+msgstr ""
+"Die GLF-OS-Aktualisierung ist abgeschlossen; die Bereiche werden neu geladen."
 
 #: crates/ui-kit/src/error_dialog.rs:77
 msgid "Details"
@@ -1153,11 +1243,15 @@ msgstr "Ausstehend"
 msgid ""
 "These settings take effect immediately; they are not part of the pending "
 "changes."
-msgstr "Diese Einstellungen wirken sofort; sie gehören nicht zu den ausstehenden Änderungen."
+msgstr ""
+"Diese Einstellungen wirken sofort; sie gehören nicht zu den ausstehenden "
+"Änderungen."
 
 #: crates/ui-kit/src/outcome.rs:114
 msgid "Your changes are kept: you can fix them and apply again."
-msgstr "Ihre Änderungen bleiben erhalten: Sie können sie korrigieren und erneut anwenden."
+msgstr ""
+"Ihre Änderungen bleiben erhalten: Sie können sie korrigieren und erneut "
+"anwenden."
 
 #: crates/ui-kit/src/outcome.rs:147 crates/ui-kit/src/outcome.rs:233
 #: crates/ui-kit/src/outcome.rs:252
@@ -1176,13 +1270,17 @@ msgstr "Das Anwenden wurde unerwartet beendet"
 msgid ""
 "The privileged helper stopped abnormally. Check the result of the last "
 "application when the window is reopened."
-msgstr "Der privilegierte Helfer wurde abnormal beendet. Prüfen Sie das Ergebnis des letzten Anwendens, wenn das Fenster erneut geöffnet wird."
+msgstr ""
+"Der privilegierte Helfer wurde abnormal beendet. Prüfen Sie das Ergebnis des "
+"letzten Anwendens, wenn das Fenster erneut geöffnet wird."
 
 #: crates/ui-kit/src/outcome.rs:195
 msgid ""
 "The changes have been applied. Restart the computer to use the new "
 "configuration."
-msgstr "Die Änderungen wurden angewendet. Starten Sie den Computer neu, um die neue Konfiguration zu verwenden."
+msgstr ""
+"Die Änderungen wurden angewendet. Starten Sie den Computer neu, um die neue "
+"Konfiguration zu verwenden."
 
 #: crates/ui-kit/src/outcome.rs:197
 msgid "The changes have been applied."
@@ -1192,13 +1290,18 @@ msgstr "Die Änderungen wurden angewendet."
 msgid ""
 "The configuration has been applied, but some actions failed. Restart the "
 "computer to use the new configuration, then retry the failed actions."
-msgstr "Die Konfiguration wurde angewendet, aber einige Aktionen sind fehlgeschlagen. Starten Sie den Computer neu, um die neue Konfiguration zu verwenden, und wiederholen Sie dann die fehlgeschlagenen Aktionen."
+msgstr ""
+"Die Konfiguration wurde angewendet, aber einige Aktionen sind "
+"fehlgeschlagen. Starten Sie den Computer neu, um die neue Konfiguration zu "
+"verwenden, und wiederholen Sie dann die fehlgeschlagenen Aktionen."
 
 #: crates/ui-kit/src/outcome.rs:202
 msgid ""
 "The configuration has been applied, but some actions failed. They can be "
 "retried on their own."
-msgstr "Die Konfiguration wurde angewendet, aber einige Aktionen sind fehlgeschlagen. Sie können einzeln wiederholt werden."
+msgstr ""
+"Die Konfiguration wurde angewendet, aber einige Aktionen sind "
+"fehlgeschlagen. Sie können einzeln wiederholt werden."
 
 #: crates/ui-kit/src/outcome.rs:211
 msgid "Changes applied"
@@ -1208,32 +1311,43 @@ msgstr "Änderungen angewendet"
 msgid ""
 "GLF OS update refused the prepared files. This is an internal error of the "
 "Control Center; please report it."
-msgstr "Die GLF-OS-Aktualisierung hat die vorbereiteten Dateien abgelehnt. Dies ist ein interner Fehler des Kontrollzentrums; bitte melden Sie ihn."
+msgstr ""
+"Die GLF-OS-Aktualisierung hat die vorbereiteten Dateien abgelehnt. Dies ist "
+"ein interner Fehler des Kontrollzentrums; bitte melden Sie ihn."
 
 #: crates/ui-kit/src/outcome.rs:226
 msgid ""
 "No Internet connection: the system update could not download what it needed."
-msgstr "Keine Internetverbindung: Die Systemaktualisierung konnte nicht herunterladen, was sie benötigte."
+msgstr ""
+"Keine Internetverbindung: Die Systemaktualisierung konnte nicht "
+"herunterladen, was sie benötigte."
 
 #: crates/ui-kit/src/outcome.rs:229
 msgid ""
 "The system rebuild failed. The previous configuration has been restored."
-msgstr "Der Neuaufbau des Systems ist fehlgeschlagen. Die vorherige Konfiguration wurde wiederhergestellt."
+msgstr ""
+"Der Neuaufbau des Systems ist fehlgeschlagen. Die vorherige Konfiguration "
+"wurde wiederhergestellt."
 
 #: crates/ui-kit/src/outcome.rs:241
 msgid ""
 "The new configuration does not evaluate. Nothing was changed on the system."
-msgstr "Die neue Konfiguration lässt sich nicht auswerten. Am System wurde nichts geändert."
+msgstr ""
+"Die neue Konfiguration lässt sich nicht auswerten. Am System wurde nichts "
+"geändert."
 
 #: crates/ui-kit/src/outcome.rs:244
 msgid "A requested action was refused. Nothing was changed on the system."
-msgstr "Eine angeforderte Aktion wurde abgelehnt. Am System wurde nichts geändert."
+msgstr ""
+"Eine angeforderte Aktion wurde abgelehnt. Am System wurde nichts geändert."
 
 #: crates/ui-kit/src/outcome.rs:247
 msgid ""
 "A file outside the allowed list was requested. Nothing was changed on the "
 "system."
-msgstr "Es wurde eine Datei außerhalb der erlaubten Liste angefordert. Am System wurde nichts geändert."
+msgstr ""
+"Es wurde eine Datei außerhalb der erlaubten Liste angefordert. Am System "
+"wurde nichts geändert."
 
 #: crates/ui-kit/src/outcome.rs:249
 msgid "The changes were refused. Nothing was changed on the system."
@@ -1248,7 +1362,10 @@ msgid ""
 "A configuration file was modified since it was read (by hand, by another "
 "tool or by an update). Nothing was written. Reload the panels to see the "
 "current state."
-msgstr "Eine Konfigurationsdatei wurde seit dem Lesen geändert (von Hand, durch ein anderes Werkzeug oder durch eine Aktualisierung). Es wurde nichts geschrieben. Laden Sie die Bereiche neu, um den aktuellen Zustand zu sehen."
+msgstr ""
+"Eine Konfigurationsdatei wurde seit dem Lesen geändert (von Hand, durch ein "
+"anderes Werkzeug oder durch eine Aktualisierung). Es wurde nichts "
+"geschrieben. Laden Sie die Bereiche neu, um den aktuellen Zustand zu sehen."
 
 #: crates/ui-kit/src/outcome.rs:270
 msgid "Inconsistent installation"
@@ -1258,7 +1375,10 @@ msgstr "Inkonsistente Installation"
 msgid ""
 "The Control Center and its privileged helper come from different versions. "
 "Restart the computer after an update, or reinstall the Control Center."
-msgstr "Das Kontrollzentrum und sein privilegierter Helfer stammen aus verschiedenen Versionen. Starten Sie den Computer nach einer Aktualisierung neu oder installieren Sie das Kontrollzentrum erneut."
+msgstr ""
+"Das Kontrollzentrum und sein privilegierter Helfer stammen aus verschiedenen "
+"Versionen. Starten Sie den Computer nach einer Aktualisierung neu oder "
+"installieren Sie das Kontrollzentrum erneut."
 
 #: crates/ui-kit/src/outcome.rs:275
 msgid "An application is already running"
@@ -1266,7 +1386,9 @@ msgstr "Ein Anwendungsvorgang läuft bereits"
 
 #: crates/ui-kit/src/outcome.rs:278
 msgid "Another application of changes is in progress. Wait for it to finish."
-msgstr "Ein anderes Anwenden von Änderungen ist im Gange. Warten Sie, bis es abgeschlossen ist."
+msgstr ""
+"Ein anderes Anwenden von Änderungen ist im Gange. Warten Sie, bis es "
+"abgeschlossen ist."
 
 #: crates/ui-kit/src/outcome.rs:286
 msgid "Please apply again"
@@ -1275,12 +1397,16 @@ msgstr "Bitte erneut anwenden"
 #: crates/ui-kit/src/outcome.rs:289
 msgid ""
 "GLF OS update resumed an interrupted installation. Apply the changes again."
-msgstr "Die GLF-OS-Aktualisierung hat eine unterbrochene Installation fortgesetzt. Wenden Sie die Änderungen erneut an."
+msgstr ""
+"Die GLF-OS-Aktualisierung hat eine unterbrochene Installation fortgesetzt. "
+"Wenden Sie die Änderungen erneut an."
 
 #: crates/ui-kit/src/outcome.rs:299
 msgid ""
 "A GLF OS update has been running for more than 2 hours. Nothing was written."
-msgstr "Eine GLF-OS-Aktualisierung läuft seit mehr als 2 Stunden. Es wurde nichts geschrieben."
+msgstr ""
+"Eine GLF-OS-Aktualisierung läuft seit mehr als 2 Stunden. Es wurde nichts "
+"geschrieben."
 
 #: crates/ui-kit/src/outcome.rs:305
 msgid "A previous application was interrupted"
@@ -1289,7 +1415,9 @@ msgstr "Ein vorheriges Anwenden wurde unterbrochen"
 #: crates/ui-kit/src/outcome.rs:308
 msgid ""
 "Finish or restore the interrupted application before applying new changes."
-msgstr "Schließen Sie das unterbrochene Anwenden ab oder stellen Sie es wieder her, bevor Sie neue Änderungen anwenden."
+msgstr ""
+"Schließen Sie das unterbrochene Anwenden ab oder stellen Sie es wieder her, "
+"bevor Sie neue Änderungen anwenden."
 
 #: crates/ui-kit/src/outcome.rs:314
 msgid "Internal error"
@@ -1299,7 +1427,9 @@ msgstr "Interner Fehler"
 msgid ""
 "The privileged helper reported an internal error. Please copy the report and "
 "send it to the GLF OS team."
-msgstr "Der privilegierte Helfer hat einen internen Fehler gemeldet. Bitte kopieren Sie den Bericht und senden Sie ihn an das GLF-OS-Team."
+msgstr ""
+"Der privilegierte Helfer hat einen internen Fehler gemeldet. Bitte kopieren "
+"Sie den Bericht und senden Sie ihn an das GLF-OS-Team."
 
 #: crates/ui-kit/src/pending_bar.rs:26
 #, rust-format
@@ -1314,7 +1444,9 @@ msgstr "_Ansicht"
 
 #: crates/ui-kit/src/pending_bar.rs:51
 msgid "Show a summary of the pending changes and of the generated files"
-msgstr "Eine Zusammenfassung der ausstehenden Änderungen und der erzeugten Dateien anzeigen"
+msgstr ""
+"Eine Zusammenfassung der ausstehenden Änderungen und der erzeugten Dateien "
+"anzeigen"
 
 #: crates/ui-kit/src/pending_bar.rs:54
 msgid "Forget all pending changes"
@@ -1322,7 +1454,8 @@ msgstr "Alle ausstehenden Änderungen verwerfen"
 
 #: crates/ui-kit/src/pending_bar.rs:58 crates/ui-kit/src/pending_bar.rs:90
 msgid "Apply all pending changes with a single authentication"
-msgstr "Alle ausstehenden Änderungen mit einer einzigen Authentifizierung anwenden"
+msgstr ""
+"Alle ausstehenden Änderungen mit einer einzigen Authentifizierung anwenden"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:31
 msgid "Checking the changes"
@@ -1360,13 +1493,17 @@ msgstr "Die vorherigen Dateien werden wiederhergestellt"
 #: crates/ui-kit/src/rebuild_dialog.rs:47
 msgid ""
 "A GLF OS update is running: the changes will be applied when it finishes."
-msgstr "Eine GLF-OS-Aktualisierung läuft: Die Änderungen werden angewendet, sobald sie abgeschlossen ist."
+msgstr ""
+"Eine GLF-OS-Aktualisierung läuft: Die Änderungen werden angewendet, sobald "
+"sie abgeschlossen ist."
 
 #: crates/ui-kit/src/rebuild_dialog.rs:50
 msgid ""
 "A GLF OS update started at the same time: your files are kept and the "
 "rebuild will be retried when it finishes."
-msgstr "Eine GLF-OS-Aktualisierung hat gleichzeitig begonnen: Ihre Dateien bleiben erhalten und der Neuaufbau wird wiederholt, sobald sie abgeschlossen ist."
+msgstr ""
+"Eine GLF-OS-Aktualisierung hat gleichzeitig begonnen: Ihre Dateien bleiben "
+"erhalten und der Neuaufbau wird wiederholt, sobald sie abgeschlossen ist."
 
 #: crates/ui-kit/src/rebuild_dialog.rs:56
 #, rust-format
@@ -1427,12 +1564,15 @@ msgstr "Es ist kein Neuaufbau des Systems nötig."
 
 #: crates/ui-kit/src/summary.rs:53
 msgid "The system will be rebuilt and the changes activated immediately."
-msgstr "Das System wird neu aufgebaut und die Änderungen werden sofort aktiviert."
+msgstr ""
+"Das System wird neu aufgebaut und die Änderungen werden sofort aktiviert."
 
 #: crates/ui-kit/src/summary.rs:56
 msgid ""
 "The system will be rebuilt; the changes take effect at the next restart."
-msgstr "Das System wird neu aufgebaut; die Änderungen werden beim nächsten Neustart wirksam."
+msgstr ""
+"Das System wird neu aufgebaut; die Änderungen werden beim nächsten Neustart "
+"wirksam."
 
 #: crates/ui-kit/src/summary.rs:73
 msgid "Pending Changes"
@@ -1446,7 +1586,9 @@ msgstr "Erzeugte Dateien"
 msgid ""
 "Files of /etc/nixos that will be written. Lines starting with + are added, "
 "lines starting with - are removed."
-msgstr "Dateien in /etc/nixos, die geschrieben werden. Zeilen, die mit + beginnen, werden hinzugefügt, Zeilen, die mit - beginnen, werden entfernt."
+msgstr ""
+"Dateien in /etc/nixos, die geschrieben werden. Zeilen, die mit + beginnen, "
+"werden hinzugefügt, Zeilen, die mit - beginnen, werden entfernt."
 
 #: crates/ui-kit/src/summary.rs:111
 msgid "Reading the current files…"
@@ -1493,13 +1635,17 @@ msgstr "Keine Änderung des Inhalts."
 msgid ""
 "A GLF OS update has been running since {time}. You can prepare your changes; "
 "they can be applied when it finishes."
-msgstr "Eine GLF-OS-Aktualisierung läuft seit {time}. Sie können Ihre Änderungen vorbereiten; sie können angewendet werden, sobald sie abgeschlossen ist."
+msgstr ""
+"Eine GLF-OS-Aktualisierung läuft seit {time}. Sie können Ihre Änderungen "
+"vorbereiten; sie können angewendet werden, sobald sie abgeschlossen ist."
 
 #: crates/ui-kit/src/update_dialog.rs:25
 msgid ""
 "A GLF OS update is running. You can prepare your changes; they can be "
 "applied when it finishes."
-msgstr "Eine GLF-OS-Aktualisierung läuft. Sie können Ihre Änderungen vorbereiten; sie können angewendet werden, sobald sie abgeschlossen ist."
+msgstr ""
+"Eine GLF-OS-Aktualisierung läuft. Sie können Ihre Änderungen vorbereiten; "
+"sie können angewendet werden, sobald sie abgeschlossen ist."
 
 #: crates/ui-kit/src/update_dialog.rs:55
 msgid "Update in Progress"
@@ -1509,7 +1655,9 @@ msgstr "Aktualisierung läuft"
 msgid ""
 "A GLF OS update is running. Your changes can be applied when it finishes; "
 "your password will be asked at that moment."
-msgstr "Eine GLF-OS-Aktualisierung läuft. Ihre Änderungen können angewendet werden, sobald sie abgeschlossen ist; Ihr Passwort wird dann abgefragt."
+msgstr ""
+"Eine GLF-OS-Aktualisierung läuft. Ihre Änderungen können angewendet werden, "
+"sobald sie abgeschlossen ist; Ihr Passwort wird dann abgefragt."
 
 #: crates/ui-kit/src/update_dialog.rs:106
 msgid "Keep the changes pending and do not apply them now"
@@ -1536,20 +1684,25 @@ msgid "All the settings of GLF OS in one place"
 msgstr "Alle Einstellungen von GLF OS an einem Ort"
 
 #: data/org.glfos.ControlCenter.desktop.in:10
-msgid "settings;preferences;configuration;glf;nixos;"
-msgstr "einstellungen;optionen;konfiguration;glf;nixos;"
+msgid "settings;preferences;configuration;glf;nixos;firewall;disks;mount;network;shares;samba;processor;scheduler;users;accounts;customization;"
+msgstr "einstellungen;optionen;konfiguration;glf;nixos;firewall;datenträger;einhängen;netzwerk;freigaben;samba;prozessor;scheduler;benutzer;konten;anpassung;"
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:9
 msgid ""
 "The GLF OS Control Center gathers the settings of GLF OS in a single window: "
 "customization, users, firewall, network shares, disks and CPU scheduler."
-msgstr "Das GLF OS Kontrollzentrum bündelt die Einstellungen von GLF OS in einem einzigen Fenster: Anpassung, Benutzer, Firewall, Netzwerkfreigaben, Datenträger und CPU-Scheduler."
+msgstr ""
+"Das GLF OS Kontrollzentrum bündelt die Einstellungen von GLF OS in einem "
+"einzigen Fenster: Anpassung, Benutzer, Firewall, Netzwerkfreigaben, "
+"Datenträger und CPU-Scheduler."
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:10
 msgid ""
 "Changes are collected, shown in a summary, then applied together with a "
 "single system rebuild."
-msgstr "Änderungen werden gesammelt, in einer Zusammenfassung angezeigt und dann gemeinsam mit einem einzigen Systemneuaufbau angewendet."
+msgstr ""
+"Änderungen werden gesammelt, in einer Zusammenfassung angezeigt und dann "
+"gemeinsam mit einem einzigen Systemneuaufbau angewendet."
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:14
 msgid "GLF Team"
@@ -1563,7 +1716,9 @@ msgstr "Systemeinstellungen anwenden"
 msgid ""
 "Authentication is required to apply the changes made in the GLF OS Control "
 "Center"
-msgstr "Zum Anwenden der im GLF OS Kontrollzentrum vorgenommenen Änderungen ist eine Authentifizierung erforderlich"
+msgstr ""
+"Zum Anwenden der im GLF OS Kontrollzentrum vorgenommenen Änderungen ist eine "
+"Authentifizierung erforderlich"
 
 #. Panel descriptor (title or search keyword)
 #: panels/about/core/src/lib.rs
@@ -1614,7 +1769,9 @@ msgstr "Computername"
 msgid ""
 "The name this computer has on the network. It is saved in customized.nix; "
 "configuration.nix is not changed."
-msgstr "Der Name, den dieser Computer im Netzwerk hat. Er wird in customized.nix gespeichert; configuration.nix wird nicht geändert."
+msgstr ""
+"Der Name, den dieser Computer im Netzwerk hat. Er wird in customized.nix "
+"gespeichert; configuration.nix wird nicht geändert."
 
 #: panels/about/ui/src/hostname/mod.rs:34
 msgid "The computer name cannot be changed"
@@ -1727,7 +1884,10 @@ msgstr "Erweiterten Modus aktivieren?"
 msgid ""
 "Advanced options appear. Their settings only take effect after Apply. To "
 "undo, turn Advanced mode off and apply: the default values come back."
-msgstr "Erweiterte Optionen werden angezeigt. Ihre Einstellungen werden erst nach „Anwenden“ wirksam. Zum Rückgängigmachen schalten Sie den erweiterten Modus aus und wenden die Änderungen an: Die Standardwerte kehren zurück."
+msgstr ""
+"Erweiterte Optionen werden angezeigt. Ihre Einstellungen werden erst nach "
+"„Anwenden“ wirksam. Zum Rückgängigmachen schalten Sie den erweiterten Modus "
+"aus und wenden die Änderungen an: Die Standardwerte kehren zurück."
 
 #: panels/customization/ui/src/advanced/mod.rs:113
 msgid "Enable"
@@ -1768,7 +1928,9 @@ msgstr "Testing"
 msgid ""
 "The testing channel receives changes earlier and can be less stable. A "
 "change takes effect after a restart."
-msgstr "Der Testing-Kanal erhält Änderungen früher und kann weniger stabil sein. Eine Änderung wird nach einem Neustart wirksam."
+msgstr ""
+"Der Testing-Kanal erhält Änderungen früher und kann weniger stabil sein. "
+"Eine Änderung wird nach einem Neustart wirksam."
 
 #: panels/customization/ui/src/channel/mod.rs:31
 msgid "GLF OS channel"
@@ -1781,7 +1943,9 @@ msgstr "Der Kanal dieses Systems ist weder main noch testing"
 #: panels/customization/ui/src/desktop/mod.rs:19
 msgid ""
 "A new desktop cannot replace the one in use: it takes effect after a restart."
-msgstr "Eine neue Arbeitsumgebung kann die verwendete nicht ersetzen: Sie wird nach einem Neustart wirksam."
+msgstr ""
+"Eine neue Arbeitsumgebung kann die verwendete nicht ersetzen: Sie wird nach "
+"einem Neustart wirksam."
 
 #: panels/customization/ui/src/desktop/mod.rs:23
 msgid "Desktop environment"
@@ -1813,7 +1977,9 @@ msgstr "Edition"
 msgid ""
 "A profile is a set of applications. Choosing another one starts again from "
 "its presets."
-msgstr "Ein Profil ist eine Zusammenstellung von Anwendungen. Wenn Sie ein anderes wählen, beginnen Sie erneut bei dessen Voreinstellungen."
+msgstr ""
+"Ein Profil ist eine Zusammenstellung von Anwendungen. Wenn Sie ein anderes "
+"wählen, beginnen Sie erneut bei dessen Voreinstellungen."
 
 #: panels/customization/ui/src/profile/mod.rs:26
 msgid "Profile"
@@ -1825,7 +1991,8 @@ msgstr "Demo"
 
 #: panels/demo/ui/src/message.rs:41
 msgid "Example panel: writes /etc/glfos-demo.txt through the shared pipeline"
-msgstr "Beispielbereich: schreibt /etc/glfos-demo.txt über die gemeinsame Pipeline"
+msgstr ""
+"Beispielbereich: schreibt /etc/glfos-demo.txt über die gemeinsame Pipeline"
 
 #: panels/demo/ui/src/message.rs:45
 msgid "Write the demo file"
@@ -1900,7 +2067,9 @@ msgstr "Diesen Datenträger löschen?"
 
 #: panels/disks/ui/src/format/mod.rs:183
 msgid "All data on this disk will be permanently lost. This cannot be undone."
-msgstr "Alle Daten auf diesem Datenträger gehen unwiderruflich verloren. Dies kann nicht rückgängig gemacht werden."
+msgstr ""
+"Alle Daten auf diesem Datenträger gehen unwiderruflich verloren. Dies kann "
+"nicht rückgängig gemacht werden."
 
 #: panels/disks/ui/src/format/mod.rs:191
 msgid "Erase and format"
@@ -1946,7 +2115,9 @@ msgstr "Fehlende Partitionen"
 msgid ""
 "These mounts are configured but their partition was not found. Disconnected "
 "drives are listed too."
-msgstr "Diese Einhängepunkte sind konfiguriert, aber ihre Partition wurde nicht gefunden. Getrennte Laufwerke werden ebenfalls aufgeführt."
+msgstr ""
+"Diese Einhängepunkte sind konfiguriert, aber ihre Partition wurde nicht "
+"gefunden. Getrennte Laufwerke werden ebenfalls aufgeführt."
 
 #: panels/disks/ui/src/missing/mod.rs:25
 msgid "Remove these mounts"
@@ -1960,7 +2131,9 @@ msgstr "Einhängepunkte"
 msgid ""
 "Partitions mounted at startup. Changes are applied with the other pending "
 "changes."
-msgstr "Beim Start eingehängte Partitionen. Änderungen werden zusammen mit den anderen ausstehenden Änderungen angewendet."
+msgstr ""
+"Beim Start eingehängte Partitionen. Änderungen werden zusammen mit den "
+"anderen ausstehenden Änderungen angewendet."
 
 #: panels/disks/ui/src/mounts/mod.rs:27
 msgid "Partition to mount"
@@ -2220,7 +2393,10 @@ msgstr "Lesezeichen des Dateimanagers"
 msgid ""
 "Each remote share gets a bookmark in your file manager once the changes are "
 "applied; the option \"Show on desktop\" also adds a shortcut"
-msgstr "Jede Remote-Freigabe erhält nach dem Anwenden der Änderungen ein Lesezeichen in Ihrem Dateimanager; die Option „Auf dem Desktop anzeigen“ fügt zusätzlich eine Verknüpfung hinzu"
+msgstr ""
+"Jede Remote-Freigabe erhält nach dem Anwenden der Änderungen ein Lesezeichen "
+"in Ihrem Dateimanager; die Option „Auf dem Desktop anzeigen“ fügt zusätzlich "
+"eine Verknüpfung hinzu"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:21
 msgid "Credentials files"
@@ -2230,7 +2406,9 @@ msgstr "Zugangsdatendateien"
 msgid ""
 "Stored in /etc/samba/credentials, readable by root only. Created "
 "immediately, after authentication"
-msgstr "Gespeichert in /etc/samba/credentials, nur für root lesbar. Wird nach der Authentifizierung sofort erstellt"
+msgstr ""
+"Gespeichert in /etc/samba/credentials, nur für root lesbar. Wird nach der "
+"Authentifizierung sofort erstellt"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:26
 msgid "Create a credentials file"
@@ -2283,7 +2461,9 @@ msgstr "Einen Server finden"
 msgid ""
 "When adding a remote share, use the network button next to the address to "
 "list the servers and their shares"
-msgstr "Verwenden Sie beim Hinzufügen einer Remote-Freigabe die Netzwerkschaltfläche neben der Adresse, um die Server und ihre Freigaben aufzulisten"
+msgstr ""
+"Verwenden Sie beim Hinzufügen einer Remote-Freigabe die Netzwerkschaltfläche "
+"neben der Adresse, um die Server und ihre Freigaben aufzulisten"
 
 #: panels/network-shares/ui/src/local/edit.rs:130
 msgid "Allowed users"
@@ -2291,7 +2471,9 @@ msgstr "Zugelassene Benutzer"
 
 #: panels/network-shares/ui/src/local/edit.rs:132
 msgid "Each user needs a Samba password, set with the account's own settings"
-msgstr "Jeder Benutzer benötigt ein Samba-Passwort, das in den eigenen Einstellungen des Kontos festgelegt wird"
+msgstr ""
+"Jeder Benutzer benötigt ein Samba-Passwort, das in den eigenen Einstellungen "
+"des Kontos festgelegt wird"
 
 #: panels/network-shares/ui/src/local/edit.rs:139
 #: panels/network-shares/ui/src/local/edit.rs:161
@@ -2303,7 +2485,9 @@ msgstr "Eigenes Konto"
 msgid ""
 "A system account without login is created for this share. Leave the password "
 "empty to keep the current one"
-msgstr "Für diese Freigabe wird ein Systemkonto ohne Anmeldung erstellt. Lassen Sie das Passwort leer, um das aktuelle beizubehalten"
+msgstr ""
+"Für diese Freigabe wird ein Systemkonto ohne Anmeldung erstellt. Lassen Sie "
+"das Passwort leer, um das aktuelle beizubehalten"
 
 #: panels/network-shares/ui/src/local/edit.rs:153
 msgid "Share name"
@@ -2563,7 +2747,9 @@ msgstr "Behält diese Wahl nach einem Neustart bei"
 
 #: panels/scheduler/ui/src/boot/mod.rs:70
 msgid "Another startup configuration exists; saving a choice replaces it"
-msgstr "Eine andere Startkonfiguration existiert; das Speichern einer Auswahl ersetzt sie"
+msgstr ""
+"Eine andere Startkonfiguration existiert; das Speichern einer Auswahl "
+"ersetzt sie"
 
 #: panels/scheduler/ui/src/hub.rs:77
 msgid "Couldn't apply the change:"
@@ -2753,7 +2939,10 @@ msgid ""
 "Accounts created here can be deleted. The account you are using and the "
 "accounts of the system configuration keep their place; only their groups can "
 "be completed."
-msgstr "Hier erstellte Konten können gelöscht werden. Das Konto, das Sie gerade verwenden, und die Konten der Systemkonfiguration behalten ihren Platz; nur ihre Gruppen können ergänzt werden."
+msgstr ""
+"Hier erstellte Konten können gelöscht werden. Das Konto, das Sie gerade "
+"verwenden, und die Konten der Systemkonfiguration behalten ihren Platz; nur "
+"ihre Gruppen können ergänzt werden."
 
 #: panels/users/ui/src/accounts/mod.rs:33
 #: panels/users/ui/src/accounts/mod.rs:197
@@ -2825,7 +3014,9 @@ msgstr "Dieses Konto löschen?"
 msgid ""
 "The account is deleted when the changes are applied. Choose what happens to "
 "its personal folder."
-msgstr "Das Konto wird gelöscht, wenn die Änderungen angewendet werden. Wählen Sie, was mit seinem persönlichen Ordner geschieht."
+msgstr ""
+"Das Konto wird gelöscht, wenn die Änderungen angewendet werden. Wählen Sie, "
+"was mit seinem persönlichen Ordner geschieht."
 
 #: panels/users/ui/src/home/mod.rs:39
 msgid "Delete, keep the folder"
@@ -2837,7 +3028,8 @@ msgstr "Mit dem Ordner löschen"
 
 #: panels/users/ui/src/home/mod.rs:55
 msgid "The folder is kept: the account is removed at the next restart"
-msgstr "Der Ordner bleibt erhalten: Das Konto wird beim nächsten Neustart entfernt"
+msgstr ""
+"Der Ordner bleibt erhalten: Das Konto wird beim nächsten Neustart entfernt"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.about.desktop:3
 msgid "About"
@@ -2919,3 +3111,6 @@ msgstr "Benutzerkonten erstellen und löschen und ihre Gruppen festlegen"
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.users.desktop:10
 msgid "users;accounts;account;password;groups;administrator;home folder;"
 msgstr "benutzer;konten;konto;passwort;gruppen;administrator;home-ordner;"
+
+#~ msgid "settings;preferences;configuration;glf;nixos;"
+#~ msgstr "einstellungen;optionen;konfiguration;glf;nixos;"
