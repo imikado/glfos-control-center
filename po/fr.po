@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: glfos-control-center 0.1.0\n"
 "Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-"
 "control-center/-/issues\n"
-"POT-Creation-Date: 2026-12-19 10:37+0100\n"
+"POT-Creation-Date: 2026-12-19 10:48+0100\n"
 "PO-Revision-Date: 2026-12-17 00:00+0100\n"
 "Last-Translator: GLF OS Team\n"
 "Language-Team: French\n"
@@ -1576,31 +1576,31 @@ msgstr "Aucun fichier de configuration n'est modifié."
 msgid "The current files could not be read."
 msgstr "Les fichiers actuels n'ont pas pu être lus."
 
-#: crates/ui-kit/src/summary.rs:172
+#: crates/ui-kit/src/summary.rs:175
 msgid "Write"
 msgstr "Écrire"
 
-#: crates/ui-kit/src/summary.rs:173
+#: crates/ui-kit/src/summary.rs:176
 msgid "Delete"
 msgstr "Supprimer"
 
-#: crates/ui-kit/src/summary.rs:174
+#: crates/ui-kit/src/summary.rs:177
 msgid "Edit region"
 msgstr "Modifier une région"
 
-#: crates/ui-kit/src/summary.rs:175
+#: crates/ui-kit/src/summary.rs:178
 msgid "Add import"
 msgstr "Ajouter un import"
 
-#: crates/ui-kit/src/summary.rs:176
+#: crates/ui-kit/src/summary.rs:179
 msgid "Remove import"
 msgstr "Retirer un import"
 
-#: crates/ui-kit/src/summary.rs:177
+#: crates/ui-kit/src/summary.rs:180
 msgid "Remove block"
 msgstr "Retirer un bloc"
 
-#: crates/ui-kit/src/summary.rs:198
+#: crates/ui-kit/src/summary.rs:201
 msgid "No change in content."
 msgstr "Aucun changement de contenu."
 

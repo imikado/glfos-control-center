@@ -4,9 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: glfos-control-center 0.1.0\n"
-"Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-"
-"control-center/-/issues\n"
-"POT-Creation-Date: 2026-12-19 10:37+0100\n"
+"Report-Msgid-Bugs-To: https://framagit.org/gaming-linux-fr/glf-os/glfos-control-center/-/issues\n"
+"POT-Creation-Date: 2026-12-19 10:48+0100\n"
 "PO-Revision-Date: 2026-12-17 00:00+0100\n"
 "Last-Translator: GLF OS Team\n"
 "Language-Team: wa\n"
@@ -16,987 +15,932 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: crates/app/src/apply.rs:82 crates/app/src/apply.rs:119
-#: crates/app/src/apply.rs:150
+#: crates/app/src/apply.rs:82 crates/app/src/apply.rs:119 crates/app/src/apply.rs:150
 msgid "The changes cannot be applied"
-msgstr ""
+msgstr "Les candjmints ni polèt nén esse aplikîs"
 
 #: crates/app/src/apply.rs:83
 msgid "The system configuration cannot be read."
-msgstr ""
+msgstr "Li apontiaedje do sistinme ni pout nén esse lét."
 
 #: crates/app/src/apply.rs:120 crates/app/src/apply.rs:151
 msgid "The application plan is invalid."
-msgstr ""
+msgstr "Li plan d' aplicaedje n' est nén valide."
 
 #: crates/app/src/apply.rs:187
 msgid "Some changes cannot be applied"
-msgstr ""
+msgstr "Des candjmints ni polèt nén esse aplikîs"
 
 #: crates/app/src/apply.rs:190
 msgid "Fix the following problems, then apply again:"
-msgstr ""
+msgstr "Coridjîz les problemes shuvants, adon aplikîz å côp:"
 
-#: crates/app/src/apply.rs:200 crates/app/src/apply.rs:515
-#: crates/app/src/window/mod.rs:331 crates/ui-kit/src/update_dialog.rs:103
+#: crates/app/src/apply.rs:200 crates/app/src/apply.rs:515 crates/app/src/window/mod.rs:331 crates/ui-kit/src/update_dialog.rs:103
 msgid "_Cancel"
-msgstr ""
+msgstr "_Rinoncî"
 
 #: crates/app/src/apply.rs:247 crates/ui-kit/src/outcome.rs:296
 msgid "The system update is taking too long"
-msgstr ""
+msgstr "Li metaedje a djoû do sistinme dure trop long"
 
 #: crates/app/src/apply.rs:248
-msgid ""
-"A GLF OS update has been running for more than 2 hours. Your changes are "
-"kept; apply them later."
-msgstr ""
+msgid "A GLF OS update has been running for more than 2 hours. Your changes are kept; apply them later."
+msgstr "Ene metaedje a djoû di GLF OS tchaire dispoy pus di 2 eures. Vos candjmints sont wardés; aplikîz-les pus tård."
 
 #: crates/app/src/apply.rs:264
 msgid "The GLF OS update failed"
-msgstr ""
+msgstr "Li metaedje a djoû di GLF OS a fêyî"
 
 #: crates/app/src/apply.rs:265
-msgid ""
-"Your changes were not applied and are kept. Check the update, then apply "
-"again."
-msgstr ""
+msgid "Your changes were not applied and are kept. Check the update, then apply again."
+msgstr "Vos candjmints n' ont nén stî aplikîs et sont wardés. Verifiez l' metaedje a djoû, adon aplikîz å côp."
 
 #: crates/app/src/apply.rs:275
 msgid "The GLF OS update is finished; your changes are now applied."
-msgstr ""
+msgstr "Li metaedje a djoû di GLF OS est fini; vos candjmints sont aplikîs asteure."
 
 #: crates/app/src/apply.rs:303 crates/app/src/window/mod.rs:284
 msgid "Changes cannot be applied"
-msgstr ""
+msgstr "Les candjmints ni polèt nén esse aplikîs"
 
 #: crates/app/src/apply.rs:317
 msgid "Not enough disk space"
-msgstr ""
+msgstr "Nén assez di plaece so l' deus"
 
 #: crates/app/src/apply.rs:331
 #, rust-format
-msgid ""
-"An automatic GLF OS update will start at {time}. If it starts during the "
-"application, the application will wait for it to finish."
-msgstr ""
+msgid "An automatic GLF OS update will start at {time}. If it starts during the application, the application will wait for it to finish."
+msgstr "Ene metaedje a djoû otomatike di GLF OS startera à {time}. S' ele startêye pendant l' aplicaedje, adon l' aplicaedje ratindrè s' fin."
 
 #: crates/app/src/apply.rs:335
 msgid "Automatic update soon"
-msgstr ""
+msgstr "Metaedje a djoû otomatike å pus vite"
 
 #: crates/app/src/apply.rs:337 crates/ui-kit/src/pending_bar.rs:55
 msgid "_Apply"
-msgstr ""
+msgstr "_Aplikî"
 
 #: crates/app/src/apply.rs:347
-msgid ""
-"No Internet connection was detected. The GLF OS update tool waits up to 10 "
-"minutes for the network before rebuilding, and fails without it."
-msgstr ""
+msgid "No Internet connection was detected. The GLF OS update tool waits up to 10 minutes for the network before rebuilding, and fails without it."
+msgstr "Nole conesion Internet n' a stî trovêye. L' usteye di metaedje a djoû di GLF OS ratind l' rantoele disk' a 10 munutes divant di ricostruwî, et fêt berwete sins."
 
 #: crates/app/src/apply.rs:350
 msgid "No Internet connection"
-msgstr ""
+msgstr "Nole conesion Internet"
 
 #: crates/app/src/apply.rs:352
 msgid "_Apply Anyway"
-msgstr ""
+msgstr "_Aplikî tot parèy"
 
 #: crates/app/src/apply.rs:407
 msgid "Applying the changes…"
-msgstr ""
+msgstr "Aplicaedje des candjmints…"
 
 #: crates/app/src/apply.rs:477
 msgid "Restart simulated (demonstration or test mode)."
-msgstr ""
+msgstr "Rastårtaedje simulé (môde di demostråcion ou d' esprouve)."
 
 #: crates/app/src/apply.rs:500
 msgid "The computer cannot be restarted"
-msgstr ""
+msgstr "L' copiutrece ni pout nén esse rastårté"
 
 #: crates/app/src/apply.rs:501
 msgid "Restart it from the system menu."
-msgstr ""
+msgstr "Rastårtez-l' dispoy l' menu do sistinme."
 
 #: crates/app/src/apply.rs:514
 msgid "Discard all pending changes?"
-msgstr ""
+msgstr "Abandoner tos les candjmints ki ratindèt?"
 
 #: crates/app/src/apply.rs:516 crates/ui-kit/src/pending_bar.rs:53
 msgid "_Discard"
-msgstr ""
+msgstr "_Abandoner"
 
 #: crates/app/src/apply.rs:530
 msgid "Pending changes discarded"
-msgstr ""
+msgstr "Les candjmints ki ratindèt sont abandonés"
 
 #: crates/app/src/apply.rs:576
 msgid "The file will be deleted"
-msgstr ""
+msgstr "Li fitchî serè disfacé"
 
 #: crates/app/src/apply.rs:581
 #, rust-format
 msgid "Region “{region}”"
-msgstr ""
+msgstr "Redjon « {region} »"
 
 #: crates/app/src/apply.rs:585
 #, rust-format
 msgid "Import added: {import}"
-msgstr ""
+msgstr "Enpôrt radjouté: {import}"
 
 #: crates/app/src/apply.rs:589
 #, rust-format
 msgid "Import removed: {import}"
-msgstr ""
+msgstr "Enpôrt oisté: {import}"
 
 #: crates/app/src/apply.rs:593
 #, rust-format
 msgid "Block removed: {block}"
-msgstr ""
+msgstr "Bloc oisté: {block}"
 
 #: crates/app/src/apply.rs:612
 #, rust-format
 msgid "Settings: {section}"
-msgstr ""
+msgstr "Apontiaedjes: {section}"
 
 #: crates/app/src/domain_messages.rs:18
 msgid "The About information cannot be read"
-msgstr ""
+msgstr "Les informåcions « Åd d' sibåtchî » ni polèt nén esse lètes"
 
 #: crates/app/src/domain_messages.rs:19
 msgid "The About files cannot be read"
-msgstr ""
+msgstr "Les fitchîs « Åd d' sibåtchî » ni polèt nén esse lés"
 
 #: crates/app/src/domain_messages.rs:20
 msgid "The About panel cannot be loaded"
-msgstr ""
+msgstr "Li panea « Åd d' sibåtchî » ni pout nén esse tchèrdjî"
 
 #: crates/app/src/domain_messages.rs:21
-msgid ""
-"The computer name cannot be changed: the advanced catalog cannot be read"
-msgstr ""
+msgid "The computer name cannot be changed: the advanced catalog cannot be read"
+msgstr "Li no do copiutrece ni pout nén esse candjî: l' catalogue avancî n' pout nén esse lét"
 
 #: crates/app/src/domain_messages.rs:22
 msgid "The system name cannot be read"
-msgstr ""
+msgstr "Li no do sistinme ni pout nén esse lét"
 
 #: crates/app/src/domain_messages.rs:23
 msgid "The GLF OS version cannot be read"
-msgstr ""
+msgstr "Li modêye di GLF OS ni pout nén esse lete"
 
 #: crates/app/src/domain_messages.rs:24
 msgid "The build identifier cannot be read"
-msgstr ""
+msgstr "L' identifiant di bastixhaedje ni pout nén esse lét"
 
 #: crates/app/src/domain_messages.rs:25
 msgid "The channel cannot be read"
-msgstr ""
+msgstr "Li canå ni pout nén esse lét"
 
 #: crates/app/src/domain_messages.rs:26
 msgid "The current generation cannot be read"
-msgstr ""
+msgstr "Li djeneråcion ahurêye ni pout nén esse lete"
 
 #: crates/app/src/domain_messages.rs:27
 msgid "The desktop cannot be read"
-msgstr ""
+msgstr "Li scribanne ni pout nén esse lét"
 
 #: crates/app/src/domain_messages.rs:28
 msgid "Enter a computer name"
-msgstr ""
+msgstr "Scrijhoz on no po l' copiutrece"
 
 #: crates/app/src/domain_messages.rs:29
-msgid ""
-"Use lowercase letters, digits and hyphens only, up to 63 characters, not "
-"starting or ending with a hyphen"
-msgstr ""
+msgid "Use lowercase letters, digits and hyphens only, up to 63 characters, not starting or ending with a hyphen"
+msgstr "Ûzez seulmint des p'tites letes, des tchifes et des cwertchs, 63 caractères å pus, sins cwertch å cmince ni å fén"
 
 #: crates/app/src/domain_messages.rs:31
 msgid "The customization settings cannot be read"
-msgstr ""
+msgstr "Les apontiaedjes di djoustaedje ni polèt nén esse lés"
 
 #: crates/app/src/domain_messages.rs:32
 msgid "The customization files cannot be read"
-msgstr ""
+msgstr "Les fitchîs di djoustaedje ni polèt nén esse lés"
 
 #: crates/app/src/domain_messages.rs:33
 msgid "The Customization panel cannot be loaded"
-msgstr ""
+msgstr "Li panea Djoustaedje ni pout nén esse tchèrdjî"
 
 #: crates/app/src/domain_messages.rs:34
 msgid "glf-customizer-state.nix has no readable format line"
-msgstr ""
+msgstr "glf-customizer-state.nix n' a nole linne di formåt lijhibe"
 
 #: crates/app/src/domain_messages.rs:35
-msgid ""
-"glf-customizer-state.nix contains a line the Control Center does not "
-"understand"
-msgstr ""
+msgid "glf-customizer-state.nix contains a line the Control Center does not understand"
+msgstr "glf-customizer-state.nix contént ene linne ki l' Cinte di contrôle ni comprind nén"
 
 #: crates/app/src/domain_messages.rs:36
-msgid ""
-"glf-customizer-state.nix was written by a newer version; nothing will be "
-"changed"
-msgstr ""
+msgid "glf-customizer-state.nix was written by a newer version; nothing will be changed"
+msgstr "glf-customizer-state.nix a stî scrît pa ene modêye pus nouvele; rén ni serè candjî"
 
 #: crates/app/src/domain_messages.rs:37
 msgid "The GLF OS catalog cannot be read"
-msgstr ""
+msgstr "Li catalogue di GLF OS ni pout nén esse lét"
 
 #: crates/app/src/domain_messages.rs:38
 msgid "Advanced mode is hidden: its catalog cannot be read"
-msgstr ""
+msgstr "Li môde avancî est catchî: si catalogue ni pout nén esse lét"
 
 #: crates/app/src/domain_messages.rs:39
 msgid "An advanced setting has a value outside its choices"
-msgstr ""
+msgstr "On apontiaedje avancî a ene valixhance foû di ses tchoeyîs"
 
 #: crates/app/src/domain_messages.rs:40
 msgid "The channel cannot be changed: flake.nix has an unknown schema"
-msgstr ""
+msgstr "Li canå ni pout nén esse candjî: flake.nix a on schema nén conoxhou"
 
 #: crates/app/src/domain_messages.rs:41
 msgid "The profile is not in the GLF OS catalog"
-msgstr ""
+msgstr "Li profil n' est nén dins l' catalogue di GLF OS"
 
 #: crates/app/src/domain_messages.rs:42
 msgid "The desktop is not in the GLF OS catalog"
-msgstr ""
+msgstr "Li scribanne n' est nén dins l' catalogue di GLF OS"
 
 #: crates/app/src/domain_messages.rs:44
 msgid "This partition no longer exists"
-msgstr ""
+msgstr "Cisse pårtition n' egzistêye pus"
 
 #: crates/app/src/domain_messages.rs:45
-msgid ""
-"The mounts of hardware-configuration.nix cannot be understood; none is "
-"migrated and the file is left as it is"
-msgstr ""
+msgid "The mounts of hardware-configuration.nix cannot be understood; none is migrated and the file is left as it is"
+msgstr "Les montaedjes di hardware-configuration.nix ni polèt nén esse compris; nouk n' est migré et l' fitchî dimeure come il est"
 
 #: crates/app/src/domain_messages.rs:46
 msgid "The mounts of hardware-configuration.nix cannot be migrated"
-msgstr ""
+msgstr "Les montaedjes di hardware-configuration.nix ni polèt nén esse migrés"
 
 #: crates/app/src/domain_messages.rs:47
-msgid ""
-"A mount of hardware-configuration.nix cannot be migrated and stays where it "
-"is"
-msgstr ""
+msgid "A mount of hardware-configuration.nix cannot be migrated and stays where it is"
+msgstr "On montaedje di hardware-configuration.nix ni pout nén esse migré et dimeure wice k' il est"
 
 #: crates/app/src/domain_messages.rs:48
 msgid "The disks cannot be read"
-msgstr ""
+msgstr "Les deus ni polèt nén esse lés"
 
 #: crates/app/src/domain_messages.rs:49
 msgid "The Disks panel cannot be loaded"
-msgstr ""
+msgstr "Li panea Deus ni pout nén esse tchèrdjî"
 
 #: crates/app/src/domain_messages.rs:50
 msgid "The disks are not loaded"
-msgstr ""
+msgstr "Les deus n' ont nén stî tchèrdjîs"
 
 #: crates/app/src/domain_messages.rs:51
 msgid "This partition is used by the system and cannot be changed"
-msgstr ""
+msgstr "Cisse pårtition est ûzêye pa l' sistinme et ni pout nén esse candjeye"
 
 #: crates/app/src/domain_messages.rs:52
 msgid "This partition has no UUID and cannot be mounted by name"
-msgstr ""
+msgstr "Cisse pårtition n' a nou UUID et ni pout nén esse montêye pa s' no"
 
 #: crates/app/src/domain_messages.rs:53
 msgid "The mount does not exist"
-msgstr ""
+msgstr "Li montaedje n' egzistêye pus"
 
 #: crates/app/src/domain_messages.rs:54
 msgid "This is not a whole disk"
-msgstr ""
+msgstr "C' n' est nén on deus etir"
 
 #: crates/app/src/domain_messages.rs:55
 msgid "This disk is read-only"
-msgstr ""
+msgstr "Ci deus est e lizance seulmint"
 
 #: crates/app/src/domain_messages.rs:56
 msgid "This disk has mounted partitions or is used as swap"
-msgstr ""
+msgstr "Ci deus a des pårtitions montêyes ou siervèt di plaece d' candjmint"
 
 #: crates/app/src/domain_messages.rs:57
 msgid "This disk holds the operating system"
-msgstr ""
+msgstr "Ci deus contént l' sistinme d' esploitaedje"
 
 #: crates/app/src/domain_messages.rs:58
 msgid "This disk is a member of a storage pool or array"
-msgstr ""
+msgstr "Ci deus fêt pårtîye d' on grape ou d' on pool di stocaedje"
 
 #: crates/app/src/domain_messages.rs:59
 msgid "The label is too long (16 bytes at most)"
-msgstr ""
+msgstr "L' etikete est trop longue (16 octets å pus)"
 
 #: crates/app/src/domain_messages.rs:60
 msgid "The label contains a forbidden character"
-msgstr ""
+msgstr "L' etikete contént on caractère difindu"
 
 #: crates/app/src/domain_messages.rs:61
 msgid "This is not a disk that can be formatted"
-msgstr ""
+msgstr "Ci deus ni pout nén esse formaté"
 
 #: crates/app/src/domain_messages.rs:62
 msgid "The owner is not a regular user"
-msgstr ""
+msgstr "Li prôpietaire n' est nén on uzeu ordinaire"
 
 #: crates/app/src/domain_messages.rs:63
 msgid "The mount point must be an absolute path"
-msgstr ""
+msgstr "Li pont di montaedje doet esse on tchimin absolu"
 
 #: crates/app/src/domain_messages.rs:64
 msgid "The mount point must not contain spaces or control characters"
-msgstr ""
+msgstr "Li pont di montaedje n' doet nén aveur d' espace ni di caractère di contrôle"
 
 #: crates/app/src/domain_messages.rs:65
 msgid "The mount point contains a forbidden character"
-msgstr ""
+msgstr "Li pont di montaedje contént on caractère difindu"
 
 #: crates/app/src/domain_messages.rs:66
 msgid "The mount point must be a normalized path"
-msgstr ""
+msgstr "Li pont di montaedje doet esse on tchimin normalizé"
 
 #: crates/app/src/domain_messages.rs:67
 msgid "This mount point belongs to the system and cannot be used"
-msgstr ""
+msgstr "Ci pont di montaedje esteut å sistinme et ni pout nén esse ûzé"
 
 #: crates/app/src/domain_messages.rs:68
 msgid "The mount has no device or file system"
-msgstr ""
+msgstr "Li montaedje n' a ni éndjin ni sistinme di fitchîs"
 
 #: crates/app/src/domain_messages.rs:69
 msgid "This mount point is already used"
-msgstr ""
+msgstr "Ci pont di montaedje est ddja ûzé"
 
 #: crates/app/src/domain_messages.rs:71
-msgid ""
-"The file is too large to be read (1 MiB at most); nothing will be overwritten"
-msgstr ""
+msgid "The file is too large to be read (1 MiB at most); nothing will be overwritten"
+msgstr "Li fitchî est trop gros po esse lét (1 Mio å pus); rén ni serè scrît pa dzeure"
 
 #: crates/app/src/domain_messages.rs:72
-msgid ""
-"The file contains a NUL byte and cannot be understood; nothing will be "
-"overwritten"
-msgstr ""
+msgid "The file contains a NUL byte and cannot be understood; nothing will be overwritten"
+msgstr "Li fitchî contént on octet NUL et ni pout nén esse compris; rén ni serè scrît pa dzeure"
 
 #: crates/app/src/domain_messages.rs:73
-msgid ""
-"The old customConfig/firewall.nix is still present and is not read; remove "
-"it to avoid conflicting definitions"
-msgstr ""
+msgid "The old customConfig/firewall.nix is still present and is not read; remove it to avoid conflicting definitions"
+msgstr "Li vî customConfig/firewall.nix est co la et n' est nén lét; oistez-l' po ahiver des definixhons e conflit"
 
 #: crates/app/src/domain_messages.rs:74
 msgid "The old firewall.nix cannot be understood; it is left in place"
-msgstr ""
+msgstr "Li vî firewall.nix ni pout nén esse compris; il est lèyî so plaece"
 
 #: crates/app/src/domain_messages.rs:75
 msgid "The Firewall settings cannot be read"
-msgstr ""
+msgstr "Les apontiaedjes do morea d' feu ni polèt nén esse lés"
 
 #: crates/app/src/domain_messages.rs:76
 msgid "The Firewall panel cannot be loaded"
-msgstr ""
+msgstr "Li panea Morea d' feu ni pout nén esse tchèrdjî"
 
 #: crates/app/src/domain_messages.rs:77
 msgid "The firewall is not loaded"
-msgstr ""
+msgstr "Li morea d' feu n' a nén stî tchèrdjî"
 
 #: crates/app/src/domain_messages.rs:78
 msgid "The rule does not exist"
-msgstr ""
+msgstr "Li reguê n' egzistêye pus"
 
 #: crates/app/src/domain_messages.rs:79
 msgid "Ports must be between 1 and 65535"
-msgstr ""
+msgstr "Les poirts divèt esse etur 1 et 65535"
 
 #: crates/app/src/domain_messages.rs:80
 msgid "The start of the range must be lower than its end"
-msgstr ""
+msgstr "Li cmince di l' astindowe doet esse pus ptit ki s' fén"
 
 #: crates/app/src/domain_messages.rs:81
 msgid "Enter at least one port"
-msgstr ""
+msgstr "Scrijhoz on poirt å mons"
 
 #: crates/app/src/domain_messages.rs:82
 msgid "The interface name cannot be empty"
-msgstr ""
+msgstr "Li no di l' interface ni pout nén esse vude"
 
 #: crates/app/src/domain_messages.rs:83
 msgid "The interface name is too long (15 characters at most)"
-msgstr ""
+msgstr "Li no di l' interface est trop long (15 caractères å pus)"
 
 #: crates/app/src/domain_messages.rs:84
 msgid "The interface name can only contain letters, digits and . _ - +"
-msgstr ""
+msgstr "Li no di l' interface ni pout contni ki des letes, des tchifes et . _ - +"
 
 #: crates/app/src/domain_messages.rs:85
 msgid "The interface name is not valid"
-msgstr ""
+msgstr "Li no di l' interface n' est nén valide"
 
 #: crates/app/src/domain_messages.rs:86
-msgid ""
-"The interface name is not valid (+ is only allowed at the end, after a "
-"prefix)"
-msgstr ""
+msgid "The interface name is not valid (+ is only allowed at the end, after a prefix)"
+msgstr "Li no di l' interface n' est nén valide (+ n' est permetou ki å fén, après on prefixe)"
 
 #: crates/app/src/domain_messages.rs:87
 msgid "The interface is already trusted"
-msgstr ""
+msgstr "L' interface est ddja di confyince"
 
 #: crates/app/src/domain_messages.rs:88
 msgid "The rule needs a name"
-msgstr ""
+msgstr "Li reguê a dandjî d' on no"
 
 #: crates/app/src/domain_messages.rs:89
 msgid "The rule name is too long"
-msgstr ""
+msgstr "Li no do reguê est trop long"
 
 #: crates/app/src/domain_messages.rs:90
 msgid "The rule name cannot contain control characters"
-msgstr ""
+msgstr "Li no do reguê ni pout nén aveur di caractère di contrôle"
 
 #: crates/app/src/domain_messages.rs:91
 msgid "A rule with the same protocol and ports exists"
-msgstr ""
+msgstr "Ene reguê avou l' minme protocole et les minmes poirts egzistêye ddja"
 
 #: crates/app/src/domain_messages.rs:93
-msgid ""
-"The old Samba files of customConfig are still present and are not read; "
-"remove them to avoid conflicting definitions"
-msgstr ""
+msgid "The old Samba files of customConfig are still present and are not read; remove them to avoid conflicting definitions"
+msgstr "Les vîs fitchîs Samba di customConfig sont co la et ni sont nén lés; oistez-les po ahiver des definixhons e conflit"
 
 #: crates/app/src/domain_messages.rs:94
 msgid "The old Samba files cannot be migrated; they are left in place"
-msgstr ""
+msgstr "Les vîs fitchîs Samba ni polèt nén esse migrés; ils sont lèyîs so plaece"
 
 #: crates/app/src/domain_messages.rs:95
 msgid "A bookmark or desktop shortcut could not be updated"
-msgstr ""
+msgstr "On sinet ou on raccourci do scribanne n' a nén polou esse metou a djoû"
 
 #: crates/app/src/domain_messages.rs:96
 msgid "The Network Shares settings cannot be read"
-msgstr ""
+msgstr "Les apontiaedjes des pårtaedjes di rantoele ni polèt nén esse lés"
 
 #: crates/app/src/domain_messages.rs:97
 msgid "The Network Shares panel cannot be loaded"
-msgstr ""
+msgstr "Li panea Pårtaedjes di rantoele ni pout nén esse tchèrdjî"
 
 #: crates/app/src/domain_messages.rs:98
-msgid ""
-"A credentials file under /etc/nixos is copied to the Nix store, readable by "
-"everyone"
-msgstr ""
+msgid "A credentials file under /etc/nixos is copied to the Nix store, readable by everyone"
+msgstr "On fitchî d' identifiants dizo /etc/nixos est copyî dins l' dépôt Nix, lisåve di tertos"
 
 #: crates/app/src/domain_messages.rs:99
 msgid "A password is required for a new account"
-msgstr ""
+msgstr "Il fåt on mot di passe po on novea conte"
 
 #: crates/app/src/domain_messages.rs:100
 msgid "The password cannot contain a line break"
-msgstr ""
+msgstr "Li mot di passe ni pout nén aveur di rupeure di linne"
 
 #: crates/app/src/domain_messages.rs:101 crates/app/src/domain_messages.rs:145
 msgid "The password is too long"
-msgstr ""
+msgstr "Li mot di passe est trop long"
 
 #: crates/app/src/domain_messages.rs:102
 msgid "This account name is already used"
-msgstr ""
+msgstr "Ci no di conte est ddja ûzé"
 
 #: crates/app/src/domain_messages.rs:103
 msgid "The panel is not loaded"
-msgstr ""
+msgstr "Li panea n' a nén stî tchèrdjî"
 
 #: crates/app/src/domain_messages.rs:104
 msgid "The share does not exist"
-msgstr ""
+msgstr "Li pårtaedje n' egzistêye pus"
 
 #: crates/app/src/domain_messages.rs:105
 msgid "This name belongs to a system account"
-msgstr ""
+msgstr "Ci no è-st a on conte do sistinme"
 
 #: crates/app/src/domain_messages.rs:106
 msgid "Account name: lowercase letters, digits, \"-\" and \"_\" only"
-msgstr ""
+msgstr "No do conte: ptites letes, tchifes, « - » et « _ » seulmint"
 
 #: crates/app/src/domain_messages.rs:107
 msgid "The credentials file must be an absolute path"
-msgstr ""
+msgstr "Li fitchî d' identifiants doet esse on tchimin absolu"
 
 #: crates/app/src/domain_messages.rs:108
 msgid "The credentials file path cannot contain a comma or a line break"
-msgstr ""
+msgstr "Li tchimin do fitchî d' identifiants ni pout nén aveur di vigule ni di rupeure di linne"
 
 #: crates/app/src/domain_messages.rs:109
 msgid "The credentials file path cannot contain \"..\""
-msgstr ""
+msgstr "Li tchimin do fitchî d' identifiants ni pout nén aveur « .. »"
 
 #: crates/app/src/domain_messages.rs:110
-msgid ""
-"A credentials file under /etc/nixos would be copied to the Nix store, "
-"readable by everyone: use /etc/samba/credentials"
-msgstr ""
+msgid "A credentials file under /etc/nixos would be copied to the Nix store, readable by everyone: use /etc/samba/credentials"
+msgstr "On fitchî d' identifiants dizo /etc/nixos serè copyî dins l' dépôt Nix, lisåve di tertos: ûzez /etc/samba/credentials"
 
 #: crates/app/src/domain_messages.rs:111
 msgid "The bookmark name is required"
-msgstr ""
+msgstr "Il fåt on no po l' sinet"
 
 #: crates/app/src/domain_messages.rs:112
 msgid "The bookmark name cannot contain a line break"
-msgstr ""
+msgstr "Li no do sinet ni pout nén aveur di rupeure di linne"
 
 #: crates/app/src/domain_messages.rs:113
 msgid "The mount path must be an absolute path"
-msgstr ""
+msgstr "Li pont di montaedje doet esse on tchimin absolu"
 
 #: crates/app/src/domain_messages.rs:114
 msgid "The mount path is not valid"
-msgstr ""
+msgstr "Li pont di montaedje n' est nén valide"
 
 #: crates/app/src/domain_messages.rs:115
 msgid "The remote address must look like //server/share"
-msgstr ""
+msgstr "L' adresse å lon doet aveur l' cogne //sierveu/pårtaedje"
 
 #: crates/app/src/domain_messages.rs:116
 msgid "A mount option is not valid"
-msgstr ""
+msgstr "One tchoeyance di montaedje n' est nén valide"
 
 #: crates/app/src/domain_messages.rs:117
 msgid "A timeout is a number, optionally followed by s, m or h"
-msgstr ""
+msgstr "On delai est on nombe, eventuelmint shuvi di s, m ou h"
 
 #: crates/app/src/domain_messages.rs:118
 msgid "Another share already uses this mount path"
-msgstr ""
+msgstr "Ene ôte pårtaedje ûze ddja ci pont di montaedje"
 
 #: crates/app/src/domain_messages.rs:119
 msgid "The file name may only contain letters, digits, \".\", \"-\" and \"_\""
-msgstr ""
+msgstr "Li no do fitchî ni pout contni ki des letes, des tchifes, « . », « - » et « _ »"
 
 #: crates/app/src/domain_messages.rs:120
 msgid "A user name is required"
-msgstr ""
+msgstr "Il fåt on no d' uzeu"
 
 #: crates/app/src/domain_messages.rs:121
 msgid "The domain cannot contain a line break"
-msgstr ""
+msgstr "Li dominne ni pout nén aveur di rupeure di linne"
 
 #: crates/app/src/domain_messages.rs:122
 msgid "A password is required"
-msgstr ""
+msgstr "Il fåt on mot di passe"
 
 #: crates/app/src/domain_messages.rs:123
 msgid "cifs-utils is not installed by the configuration"
-msgstr ""
+msgstr "cifs-utils n' est nén instalé pa l' apontiaedje"
 
 #: crates/app/src/domain_messages.rs:124
 msgid "The setuid wrapper of mount.cifs is missing"
-msgstr ""
+msgstr "Li wrapper setuid di mount.cifs manke"
 
 #: crates/app/src/domain_messages.rs:125
-msgid ""
-"The share name may only contain letters, digits, spaces, \".\", \"-\" and "
-"\"_\""
-msgstr ""
+msgid "The share name may only contain letters, digits, spaces, \".\", \"-\" and \"_\""
+msgstr "Li no do pårtaedje ni pout contni ki des letes, des tchifes, des espaces, « . », « - » et « _ »"
 
 #: crates/app/src/domain_messages.rs:126
 msgid "This share name is reserved or starts or ends with a space"
-msgstr ""
+msgstr "Ci no di pårtaedje est rissieré ou cmince ou fini avou ene espace"
 
 #: crates/app/src/domain_messages.rs:127
 msgid "The shared folder must be an absolute path"
-msgstr ""
+msgstr "Li ridant pårtagî doet esse on tchimin absolu"
 
 #: crates/app/src/domain_messages.rs:128
 msgid "The comment cannot contain a line break"
-msgstr ""
+msgstr "Li comintaire ni pout nén aveur di rupeure di linne"
 
 #: crates/app/src/domain_messages.rs:129
 msgid "The folder owner is not valid"
-msgstr ""
+msgstr "Li prôpietaire do ridant n' est nén valide"
 
 #: crates/app/src/domain_messages.rs:130
 msgid "Choose at least one user"
-msgstr ""
+msgstr "Tchoezixhoz on uzeu å mons"
 
 #: crates/app/src/domain_messages.rs:131
 msgid "A user name is not valid"
-msgstr ""
+msgstr "On no d' uzeu n' est nén valide"
 
 #: crates/app/src/domain_messages.rs:132
 msgid "The account name is not valid"
-msgstr ""
+msgstr "Li no do conte n' est nén valide"
 
 #: crates/app/src/domain_messages.rs:133
 msgid "The passwords do not match"
-msgstr ""
+msgstr "Les mots di passe ni corespondèt nén"
 
 #: crates/app/src/domain_messages.rs:134
 msgid "The password is not valid"
-msgstr ""
+msgstr "Li mot di passe n' est nén valide"
 
 #: crates/app/src/domain_messages.rs:135
 msgid "Another share already has this name"
-msgstr ""
+msgstr "Ene ôte pårtaedje a ddja ci no"
 
 #: crates/app/src/domain_messages.rs:137 panels/scheduler/ui/src/labels.rs:66
 msgid "Your kernel can't run these schedulers"
-msgstr ""
+msgstr "Vosse noyå ni pout nén fé towner ces ordenateus-la"
 
 #: crates/app/src/domain_messages.rs:139 panels/users/ui/src/lib.rs:119
 msgid "The user accounts cannot be read"
-msgstr ""
+msgstr "Les cintes ni polèt nén esse lés"
 
 #: crates/app/src/domain_messages.rs:140
 msgid "The Users panel cannot be loaded"
-msgstr ""
+msgstr "Li panea Uzeus ni pout nén esse tchèrdjî"
 
 #: crates/app/src/domain_messages.rs:141
-msgid ""
-"Use lowercase letters, digits, hyphens and underscores, up to 32 characters, "
-"starting with a letter or an underscore"
-msgstr ""
+msgid "Use lowercase letters, digits, hyphens and underscores, up to 32 characters, starting with a letter or an underscore"
+msgstr "Ûzez des p'tites letes, des tchifes, des cwertchs et des cwertchs d' dizo, 32 caractères å pus, e cmincant pa ene lete ou on cwertch d' dizo"
 
 #: crates/app/src/domain_messages.rs:142
 msgid "This name is reserved for the system"
-msgstr ""
+msgstr "Ci no est rissieré å sistinme"
 
 #: crates/app/src/domain_messages.rs:143
 msgid "This account already exists"
-msgstr ""
+msgstr "Ci conte egzistêye ddja"
 
 #: crates/app/src/domain_messages.rs:144
 msgid "The password must have at least 8 characters"
-msgstr ""
+msgstr "Li mot di passe doet aveur å mons 8 caractères"
 
 #: crates/app/src/domain_messages.rs:146
 msgid "The password contains a forbidden character"
-msgstr ""
+msgstr "Li mot di passe contént on caractère difindu"
 
 #: crates/app/src/domain_messages.rs:147
 msgid "Only accounts created here can be deleted"
-msgstr ""
+msgstr "Seulmint les cintes ahivêyes chal polèt esse oistés"
 
 #: crates/app/src/domain_messages.rs:148
 msgid "The account you are using cannot be deleted"
-msgstr ""
+msgstr "Li conte ki vos ûzez ni pout nén esse oisté"
 
 #: crates/app/src/domain_messages.rs:149
 msgid "The last administrator cannot be deleted"
-msgstr ""
+msgstr "Li dierin administrateu ni pout nén esse oisté"
 
 #: crates/app/src/domain_messages.rs:151
 msgid "The message cannot be empty"
-msgstr ""
+msgstr "Li messaedje ni pout nén esse vude"
 
 #: crates/app/src/domain_messages.rs:152
 msgid "The message is too long"
-msgstr ""
+msgstr "Li messaedje est trop long"
 
 #: crates/app/src/domain_messages.rs:153
 msgid "The message cannot contain control characters"
-msgstr ""
+msgstr "Li messaedje ni pout nén aveur di caractère di contrôle"
 
 #: crates/app/src/domain_messages.rs:156
 #, rust-format
 msgid "Profile: {0} → {1}"
-msgstr ""
+msgstr "Profil: {0} → {1}"
 
 #: crates/app/src/domain_messages.rs:157
 #, rust-format
 msgid "Application enabled: {0} / {1}"
-msgstr ""
+msgstr "Programe aloumé: {0} / {1}"
 
 #: crates/app/src/domain_messages.rs:158
 #, rust-format
 msgid "Application disabled: {0} / {1}"
-msgstr ""
+msgstr "Programe distindu: {0} / {1}"
 
 #: crates/app/src/domain_messages.rs:159
 #, rust-format
 msgid "Desktop: {0} → {1} (takes effect after a restart)"
-msgstr ""
+msgstr "Scribanne: {0} → {1} (en alaedje après on rastårtaedje)"
 
 #: crates/app/src/domain_messages.rs:160
 #, rust-format
 msgid "Channel: {0} → {1} (takes effect after a restart)"
-msgstr ""
+msgstr "Canå: {0} → {1} (en alaedje après on rastårtaedje)"
 
 #: crates/app/src/domain_messages.rs:161
 #, rust-format
 msgid "Advanced setting {0}: {1}"
-msgstr ""
+msgstr "Apontiaedje avancî {0}: {1}"
 
 #: crates/app/src/domain_messages.rs:162
 msgid "Advanced mode turned on"
-msgstr ""
+msgstr "Môde avancî aloumé"
 
 #: crates/app/src/domain_messages.rs:163
 msgid "Advanced mode turned off"
-msgstr ""
+msgstr "Môde avancî distindu"
 
 #: crates/app/src/domain_messages.rs:164
 #, rust-format
 msgid "Move {0} mount(s) from hardware-configuration.nix to disks.nix"
-msgstr ""
+msgstr "Displaecî {0} montaedje(s) di hardware-configuration.nix viè disks.nix"
 
 #: crates/app/src/domain_messages.rs:165
 #, rust-format
 msgid "Mount {0} on {1}"
-msgstr ""
+msgstr "Monter {0} so {1}"
 
 #: crates/app/src/domain_messages.rs:166
 #, rust-format
 msgid "Change the mount on {0}"
-msgstr ""
+msgstr "Candjî l' montaedje so {0}"
 
 #: crates/app/src/domain_messages.rs:167
 #, rust-format
 msgid "Stop mounting {0} on {1}"
-msgstr ""
+msgstr "Ni pus monter {0} so {1}"
 
 #: crates/app/src/domain_messages.rs:168
 #, rust-format
 msgid "Groups of {0}: added {1}"
-msgstr ""
+msgstr "Groupes di {0}: radjoutaedje di {1}"
 
 #: crates/app/src/domain_messages.rs:169
 #, rust-format
 msgid "Groups of {0}: removed {1}"
-msgstr ""
+msgstr "Groupes di {0}: ôtaedje di {1}"
 
 #: crates/app/src/domain_messages.rs:170
 #, rust-format
 msgid "Groups of {0}: added {1}; removed {2}"
-msgstr ""
+msgstr "Groupes di {0}: radjoutaedje di {1}; ôtaedje di {2}"
 
 #: crates/app/src/domain_messages.rs:171
 #, rust-format
-msgid ""
-"Personal folder of {0} kept (the account is removed at the next restart)"
-msgstr ""
+msgid "Personal folder of {0} kept (the account is removed at the next restart)"
+msgstr "Ridant d' ahessmint di {0} wardé (li conte serè oisté å prôchin rastårtaedje)"
 
 #: crates/app/src/domain_messages.rs:172
 #, rust-format
 msgid "Personal folder of {0} deleted"
-msgstr ""
+msgstr "Ridant d' ahessmint di {0} oisté"
 
 #: crates/app/src/domain_messages.rs:173
 #, rust-format
 msgid "Administrator account {0} created"
-msgstr ""
+msgstr "Conte d' administrateu {0} ahivé"
 
 #: crates/app/src/domain_messages.rs:174
 #, rust-format
 msgid "Account {0} created"
-msgstr ""
+msgstr "Conte {0} ahivé"
 
 #: crates/app/src/domain_messages.rs:175
 #, rust-format
 msgid "Account {0} deleted"
-msgstr ""
+msgstr "Conte {0} oisté"
 
 #: crates/app/src/domain_messages.rs:176
 #, rust-format
 msgid "Preset added: {0}"
-msgstr ""
+msgstr "Modele radjouté: {0}"
 
 #: crates/app/src/domain_messages.rs:177
-#, fuzzy, rust-format
-#| msgid "Trusted interfaces"
+#, rust-format
 msgid "Trusted interface added: {0}"
-msgstr "Interfaces di confyince"
+msgstr "Interface di confyince radjoutêye: {0}"
 
 #: crates/app/src/domain_messages.rs:178
-#, fuzzy, rust-format
-#| msgid "Trusted interfaces"
+#, rust-format
 msgid "Trusted interface removed: {0}"
-msgstr "Interfaces di confyince"
+msgstr "Interface di confyince oistêye: {0}"
 
 #: crates/app/src/domain_messages.rs:179
-#, fuzzy
-#| msgid "Firewall"
 msgid "Firewall enabled"
-msgstr "Morea d' feu"
+msgstr "Morea d' feu aloumé"
 
 #: crates/app/src/domain_messages.rs:180
-#, fuzzy
-#| msgid "Firewall"
 msgid "Firewall disabled"
-msgstr "Morea d' feu"
+msgstr "Morea d' feu distindu"
 
 #: crates/app/src/domain_messages.rs:181
 #, rust-format
 msgid "Rule added: {0}"
-msgstr ""
+msgstr "Reguê radjoutêye: {0}"
 
 #: crates/app/src/domain_messages.rs:182
 #, rust-format
 msgid "Rule modified: {0}"
-msgstr ""
+msgstr "Reguê candjeye: {0}"
 
 #: crates/app/src/domain_messages.rs:183
 #, rust-format
 msgid "Rule removed: {0}"
-msgstr ""
+msgstr "Reguê oistêye: {0}"
 
 #: crates/app/src/domain_messages.rs:184
 #, rust-format
 msgid "Computer name set to {0}"
-msgstr ""
+msgstr "No do copiutrece metou a {0}"
 
 #: crates/app/src/domain_messages.rs:185
 msgid "Computer name back to the installed one"
-msgstr ""
+msgstr "No do copiutrece rimetou come å moumint di l' instalaedje"
 
 #: crates/app/src/domain_messages.rs:186
 #, rust-format
 msgid "Local share {0}"
-msgstr ""
+msgstr "Pårtaedje locå {0}"
 
 #: crates/app/src/domain_messages.rs:187
 #, rust-format
 msgid "Local share {0} (new password)"
-msgstr ""
+msgstr "Pårtaedje locå {0} (novea mot di passe)"
 
 #: crates/app/src/domain_messages.rs:188
 #, rust-format
 msgid "Remote share {0} ({1})"
-msgstr ""
+msgstr "Pårtaedje å lon {0} ({1})"
 
 #: crates/app/src/domain_messages.rs:189
 msgid "firewall.nix was reformatted and will be regenerated"
-msgstr ""
+msgstr "firewall.nix a stî rimetou en cogne et serè rifêt"
 
 #: crates/app/src/domain_messages.rs:190
 msgid "firewall.nix is missing and will be regenerated"
-msgstr ""
+msgstr "firewall.nix manke et serè rifêt"
 
 #: crates/app/src/domain_messages.rs:191
 msgid "The old firewall.nix will be migrated"
-msgstr ""
+msgstr "Li vî firewall.nix serè migré"
 
 #: crates/app/src/domain_messages.rs:192
 msgid "disks.nix was reformatted and will be regenerated"
-msgstr ""
+msgstr "disks.nix a stî rimetou en cogne et serè rifêt"
 
 #: crates/app/src/domain_messages.rs:193
 msgid "disks.nix is missing and will be regenerated"
-msgstr ""
+msgstr "disks.nix manke et serè rifêt"
 
 #: crates/app/src/domain_messages.rs:194
 msgid "The mounts of hardware-configuration.nix will be migrated"
-msgstr ""
+msgstr "Les montaedjes di hardware-configuration.nix seront migrés"
 
 #: crates/app/src/domain_messages.rs:195
 msgid "The old Samba files will be migrated"
-msgstr ""
+msgstr "Les vîs fitchîs Samba seront migrés"
 
 #: crates/app/src/domain_messages.rs:196
 msgid "The prerequisites of CIFS mounts will be added"
-msgstr ""
+msgstr "Les prerekis des montaedjes CIFS seront radjoutés"
 
 #: crates/app/src/domain_messages.rs:198
-msgid ""
-"This build has no system adapters (feature `system`): changes cannot be "
-"applied."
-msgstr ""
+msgid "This build has no system adapters (feature `system`): changes cannot be applied."
+msgstr "Cisse modêye n' a nole adaptateu di sistinme (fonccionålité `system`): les candjmints ni polèt nén esse aplikîs."
 
 #: crates/app/src/domain_messages.rs:200
 msgid "pkexec is not executable"
-msgstr ""
+msgstr "pkexec n' est nén eseckitåve"
 
 #: crates/app/src/domain_messages.rs:201
 msgid "pkexec is not setuid root"
-msgstr ""
+msgstr "pkexec n' est nén setuid root"
 
 #: crates/app/src/domain_messages.rs:202
 msgid "pkexec is not a regular file"
-msgstr ""
+msgstr "pkexec n' est nén on fitchî ordinaire"
 
 #: crates/app/src/domain_messages.rs:203
 msgid "pkexec is missing"
-msgstr ""
+msgstr "pkexec n' est nén trovåve"
 
 #: crates/app/src/domain_messages.rs:204
 msgid "pkexec cannot be checked"
-msgstr ""
+msgstr "pkexec ni pout nén esse verifyî"
 
 #: crates/app/src/domain_messages.rs:205
 msgid "The privileged helper is not executable"
-msgstr ""
+msgstr "L' assistant privilegiyî n' est nén eseckitåve"
 
 #: crates/app/src/domain_messages.rs:206
 msgid "The privileged helper is not setuid root"
-msgstr ""
+msgstr "L' assistant privilegiyî n' est nén setuid root"
 
 #: crates/app/src/domain_messages.rs:207
 msgid "The privileged helper is not a regular file"
-msgstr ""
+msgstr "L' assistant privilegiyî n' est nén on fitchî ordinaire"
 
 #: crates/app/src/domain_messages.rs:208
 msgid "The privileged helper is missing"
-msgstr ""
+msgstr "L' assistant privilegiyî n' est nén trovåve"
 
 #: crates/app/src/domain_messages.rs:209
 msgid "The privileged helper cannot be checked"
-msgstr ""
+msgstr "L' assistant privilegiyî ni pout nén esse verifyî"
 
 #: crates/app/src/domain_messages.rs:211
 #, rust-format
 msgid "{0} (disabled)"
-msgstr ""
+msgstr "{0} (distindu)"
 
 #: crates/app/src/domain_messages.rs:212
 #, rust-format
 msgid "Move {0} to {1}"
-msgstr ""
+msgstr "Displaecî {0} viè {1}"
 
 #: crates/app/src/domain_messages.rs:213
 #, rust-format
 msgid "Move the mounts of {0} to {1}"
-msgstr ""
+msgstr "Displaecî les montaedjes di {0} viè {1}"
 
 #: crates/app/src/domain_messages.rs:214
 #, rust-format
 msgid "Move the Samba files to {0}"
-msgstr ""
+msgstr "Displaecî les fitchîs Samba viè {0}"
 
 #: crates/app/src/domain_messages.rs:215
-msgid ""
-"The privileged helper of the Control Center is missing: changes cannot be "
-"applied."
-msgstr ""
+msgid "The privileged helper of the Control Center is missing: changes cannot be applied."
+msgstr "L' assistant privilegiyî do Cinte di contrôle manke: les candjmints ni polèt nén esse aplikîs."
 
 #: crates/app/src/domain_messages.rs:216
-msgid ""
-"The import of ./GLF-Apps is missing from customConfig/default.nix; it will "
-"be added at the next apply"
-msgstr ""
+msgid "The import of ./GLF-Apps is missing from customConfig/default.nix; it will be added at the next apply"
+msgstr "L' enpôrt ./GLF-Apps manke dins customConfig/default.nix; il serè radjouté å prôchin aplicaedje"
 
 #: crates/app/src/domain_messages.rs:217
-msgid ""
-"configuration.nix does not import ./customConfig: the settings of the "
-"Control Center are not used"
-msgstr ""
+msgid "configuration.nix does not import ./customConfig: the settings of the Control Center are not used"
+msgstr "configuration.nix n' enpôrte nén ./customConfig: les apontiaedjes do Cinte di contrôle ni sont nén ûzés"
 
 #: crates/app/src/preflight.rs:84
 #, rust-format
 msgid "{path}: {available} free, {required} needed"
-msgstr ""
+msgstr "{path}: {available} libes, {required} dandjreus"
 
 #: crates/app/src/preflight.rs:91
-msgid ""
-"Free some space, for example by removing old system generations, then apply "
-"again."
-msgstr ""
+msgid "Free some space, for example by removing old system generations, then apply again."
+msgstr "Libérez di l' plaece, par egzimpe en oistant des vîs djeneråcions do sistinme, adon aplikîz å côp."
 
 #: crates/app/src/preflight.rs:111
 msgid "The system configuration cannot be read: changes cannot be applied."
-msgstr ""
+msgstr "Li apontiaedje do sistinme ni pout nén esse lét: les candjmints ni polèt nén esse aplikîs."
 
 #: crates/app/src/sidebar.rs:19 panels/about/ui/src/system_info/mod.rs:20
 msgid "System"
@@ -1004,530 +948,485 @@ msgstr "Sistinme"
 
 #: crates/app/src/sidebar.rs:20
 msgid "Network"
-msgstr ""
+msgstr "Rantoele"
 
 #: crates/app/src/sidebar.rs:21
 msgid "Hardware"
-msgstr ""
+msgstr "Éndjin"
 
 #: crates/app/src/window/mod.rs:104 crates/app/src/window/mod.rs:137
 msgid "Control Center"
-msgstr ""
+msgstr "Cinte di contrôle"
 
 #: crates/app/src/window/mod.rs:116
 msgid "Search"
-msgstr ""
+msgstr "Cwerre"
 
 #: crates/app/src/window/mod.rs:121
 msgid "Search panels"
-msgstr ""
+msgstr "Cwerre on panea"
 
 #: crates/app/src/window/mod.rs:126
 msgid "Panels"
-msgstr ""
+msgstr "Paneas"
 
 #: crates/app/src/window/mod.rs:135
 msgid "Control Center (Demo)"
-msgstr ""
+msgstr "Cinte di contrôle (demostråcion)"
 
 #: crates/app/src/window/mod.rs:155
 msgid "No Panel"
-msgstr ""
+msgstr "Nou panea"
 
 #: crates/app/src/window/mod.rs:156
 msgid "No panel is available."
-msgstr ""
+msgstr "Nou panea n' est disponibe."
 
 #: crates/app/src/window/mod.rs:163
 msgid "Panel"
-msgstr ""
+msgstr "Panea"
 
 #: crates/app/src/window/mod.rs:179 crates/app/src/window/status.rs:184
 msgid "_Details"
-msgstr ""
+msgstr "_Detays"
 
 #: crates/app/src/window/mod.rs:182 crates/app/src/window/status.rs:180
 msgid "_Dismiss"
-msgstr ""
+msgstr "_Ignorer"
 
 #: crates/app/src/window/mod.rs:319
 msgid "An application is in progress"
-msgstr ""
+msgstr "On aplicaedje di candjmints est e cours"
 
 #: crates/app/src/window/mod.rs:320
-msgid ""
-"The system rebuild continues in the background if you close the window; its "
-"result will be shown at the next launch."
-msgstr ""
+msgid "The system rebuild continues in the background if you close the window; its result will be shown at the next launch."
+msgstr "Li ricostruwaedje do sistinme continowe e fond si vos clôyoz l' fenièstere; si rzultat serè mostré å prôchin lancemint."
 
 #: crates/app/src/window/mod.rs:324
 msgid "Discard pending changes?"
-msgstr ""
+msgstr "Abandoner les candjmints ki ratindèt?"
 
 #: crates/app/src/window/mod.rs:327
 msgid "They will be lost if you close the window."
-msgstr ""
+msgstr "Il seront piedus si vos clôyoz l' fenièstere."
 
 #: crates/app/src/window/mod.rs:332
 msgid "_Close Anyway"
-msgstr ""
+msgstr "_Clôre tot parèy"
 
 #: crates/app/src/window/nav.rs:140
 #, rust-format
 msgid "Unknown panel “{id}”"
-msgstr ""
+msgstr "Panea nén conoxhou « {id} »"
 
 #: crates/app/src/window/nav.rs:170
 msgid "This panel is not available on this system."
-msgstr ""
+msgstr "Ci panea n' est nén disponibe so ç' sistinme chal."
 
 #: crates/app/src/window/slot.rs:79 crates/app/src/window/slot.rs:83
 msgid "Pending changes"
-msgstr ""
+msgstr "Candjmints ki ratindèt"
 
 #: crates/app/src/window/slot.rs:111
 msgid "Loading…"
-msgstr ""
+msgstr "Tchèrdjaedje…"
 
 #: crates/app/src/window/slot.rs:298
 msgid "This panel cannot be used: its files could not be read"
-msgstr ""
+msgstr "Ci panea ni pout nén esse ûzé: ses fitchîs n' ont nén polou esse lés"
 
 #: crates/app/src/window/slot.rs:301
 msgid "Notices"
-msgstr ""
+msgstr "Avis"
 
 #: crates/app/src/window/status.rs:40
 msgid "pending changes"
-msgstr ""
+msgstr "candjmints ki ratindèt"
 
 #: crates/app/src/window/status.rs:57
 msgid "An application is already in progress"
-msgstr ""
+msgstr "On aplicaedje di candjmints est ddja e cours"
 
 #: crates/app/src/window/status.rs:140 crates/app/src/window/status.rs:145
 msgid "The result of the last application cannot be read"
-msgstr ""
+msgstr "Li rzultat do dierin aplicaedje ni pout nén esse lét"
 
 #: crates/app/src/window/status.rs:153
-msgid ""
-"The last application succeeded; restart the computer to use the new "
-"configuration"
-msgstr ""
+msgid "The last application succeeded; restart the computer to use the new configuration"
+msgstr "Li dierin aplicaedje a réussi; rastårtez l' copiutrece po-z ûzer l' novea apontiaedje"
 
 #: crates/app/src/window/status.rs:160
 msgid "The last application of changes failed"
-msgstr ""
+msgstr "Li dierin aplicaedje des candjmints a fêyî"
 
 #: crates/app/src/window/status.rs:233
 msgid "The GLF OS update is finished; panels are reloaded."
-msgstr ""
+msgstr "Li metaedje a djoû di GLF OS est fini; les paneas sont ritchèrdjîs."
 
 #: crates/ui-kit/src/error_dialog.rs:77
 msgid "Details"
-msgstr ""
+msgstr "Detays"
 
 #: crates/ui-kit/src/error_dialog.rs:81 crates/ui-kit/src/rebuild_dialog.rs:188
 msgid "_Copy Report"
-msgstr ""
+msgstr "_Copyî l' rapoirt"
 
 #: crates/ui-kit/src/error_dialog.rs:83 crates/ui-kit/src/rebuild_dialog.rs:193
 msgid "_Close"
-msgstr ""
+msgstr "_Clôre"
 
 #: crates/ui-kit/src/issues.rs:15
 msgid "Error"
-msgstr ""
+msgstr "Aroke"
 
 #: crates/ui-kit/src/issues.rs:16 crates/ui-kit/src/rebuild_dialog.rs:351
 msgid "Warning"
-msgstr ""
+msgstr "Adviertixhmint"
 
 #: crates/ui-kit/src/issues.rs:17
 msgid "Information"
-msgstr ""
+msgstr "Informåcion"
 
 #: crates/ui-kit/src/marks.rs:15
 msgid "Applied immediately"
-msgstr ""
+msgstr "Aplikî so l' côp"
 
 #: crates/ui-kit/src/marks.rs:23
 msgid "Pending"
-msgstr ""
+msgstr "Ki ratind"
 
 #: crates/ui-kit/src/marks.rs:28
-msgid ""
-"These settings take effect immediately; they are not part of the pending "
-"changes."
-msgstr ""
+msgid "These settings take effect immediately; they are not part of the pending changes."
+msgstr "Ces apontiaedjes sont aplikîs so l' côp; i n' fèt nén pårtîye des candjmints ki ratindèt."
 
 #: crates/ui-kit/src/outcome.rs:114
 msgid "Your changes are kept: you can fix them and apply again."
-msgstr ""
+msgstr "Vos candjmints sont wardés: vos poloz les coridjî et aplikî å côp."
 
-#: crates/ui-kit/src/outcome.rs:147 crates/ui-kit/src/outcome.rs:233
-#: crates/ui-kit/src/outcome.rs:252
+#: crates/ui-kit/src/outcome.rs:147 crates/ui-kit/src/outcome.rs:233 crates/ui-kit/src/outcome.rs:252
 msgid "The changes could not be applied"
-msgstr ""
+msgstr "Les candjmints n' ont nén stî aplikîs"
 
 #: crates/ui-kit/src/outcome.rs:150
 msgid "The privileged helper could not be started."
-msgstr ""
+msgstr "L' assistant privilegiyî n' a nén polou esse startî."
 
 #: crates/ui-kit/src/outcome.rs:177
 msgid "The application ended unexpectedly"
-msgstr ""
+msgstr "L' aplicaedje s' a fini sins s' î atinde"
 
 #: crates/ui-kit/src/outcome.rs:180
-msgid ""
-"The privileged helper stopped abnormally. Check the result of the last "
-"application when the window is reopened."
-msgstr ""
+msgid "The privileged helper stopped abnormally. Check the result of the last application when the window is reopened."
+msgstr "L' assistant privilegiyî s' a arestêye anormålmint. Verifiyîz l' rzultat do dierin aplicaedje cwand l' fenièstere serè rouverte."
 
 #: crates/ui-kit/src/outcome.rs:195
-msgid ""
-"The changes have been applied. Restart the computer to use the new "
-"configuration."
-msgstr ""
+msgid "The changes have been applied. Restart the computer to use the new configuration."
+msgstr "Les candjmints ont stî aplikîs. Rastårtez l' copiutrece po-z ûzer l' novea apontiaedje."
 
 #: crates/ui-kit/src/outcome.rs:197
 msgid "The changes have been applied."
-msgstr ""
+msgstr "Les candjmints ont stî aplikîs."
 
 #: crates/ui-kit/src/outcome.rs:199
-msgid ""
-"The configuration has been applied, but some actions failed. Restart the "
-"computer to use the new configuration, then retry the failed actions."
-msgstr ""
+msgid "The configuration has been applied, but some actions failed. Restart the computer to use the new configuration, then retry the failed actions."
+msgstr "Li apontiaedje a stî aplikî, mins des accions ont fêyî. Rastårtez l' copiutrece po-z ûzer l' novea apontiaedje, adon rilancîz les accions fêyîyes."
 
 #: crates/ui-kit/src/outcome.rs:202
-msgid ""
-"The configuration has been applied, but some actions failed. They can be "
-"retried on their own."
-msgstr ""
+msgid "The configuration has been applied, but some actions failed. They can be retried on their own."
+msgstr "Li apontiaedje a stî aplikî, mins des accions ont fêyî. Eles polèt esse rilancêyes seulmint."
 
 #: crates/ui-kit/src/outcome.rs:211
 msgid "Changes applied"
-msgstr ""
+msgstr "Candjmints aplikîs"
 
 #: crates/ui-kit/src/outcome.rs:223
-msgid ""
-"GLF OS update refused the prepared files. This is an internal error of the "
-"Control Center; please report it."
-msgstr ""
+msgid "GLF OS update refused the prepared files. This is an internal error of the Control Center; please report it."
+msgstr "Li metaedje a djoû di GLF OS a rfuzé les fitchîs prépårés. C' est ene aroke eterne do Cinte di contrôle; bondjoû d' l' dire."
 
 #: crates/ui-kit/src/outcome.rs:226
-msgid ""
-"No Internet connection: the system update could not download what it needed."
-msgstr ""
+msgid "No Internet connection: the system update could not download what it needed."
+msgstr "Nole conesion Internet: li metaedje a djoû do sistinme n' a nén polou aloyî ç' ki l' lyi fåt."
 
 #: crates/ui-kit/src/outcome.rs:229
-msgid ""
-"The system rebuild failed. The previous configuration has been restored."
-msgstr ""
+msgid "The system rebuild failed. The previous configuration has been restored."
+msgstr "Li ricostruwaedje do sistinme a fêyî. Li apontiaedje di divant a stî rimetou."
 
 #: crates/ui-kit/src/outcome.rs:241
-msgid ""
-"The new configuration does not evaluate. Nothing was changed on the system."
-msgstr ""
+msgid "The new configuration does not evaluate. Nothing was changed on the system."
+msgstr "Li novea apontiaedje ni s' evalowe nén. Rén n' a stî candjî so l' sistinme."
 
 #: crates/ui-kit/src/outcome.rs:244
 msgid "A requested action was refused. Nothing was changed on the system."
-msgstr ""
+msgstr "Ene accion dimandêye a stî rfuzêye. Rén n' a stî candjî so l' sistinme."
 
 #: crates/ui-kit/src/outcome.rs:247
-msgid ""
-"A file outside the allowed list was requested. Nothing was changed on the "
-"system."
-msgstr ""
+msgid "A file outside the allowed list was requested. Nothing was changed on the system."
+msgstr "On fitchî foû di l' djivêye permetowe a stî dimandé. Rén n' a stî candjî so l' sistinme."
 
 #: crates/ui-kit/src/outcome.rs:249
 msgid "The changes were refused. Nothing was changed on the system."
-msgstr ""
+msgstr "Les candjmints ont stî rfuzés. Rén n' a stî candjî so l' sistinme."
 
 #: crates/ui-kit/src/outcome.rs:260
 msgid "Files changed in the meantime"
-msgstr ""
+msgstr "Fitchîs candjîs etretimps"
 
 #: crates/ui-kit/src/outcome.rs:263
-msgid ""
-"A configuration file was modified since it was read (by hand, by another "
-"tool or by an update). Nothing was written. Reload the panels to see the "
-"current state."
-msgstr ""
+msgid "A configuration file was modified since it was read (by hand, by another tool or by an update). Nothing was written. Reload the panels to see the current state."
+msgstr "On fitchî d' apontiaedje a stî candjî dispoy qui l' ont lét (a l' mwin, avou ene ôte usteye ou pa on metaedje a djoû). Rén n' a stî scrît. Ritchèrdjîz les paneas po vey l' estat do moumint."
 
 #: crates/ui-kit/src/outcome.rs:270
 msgid "Inconsistent installation"
-msgstr ""
+msgstr "Instalaedje nén coerint"
 
 #: crates/ui-kit/src/outcome.rs:271
-msgid ""
-"The Control Center and its privileged helper come from different versions. "
-"Restart the computer after an update, or reinstall the Control Center."
-msgstr ""
+msgid "The Control Center and its privileged helper come from different versions. Restart the computer after an update, or reinstall the Control Center."
+msgstr "Li Cinte di contrôle et s' assistant privilegiyî vinèt di modêyes diferintes. Rastårtez l' copiutrece après on metaedje a djoû, ou rinstalez l' Cinte di contrôle."
 
 #: crates/ui-kit/src/outcome.rs:275
 msgid "An application is already running"
-msgstr ""
+msgstr "On aplicaedje di candjmints est ddja en alaedje"
 
 #: crates/ui-kit/src/outcome.rs:278
 msgid "Another application of changes is in progress. Wait for it to finish."
-msgstr ""
+msgstr "On ôte aplicaedje di candjmints est e cours. Ratindoz s' fén."
 
 #: crates/ui-kit/src/outcome.rs:286
 msgid "Please apply again"
-msgstr ""
+msgstr "Aplikîz å côp s' i vs plait"
 
 #: crates/ui-kit/src/outcome.rs:289
-msgid ""
-"GLF OS update resumed an interrupted installation. Apply the changes again."
-msgstr ""
+msgid "GLF OS update resumed an interrupted installation. Apply the changes again."
+msgstr "Li metaedje a djoû di GLF OS a ripris ene instalaedje arestêye. Aplikîz les candjmints å côp."
 
 #: crates/ui-kit/src/outcome.rs:299
-msgid ""
-"A GLF OS update has been running for more than 2 hours. Nothing was written."
-msgstr ""
+msgid "A GLF OS update has been running for more than 2 hours. Nothing was written."
+msgstr "On metaedje a djoû di GLF OS est e cours dispoy pus di 2 eures. Rén n' a stî scrît."
 
 #: crates/ui-kit/src/outcome.rs:305
 msgid "A previous application was interrupted"
-msgstr ""
+msgstr "On aplicaedje di divant a stî arestî"
 
 #: crates/ui-kit/src/outcome.rs:308
-msgid ""
-"Finish or restore the interrupted application before applying new changes."
-msgstr ""
+msgid "Finish or restore the interrupted application before applying new changes."
+msgstr "Finixhoz ou rimetoz l' aplicaedje arestî divant d' aplikî des novea candjmints."
 
 #: crates/ui-kit/src/outcome.rs:314
 msgid "Internal error"
-msgstr ""
+msgstr "Aroke eterne"
 
 #: crates/ui-kit/src/outcome.rs:317
-msgid ""
-"The privileged helper reported an internal error. Please copy the report and "
-"send it to the GLF OS team."
-msgstr ""
+msgid "The privileged helper reported an internal error. Please copy the report and send it to the GLF OS team."
+msgstr "L' assistant privilegiyî a rapoirté ene aroke eterne. Copyîz l' rapoirt et evoyîz-l' a l' ekipe GLF OS s' i vs plait."
 
 #: crates/ui-kit/src/pending_bar.rs:26
 #, rust-format
 msgid "{n} pending change"
 msgid_plural "{n} pending changes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} candjmint ki ratind"
+msgstr[1] "{n} candjmints ki ratindèt"
 
 #: crates/ui-kit/src/pending_bar.rs:49
 msgid "_View"
-msgstr ""
+msgstr "_Vey"
 
 #: crates/ui-kit/src/pending_bar.rs:51
 msgid "Show a summary of the pending changes and of the generated files"
-msgstr ""
+msgstr "Mostrer on rézumé des candjmints ki ratindèt et des fitchîs ahivés"
 
 #: crates/ui-kit/src/pending_bar.rs:54
 msgid "Forget all pending changes"
-msgstr ""
+msgstr "Rovyî tos les candjmints ki ratindèt"
 
 #: crates/ui-kit/src/pending_bar.rs:58 crates/ui-kit/src/pending_bar.rs:90
 msgid "Apply all pending changes with a single authentication"
-msgstr ""
+msgstr "Aplikî tos les candjmints ki ratindèt avou ene seule otintifiaedje"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:31
 msgid "Checking the changes"
-msgstr ""
+msgstr "Verifiaedje des candjmints"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:32
 msgid "Evaluating the new configuration"
-msgstr ""
+msgstr "Evaluaedje do novea apontiaedje"
 
-#: crates/ui-kit/src/rebuild_dialog.rs:33
-#: crates/ui-kit/src/rebuild_dialog.rs:345
+#: crates/ui-kit/src/rebuild_dialog.rs:33 crates/ui-kit/src/rebuild_dialog.rs:345
 msgid "Waiting for the GLF OS update to finish"
-msgstr ""
+msgstr "Ratindaedje di l' fén do metaedje a djoû di GLF OS"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:34
 msgid "Writing the configuration files"
-msgstr ""
+msgstr "Scrijhaedje des fitchîs d' apontiaedje"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:35
 msgid "Preparing files"
-msgstr ""
+msgstr "Prépårlaedje des fitchîs"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:36
 msgid "Rebuilding the system, this may take a few minutes"
-msgstr ""
+msgstr "Ricostruwaedje do sistinme, çoula pout prinde on pô di munutes"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:37
 msgid "Running the requested actions"
-msgstr ""
+msgstr "Eseckitaedje des accions dimandêyes"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:38
 msgid "Restoring the previous files"
-msgstr ""
+msgstr "Rimetaedje des fitchîs di divant"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:47
-msgid ""
-"A GLF OS update is running: the changes will be applied when it finishes."
-msgstr ""
+msgid "A GLF OS update is running: the changes will be applied when it finishes."
+msgstr "On metaedje a djoû di GLF OS est e cours: les candjmints serront aplikîs a s' fén."
 
 #: crates/ui-kit/src/rebuild_dialog.rs:50
-msgid ""
-"A GLF OS update started at the same time: your files are kept and the "
-"rebuild will be retried when it finishes."
-msgstr ""
+msgid "A GLF OS update started at the same time: your files are kept and the rebuild will be retried when it finishes."
+msgstr "On metaedje a djoû di GLF OS a startî å minme moumint: vos fitchîs sont wardés et l' ricostruwaedje serè rissayî a s' fén."
 
 #: crates/ui-kit/src/rebuild_dialog.rs:56
 #, rust-format
 msgid "Update running since {time}."
-msgstr ""
+msgstr "Metaedje a djoû e cours dispoy {time}."
 
 #: crates/ui-kit/src/rebuild_dialog.rs:98
 msgid "Applying Changes"
-msgstr ""
+msgstr "Aplicaedje des candjmints"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:121
 msgid "Waiting for authentication…"
-msgstr ""
+msgstr "Ratindaedje di l' otintifiaedje…"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:161
 msgid "Rebuild log"
-msgstr ""
+msgstr "Djournå do ricostruwaedje"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:168
 msgid "Show the log"
-msgstr ""
+msgstr "Mostrer l' djournå"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:189
 msgid "_Reload Panels"
-msgstr ""
+msgstr "_Ritchèrdjî les paneas"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:190
 msgid "_Apply Again"
-msgstr ""
+msgstr "_Aplikî å côp"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:191
 msgid "_Restart Now"
-msgstr ""
+msgstr "_Rastårter asteure"
 
 #: crates/ui-kit/src/rebuild_dialog.rs:396
 msgid "_Later"
-msgstr ""
+msgstr "_Pus tård"
 
 #: crates/ui-kit/src/summary.rs:41
 msgid "Added"
-msgstr ""
+msgstr "Radjouté"
 
 #: crates/ui-kit/src/summary.rs:42
 msgid "Modified"
-msgstr ""
+msgstr "Candjî"
 
 #: crates/ui-kit/src/summary.rs:43
 msgid "Removed"
-msgstr ""
+msgstr "Oisté"
 
 #: crates/ui-kit/src/summary.rs:44
 msgid "Migration"
-msgstr ""
+msgstr "Migråcion"
 
 #: crates/ui-kit/src/summary.rs:51
 msgid "No system rebuild is needed."
-msgstr ""
+msgstr "Nole ricostruwaedje do sistinme n' est dandjreuse."
 
 #: crates/ui-kit/src/summary.rs:53
 msgid "The system will be rebuilt and the changes activated immediately."
-msgstr ""
+msgstr "Li sistinme serè ricostruwî et les candjmints aloumés so l' côp."
 
 #: crates/ui-kit/src/summary.rs:56
-msgid ""
-"The system will be rebuilt; the changes take effect at the next restart."
-msgstr ""
+msgid "The system will be rebuilt; the changes take effect at the next restart."
+msgstr "Li sistinme serè ricostruwî; les candjmints prindront efet å prôchin rastårtaedje."
 
 #: crates/ui-kit/src/summary.rs:73
 msgid "Pending Changes"
-msgstr ""
+msgstr "Candjmints ki ratindèt"
 
 #: crates/ui-kit/src/summary.rs:105
 msgid "Generated Files"
-msgstr ""
+msgstr "Fitchîs ahivés"
 
 #: crates/ui-kit/src/summary.rs:107
-msgid ""
-"Files of /etc/nixos that will be written. Lines starting with + are added, "
-"lines starting with - are removed."
-msgstr ""
+msgid "Files of /etc/nixos that will be written. Lines starting with + are added, lines starting with - are removed."
+msgstr "Fitchîs di /etc/nixos ki serront scrîts. Les lignes ki cmincèt pa + sont radjoutêyes, ces ki cmincèt pa - sont oistêyes."
 
 #: crates/ui-kit/src/summary.rs:111
 msgid "Reading the current files…"
-msgstr ""
+msgstr "Lijhaedje des fitchîs d' asteure…"
 
 #: crates/ui-kit/src/summary.rs:130
 msgid "No configuration file is modified."
-msgstr ""
+msgstr "Nou fitchî d' apontiaedje n' est candjî."
 
 #: crates/ui-kit/src/summary.rs:140
 msgid "The current files could not be read."
-msgstr ""
-
-#: crates/ui-kit/src/summary.rs:172
-msgid "Write"
-msgstr ""
-
-#: crates/ui-kit/src/summary.rs:173
-msgid "Delete"
-msgstr ""
-
-#: crates/ui-kit/src/summary.rs:174
-msgid "Edit region"
-msgstr ""
+msgstr "Les fitchîs d' asteure n' ont nén polou esse lés."
 
 #: crates/ui-kit/src/summary.rs:175
-msgid "Add import"
-msgstr ""
+msgid "Write"
+msgstr "Scrire"
 
 #: crates/ui-kit/src/summary.rs:176
-msgid "Remove import"
-msgstr ""
+msgid "Delete"
+msgstr "Disfacer"
 
 #: crates/ui-kit/src/summary.rs:177
-msgid "Remove block"
-msgstr ""
+msgid "Edit region"
+msgstr "Candjî ene redjon"
 
-#: crates/ui-kit/src/summary.rs:198
+#: crates/ui-kit/src/summary.rs:178
+msgid "Add import"
+msgstr "Radjouter on enpôrt"
+
+#: crates/ui-kit/src/summary.rs:179
+msgid "Remove import"
+msgstr "Oister on enpôrt"
+
+#: crates/ui-kit/src/summary.rs:180
+msgid "Remove block"
+msgstr "Oister on bloc"
+
+#: crates/ui-kit/src/summary.rs:201
 msgid "No change in content."
-msgstr ""
+msgstr "Nou candjmint di contnou."
 
 #: crates/ui-kit/src/update_dialog.rs:21
 #, rust-format
-msgid ""
-"A GLF OS update has been running since {time}. You can prepare your changes; "
-"they can be applied when it finishes."
-msgstr ""
+msgid "A GLF OS update has been running since {time}. You can prepare your changes; they can be applied when it finishes."
+msgstr "On metaedje a djoû di GLF OS est e cours dispoy {time}. Vos poloz prépårer vos candjmints; i pourront esse aplikîs a s' fén."
 
 #: crates/ui-kit/src/update_dialog.rs:25
-msgid ""
-"A GLF OS update is running. You can prepare your changes; they can be "
-"applied when it finishes."
-msgstr ""
+msgid "A GLF OS update is running. You can prepare your changes; they can be applied when it finishes."
+msgstr "On metaedje a djoû di GLF OS est e cours. Vos poloz prépårer vos candjmints; i pourront esse aplikîs a s' fén."
 
 #: crates/ui-kit/src/update_dialog.rs:55
 msgid "Update in Progress"
-msgstr ""
+msgstr "Metaedje a djoû e cours"
 
 #: crates/ui-kit/src/update_dialog.rs:70
-msgid ""
-"A GLF OS update is running. Your changes can be applied when it finishes; "
-"your password will be asked at that moment."
-msgstr ""
+msgid "A GLF OS update is running. Your changes can be applied when it finishes; your password will be asked at that moment."
+msgstr "On metaedje a djoû di GLF OS est e cours. Vos candjmints pourront esse aplikîs a s' fén; vosse mot di passe serè dimandé a ç' moumint-la."
 
 #: crates/ui-kit/src/update_dialog.rs:106
 msgid "Keep the changes pending and do not apply them now"
-msgstr ""
+msgstr "Warder les candjmints ki ratindèt et ni nén les aplikî asteure"
 
 #: crates/ui-kit/src/update_dialog.rs:111
 msgid "_Apply When Finished"
-msgstr ""
+msgstr "_Aplikî a l' fén"
 
 #: crates/ui-kit/src/update_dialog.rs:147
 msgid "Waiting for the update to finish…"
-msgstr ""
+msgstr "Ratindaedje di l' fén do metaedje a djoû…"
 
 #: data/org.glfos.ControlCenter.desktop.in:3
 msgid "GLF OS Control Center"
@@ -1546,382 +1445,357 @@ msgid "settings;preferences;configuration;glf;nixos;"
 msgstr "apontiaedjes;preferinces;apontiaedje;glf;nixos;"
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:9
-msgid ""
-"The GLF OS Control Center gathers the settings of GLF OS in a single window: "
-"customization, users, firewall, network shares, disks and CPU scheduler."
-msgstr ""
+msgid "The GLF OS Control Center gathers the settings of GLF OS in a single window: customization, users, firewall, network shares, disks and CPU scheduler."
+msgstr "Li Cinte di contrôle GLF OS rassimbêye les apontiaedjes di GLF OS dins ene seule fenièstere: djoustaedje, uzeus, morea d' feu, pårtaedjes di rantoele, deus et ordenateu do processeu."
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:10
-msgid ""
-"Changes are collected, shown in a summary, then applied together with a "
-"single system rebuild."
-msgstr ""
+msgid "Changes are collected, shown in a summary, then applied together with a single system rebuild."
+msgstr "Les candjmints sont rassimblés, mostrés dins on rézumé, adon aplikîs eshonne pa ene seule ricostruwaedje do sistinme."
 
 #: data/org.glfos.ControlCenter.metainfo.xml.in:14
 msgid "GLF Team"
-msgstr ""
+msgstr "L' ekipe GLF"
 
 #: data/polkit/org.glfos.control-center.policy.in:18
 msgid "Apply system settings"
-msgstr ""
+msgstr "Aplikî les apontiaedjes do sistinme"
 
 #: data/polkit/org.glfos.control-center.policy.in:19
-msgid ""
-"Authentication is required to apply the changes made in the GLF OS Control "
-"Center"
-msgstr ""
+msgid "Authentication is required to apply the changes made in the GLF OS Control Center"
+msgstr "Ene otintifiaedje est dandjreuse po aplikî les candjmints fêts dins l' Cinte di contrôle GLF OS"
 
 #. Panel descriptor (title or search keyword)
 #: panels/about/core/src/lib.rs
 msgid "about"
-msgstr ""
+msgstr "åd d' sibåtchî"
 
 #. Panel descriptor (title or search keyword)
 #: panels/about/core/src/lib.rs panels/customization/core/src/lib.rs
 msgid "channel"
-msgstr ""
+msgstr "canå"
 
 #. Panel descriptor (title or search keyword)
 #: panels/about/core/src/lib.rs
 msgid "computer name"
-msgstr ""
+msgstr "no do copiutrece"
 
 #. Panel descriptor (title or search keyword)
 #: panels/about/core/src/lib.rs panels/customization/core/src/lib.rs
 msgid "desktop"
-msgstr ""
+msgstr "scribanne"
 
 #. Panel descriptor (title or search keyword)
 #: panels/about/core/src/lib.rs
 msgid "generation"
-msgstr ""
+msgstr "djeneråcion"
 
 #. Panel descriptor (title or search keyword)
 #: panels/about/core/src/lib.rs
 msgid "hostname"
-msgstr ""
+msgstr "no d' ostå"
 
 #. Panel descriptor (title or search keyword)
 #: panels/about/core/src/lib.rs
 msgid "information"
-msgstr ""
+msgstr "informåcions"
 
 #. Panel descriptor (title or search keyword)
 #: panels/about/core/src/lib.rs
 msgid "version"
-msgstr ""
+msgstr "modêye"
 
-#: panels/about/ui/src/hostname/mod.rs:18
-#: panels/about/ui/src/hostname/mod.rs:25
+#: panels/about/ui/src/hostname/mod.rs:18 panels/about/ui/src/hostname/mod.rs:25
 msgid "Computer name"
-msgstr ""
+msgstr "No do copiutrece"
 
 #: panels/about/ui/src/hostname/mod.rs:20
-msgid ""
-"The name this computer has on the network. It is saved in customized.nix; "
-"configuration.nix is not changed."
-msgstr ""
+msgid "The name this computer has on the network. It is saved in customized.nix; configuration.nix is not changed."
+msgstr "Li no di ç' copiutrece so l' rantoele. Il est ritnou dins customized.nix; configuration.nix n' est nén candjî."
 
 #: panels/about/ui/src/hostname/mod.rs:34
 msgid "The computer name cannot be changed"
-msgstr ""
+msgstr "Li no do copiutrece ni pout nén esse candjî"
 
 #: panels/about/ui/src/lib.rs:100
 msgid "The About settings cannot be read"
-msgstr ""
+msgstr "Les informåcions ni polèt nén esse lètes"
 
 #: panels/about/ui/src/system_info/mod.rs:21
 msgid "Version"
-msgstr ""
+msgstr "Modêye"
 
 #: panels/about/ui/src/system_info/mod.rs:22
 msgid "Build"
-msgstr ""
+msgstr "Bastixhaedje"
 
-#: panels/about/ui/src/system_info/mod.rs:23
-#: panels/customization/ui/src/channel/mod.rs:25
+#: panels/about/ui/src/system_info/mod.rs:23 panels/customization/ui/src/channel/mod.rs:25
 msgid "Channel"
-msgstr ""
+msgstr "Canå"
 
 #: panels/about/ui/src/system_info/mod.rs:24
 msgid "Current generation"
-msgstr ""
+msgstr "Djeneråcion d' asteure"
 
-#: panels/about/ui/src/system_info/mod.rs:25
-#: panels/customization/ui/src/desktop/mod.rs:17
+#: panels/about/ui/src/system_info/mod.rs:25 panels/customization/ui/src/desktop/mod.rs:17
 msgid "Desktop"
-msgstr ""
+msgstr "Scribanne"
 
 #: panels/about/ui/src/system_info/mod.rs:38
 msgid "System information"
-msgstr ""
+msgstr "Informåcions do sistinme"
 
 #: panels/about/ui/src/system_info/mod.rs:71
 msgid "Unknown"
-msgstr ""
+msgstr "Nén conoxhou"
 
 #. Panel descriptor (title or search keyword)
 #: panels/customization/core/src/lib.rs
 msgid "advanced"
-msgstr ""
+msgstr "avancî"
 
 #. Panel descriptor (title or search keyword)
 #: panels/customization/core/src/lib.rs
 msgid "applications"
-msgstr ""
+msgstr "programes"
 
 #. Panel descriptor (title or search keyword)
 #: panels/customization/core/src/lib.rs
 msgid "customization"
-msgstr ""
+msgstr "djoustaedje"
 
 #. Panel descriptor (title or search keyword)
 #: panels/customization/core/src/lib.rs
 msgid "gnome"
-msgstr ""
+msgstr "gnome"
 
 #. Panel descriptor (title or search keyword)
 #: panels/customization/core/src/lib.rs
 msgid "modules"
-msgstr ""
+msgstr "modules"
 
 #. Panel descriptor (title or search keyword)
 #: panels/customization/core/src/lib.rs
 msgid "plasma"
-msgstr ""
+msgstr "plasma"
 
 #. Panel descriptor (title or search keyword)
 #: panels/customization/core/src/lib.rs
 msgid "profile"
-msgstr ""
+msgstr "profil"
 
 #. Panel descriptor (title or search keyword)
 #: panels/customization/core/src/lib.rs
 msgid "testing"
-msgstr ""
+msgstr "testing"
 
-#: panels/customization/ui/src/advanced/mod.rs:47
-#: panels/customization/ui/src/advanced/mod.rs:54
+#: panels/customization/ui/src/advanced/mod.rs:47 panels/customization/ui/src/advanced/mod.rs:54
 msgid "Advanced mode"
-msgstr ""
+msgstr "Môde avancî"
 
 #: panels/customization/ui/src/advanced/mod.rs:49
-msgid ""
-"Settings for advanced users. They can change or disappear in a later version "
-"of GLF OS."
-msgstr ""
+msgid "Settings for advanced users. They can change or disappear in a later version of GLF OS."
+msgstr "Apontiaedjes po les uzeus avancîs. Ils polèt candjî ou disparete dins ene modêye di GLF OS a vini."
 
 #: panels/customization/ui/src/advanced/mod.rs:64
 msgid "Advanced options"
-msgstr ""
+msgstr "Tchoeyances avancîyes"
 
 #: panels/customization/ui/src/advanced/mod.rs:65
 msgid "Changes apply to the next automatic update."
-msgstr ""
+msgstr "Les candjmints sont aplikîs å prôchin metaedje a djoû otomatike."
 
 #: panels/customization/ui/src/advanced/mod.rs:69
 msgid "Changes apply at the next startup."
-msgstr ""
+msgstr "Les candjmints sont aplikîs å prôchin dimaraedje."
 
 #: panels/customization/ui/src/advanced/mod.rs:111
 msgid "Enable advanced mode?"
-msgstr ""
+msgstr "Aloumer l' môde avancî?"
 
 #: panels/customization/ui/src/advanced/mod.rs:112
-msgid ""
-"Advanced options appear. Their settings only take effect after Apply. To "
-"undo, turn Advanced mode off and apply: the default values come back."
-msgstr ""
+msgid "Advanced options appear. Their settings only take effect after Apply. To undo, turn Advanced mode off and apply: the default values come back."
+msgstr "Des tchoeyances avancîyes aparexhèt. Leus apontiaedjes ni prindèt efet ki après Aplikî. Po rinoncî, distindez l' môde avancî et aplikîz: les valixhances da dfåt rivenèt."
 
 #: panels/customization/ui/src/advanced/mod.rs:113
 msgid "Enable"
-msgstr ""
+msgstr "Aloumer"
 
 #: panels/customization/ui/src/advanced/mod.rs:117
 msgid "Disable advanced mode?"
-msgstr ""
+msgstr "Distinde l' môde avancî?"
 
 #: panels/customization/ui/src/advanced/mod.rs:118
-msgid ""
-"After Apply, the advanced options return to their default values. Your "
-"choices are kept and come back if you enable advanced mode again."
-msgstr ""
+msgid "After Apply, the advanced options return to their default values. Your choices are kept and come back if you enable advanced mode again."
+msgstr "Après Aplikî, les tchoeyances avancîyes rivenèt a leu valixhance da dfåt. Vos tchoeys sont wardés et rivenèt si vos rialoumez l' môde avancî."
 
 #: panels/customization/ui/src/advanced/mod.rs:119
 msgid "Disable"
-msgstr ""
+msgstr "Distinde"
 
-#: panels/customization/ui/src/advanced/mod.rs:123
-#: panels/disks/ui/src/format/mod.rs:190 panels/disks/ui/src/mounts/mod.rs:213
-#: panels/users/ui/src/home/mod.rs:38
+#: panels/customization/ui/src/advanced/mod.rs:123 panels/disks/ui/src/format/mod.rs:190 panels/disks/ui/src/mounts/mod.rs:213 panels/users/ui/src/home/mod.rs:38
 msgid "Cancel"
 msgstr "Rinoncî"
 
 #: panels/customization/ui/src/channel/mod.rs:16
 msgid "Stable (main)"
-msgstr ""
+msgstr "Ståbe (main)"
 
 #: panels/customization/ui/src/channel/mod.rs:17
 msgid "Testing"
-msgstr ""
+msgstr "Testing"
 
 #: panels/customization/ui/src/channel/mod.rs:27
-msgid ""
-"The testing channel receives changes earlier and can be less stable. A "
-"change takes effect after a restart."
-msgstr ""
+msgid "The testing channel receives changes earlier and can be less stable. A change takes effect after a restart."
+msgstr "Li canå testing riçût les candjmints pus timpe et pout esse mons stâbe. On candjmint prind efet après on rastårtaedje."
 
 #: panels/customization/ui/src/channel/mod.rs:31
 msgid "GLF OS channel"
-msgstr ""
+msgstr "Canå di GLF OS"
 
 #: panels/customization/ui/src/channel/mod.rs:95
 msgid "The channel of this system is not main or testing"
-msgstr ""
+msgstr "Li canå di ç' sistinme n' est ni main ni testing"
 
 #: panels/customization/ui/src/desktop/mod.rs:19
-msgid ""
-"A new desktop cannot replace the one in use: it takes effect after a restart."
-msgstr ""
+msgid "A new desktop cannot replace the one in use: it takes effect after a restart."
+msgstr "On novea scribanne ni pout nén ritchoûkî ç' ki est ûzé: il prind efet après on rastårtaedje."
 
 #: panels/customization/ui/src/desktop/mod.rs:23
 msgid "Desktop environment"
-msgstr ""
+msgstr "Environnmint di scribanne"
 
 #: panels/customization/ui/src/modules/mod.rs:54
 msgid "Applications"
-msgstr ""
+msgstr "Programes"
 
 #: panels/customization/ui/src/modules/mod.rs:56
 msgid "Choose which groups of applications are installed."
-msgstr ""
+msgstr "Tchoezixhoz les groupes di programes a instaler."
 
 #: panels/customization/ui/src/modules/mod.rs:173
 #, rust-format
 msgid "{active} of {total} enabled"
-msgstr ""
+msgstr "{active} so {total} aloumés"
 
 #: panels/customization/ui/src/modules/mod.rs:191
 #, rust-format
 msgid "{active} of {total} groups enabled"
-msgstr ""
+msgstr "{active} groupes so {total} aloumés"
 
 #: panels/customization/ui/src/profile/mod.rs:20
 msgid "Edition"
-msgstr ""
+msgstr "Edicion"
 
 #: panels/customization/ui/src/profile/mod.rs:22
-msgid ""
-"A profile is a set of applications. Choosing another one starts again from "
-"its presets."
-msgstr ""
+msgid "A profile is a set of applications. Choosing another one starts again from its presets."
+msgstr "On profil est ene colecion di programes. En tchoezi on ôte rimete ses modeles."
 
 #: panels/customization/ui/src/profile/mod.rs:26
 msgid "Profile"
-msgstr ""
+msgstr "Profil"
 
 #: panels/demo/ui/src/message.rs:39
 msgid "Demo"
-msgstr ""
+msgstr "Demo"
 
 #: panels/demo/ui/src/message.rs:41
 msgid "Example panel: writes /etc/glfos-demo.txt through the shared pipeline"
-msgstr ""
+msgstr "Panea d' egzimpe: scrît /etc/glfos-demo.txt pa l' pipeline cmune"
 
 #: panels/demo/ui/src/message.rs:45
 msgid "Write the demo file"
-msgstr ""
+msgstr "Scrire li fitchî di demostråcion"
 
 #: panels/demo/ui/src/message.rs:47
 msgid "Message"
-msgstr ""
+msgstr "Messaedje"
 
 #. Panel descriptor (title or search keyword)
 #: panels/disks/core/src/lib.rs
 msgid "disks"
-msgstr ""
+msgstr "deus"
 
 #. Panel descriptor (title or search keyword)
 #: panels/disks/core/src/lib.rs
 msgid "drive"
-msgstr ""
+msgstr "lecteu"
 
 #. Panel descriptor (title or search keyword)
 #: panels/disks/core/src/lib.rs
 msgid "format"
-msgstr ""
+msgstr "formater"
 
 #. Panel descriptor (title or search keyword)
 #: panels/disks/core/src/lib.rs panels/network-shares/core/src/lib.rs
 msgid "mount"
-msgstr ""
+msgstr "monter"
 
 #. Panel descriptor (title or search keyword)
 #: panels/disks/core/src/lib.rs
 msgid "partitions"
-msgstr ""
+msgstr "pårtitions"
 
 #. Panel descriptor (title or search keyword)
 #: panels/disks/core/src/lib.rs
 msgid "storage"
-msgstr ""
+msgstr "stocaedje"
 
 #. Panel descriptor (title or search keyword)
 #: panels/disks/core/src/lib.rs
 msgid "usb"
-msgstr ""
+msgstr "usb"
 
 #: panels/disks/ui/src/format/mod.rs:24
 msgid "Format a disk"
-msgstr ""
+msgstr "Formater on deus"
 
 #: panels/disks/ui/src/format/mod.rs:27
 msgid "Disk"
-msgstr ""
+msgstr "Deus"
 
 #: panels/disks/ui/src/format/mod.rs:29
 msgid "Label"
-msgstr ""
+msgstr "Etikete"
 
 #: panels/disks/ui/src/format/mod.rs:32
 msgid "Owner"
-msgstr ""
+msgstr "Prôpietaire"
 
 #: panels/disks/ui/src/format/mod.rs:34
 msgid "Format…"
-msgstr ""
+msgstr "Formater…"
 
 #: panels/disks/ui/src/format/mod.rs:39
 msgid "Erase the disk and create an ext4 partition"
-msgstr ""
+msgstr "Disfacer l' deus et ahiver ene pårtition ext4"
 
 #: panels/disks/ui/src/format/mod.rs:180
 msgid "Erase this disk?"
-msgstr ""
+msgstr "Disfacer ci deus?"
 
 #: panels/disks/ui/src/format/mod.rs:183
 msgid "All data on this disk will be permanently lost. This cannot be undone."
-msgstr ""
+msgstr "Totes les dnêyes di ç' deus serront piedowes po todi. Cisse accion ni pout nén esse rinoncêye."
 
 #: panels/disks/ui/src/format/mod.rs:191
 msgid "Erase and format"
-msgstr ""
+msgstr "Disfacer et formater"
 
 #: panels/disks/ui/src/format/mod.rs:211
 msgid "The disk was formatted"
-msgstr ""
+msgstr "L' deus a stî formaté"
 
 #: panels/disks/ui/src/format/mod.rs:214 panels/scheduler/ui/src/hub.rs:74
 msgid "Authorization was refused or cancelled"
-msgstr ""
+msgstr "Otorisåcion rfuzêye ou rinoncêye"
 
 #: panels/disks/ui/src/format/mod.rs:217
 msgid "The disk could not be formatted"
-msgstr ""
+msgstr "L' deus n' a nén polou esse formaté"
 
 #: panels/disks/ui/src/format/mod.rs:220
 msgid "The formatting did not complete"
-msgstr ""
+msgstr "Li formataedje n' a nén abouti"
 
 #: panels/disks/ui/src/inventory/mod.rs:20
 msgid "Disks"
@@ -1929,110 +1803,100 @@ msgstr "Deus"
 
 #: panels/disks/ui/src/inventory/mod.rs:21
 msgid "Disks and partitions detected on this computer"
-msgstr ""
+msgstr "Deus et pårtitions trovés so ç' copiutrece"
 
 #: panels/disks/ui/src/inventory/mod.rs:44
 msgid "Unformatted"
-msgstr ""
+msgstr "Nén formaté"
 
 #: panels/disks/ui/src/inventory/mod.rs:72
 msgid "No partition"
-msgstr ""
+msgstr "Nole pårtition"
 
 #: panels/disks/ui/src/missing/mod.rs:18
 msgid "Missing partitions"
-msgstr ""
+msgstr "Pårtitions ki mankèt"
 
 #: panels/disks/ui/src/missing/mod.rs:20
-msgid ""
-"These mounts are configured but their partition was not found. Disconnected "
-"drives are listed too."
-msgstr ""
+msgid "These mounts are configured but their partition was not found. Disconnected drives are listed too."
+msgstr "Ces montaedjes sont apontiés mins leu pårtition est nén trovåve. Les deus disconectés sont ossi djivés."
 
 #: panels/disks/ui/src/missing/mod.rs:25
 msgid "Remove these mounts"
-msgstr ""
+msgstr "Oister ces montaedjes"
 
 #: panels/disks/ui/src/mounts/mod.rs:21
 msgid "Mounts"
-msgstr ""
+msgstr "Montaedjes"
 
 #: panels/disks/ui/src/mounts/mod.rs:23
-msgid ""
-"Partitions mounted at startup. Changes are applied with the other pending "
-"changes."
-msgstr ""
+msgid "Partitions mounted at startup. Changes are applied with the other pending changes."
+msgstr "Pårtitions montêyes å dimaraedje. Les candjmints sont aplikîs avou les ôtes candjmints ki ratindèt."
 
 #: panels/disks/ui/src/mounts/mod.rs:27
 msgid "Partition to mount"
-msgstr ""
+msgstr "Pårtition a monter"
 
 #: panels/disks/ui/src/mounts/mod.rs:30 panels/disks/ui/src/mounts/mod.rs:219
 msgid "Mount point"
-msgstr ""
+msgstr "Pont di montaedje"
 
-#: panels/disks/ui/src/mounts/mod.rs:33
-#: panels/firewall/ui/src/rules/edit.rs:139
-#: panels/users/ui/src/accounts/mod.rs:228
+#: panels/disks/ui/src/mounts/mod.rs:33 panels/firewall/ui/src/rules/edit.rs:139 panels/users/ui/src/accounts/mod.rs:228
 msgid "Add"
 msgstr "Radjouter"
 
 #: panels/disks/ui/src/mounts/mod.rs:38
 msgid "Add the mount"
-msgstr ""
+msgstr "Radjouter l' montaedje"
 
 #: panels/disks/ui/src/mounts/mod.rs:170 panels/disks/ui/src/mounts/mod.rs:173
 msgid "Remove this mount"
-msgstr ""
+msgstr "Oister ci montaedje"
 
-#: panels/disks/ui/src/mounts/mod.rs:192 panels/disks/ui/src/mounts/mod.rs:195
-#: panels/disks/ui/src/mounts/mod.rs:209
+#: panels/disks/ui/src/mounts/mod.rs:192 panels/disks/ui/src/mounts/mod.rs:195 panels/disks/ui/src/mounts/mod.rs:209
 msgid "Change the mount point"
-msgstr ""
+msgstr "Candjî l' pont di montaedje"
 
-#: panels/disks/ui/src/mounts/mod.rs:213
-#: panels/firewall/ui/src/rules/edit.rs:137
-#: panels/network-shares/ui/src/local/edit.rs:183
-#: panels/network-shares/ui/src/remote/edit.rs:145
+#: panels/disks/ui/src/mounts/mod.rs:213 panels/firewall/ui/src/rules/edit.rs:137 panels/network-shares/ui/src/local/edit.rs:183 panels/network-shares/ui/src/remote/edit.rs:145
 msgid "Save"
 msgstr "Schaper"
 
 #. Panel descriptor (title or search keyword)
 #: panels/firewall/core/src/lib.rs
 msgid "firewall"
-msgstr ""
+msgstr "morea d' feu"
 
 #. Panel descriptor (title or search keyword)
 #: panels/firewall/core/src/lib.rs
 msgid "network"
-msgstr ""
+msgstr "rantoele"
 
 #. Panel descriptor (title or search keyword)
 #: panels/firewall/core/src/lib.rs
 msgid "ports"
-msgstr ""
+msgstr "poirts"
 
 #. Panel descriptor (title or search keyword)
 #: panels/firewall/core/src/lib.rs
 msgid "rules"
-msgstr ""
+msgstr "reguês"
 
 #. Panel descriptor (title or search keyword)
 #: panels/firewall/core/src/lib.rs
 msgid "security"
-msgstr ""
+msgstr "sûreté"
 
 #: panels/firewall/ui/src/interfaces/mod.rs:29
 msgid "Docker"
-msgstr ""
+msgstr "Docker"
 
 #: panels/firewall/ui/src/interfaces/mod.rs:30
 msgid "Libvirt / QEMU"
-msgstr ""
+msgstr "Libvirt / QEMU"
 
 #: panels/firewall/ui/src/interfaces/mod.rs:31
 msgid "Network bridge"
-msgstr ""
+msgstr "Pont di rantoele"
 
 #: panels/firewall/ui/src/interfaces/mod.rs:39
 msgid "Trusted interfaces"
@@ -2040,44 +1904,43 @@ msgstr "Interfaces di confyince"
 
 #: panels/firewall/ui/src/interfaces/mod.rs:40
 msgid "Traffic from these interfaces is never filtered"
-msgstr ""
+msgstr "Li trafik di ces interfaces n' est måy filtré"
 
 #: panels/firewall/ui/src/interfaces/mod.rs:43
 msgid "Add an interface"
-msgstr ""
+msgstr "Radjouter ene interface"
 
 #: panels/firewall/ui/src/interfaces/mod.rs:81
 msgid "Suggestions"
-msgstr ""
+msgstr "Sudjestions"
 
 #: panels/firewall/ui/src/interfaces/mod.rs:144
 msgid "Remove the interface"
-msgstr ""
+msgstr "Oister l' interface"
 
 #: panels/firewall/ui/src/interfaces/mod.rs:173
 msgid "No trusted interface"
-msgstr ""
+msgstr "Nole interface di confyince"
 
 #: panels/firewall/ui/src/presets/mod.rs:21
 msgid "Common services"
-msgstr ""
+msgstr "Siervices corants"
 
-#: panels/firewall/ui/src/presets/mod.rs:22
-#: panels/scheduler/ui/src/labels.rs:35
+#: panels/firewall/ui/src/presets/mod.rs:22 panels/scheduler/ui/src/labels.rs:35
 msgid "Gaming"
-msgstr ""
+msgstr "Djeus"
 
 #: panels/firewall/ui/src/presets/mod.rs:23
 msgid "Connectivity"
-msgstr ""
+msgstr "Conectivité"
 
 #: panels/firewall/ui/src/presets/mod.rs:37
 msgid "Add from presets"
-msgstr ""
+msgstr "Radjouter dispoy les modeles"
 
 #: panels/firewall/ui/src/presets/mod.rs:38
 msgid "SSH, web, Steam, KDE Connect, Samba and more"
-msgstr ""
+msgstr "SSH, waibe, Steam, KDE Connect, Samba et co di ç' ki gn a"
 
 #: panels/firewall/ui/src/presets/mod.rs:57
 msgid "Add selection"
@@ -2085,11 +1948,11 @@ msgstr "Radjouter li selecsion"
 
 #: panels/firewall/ui/src/presets/mod.rs:93
 msgid "The selected presets are already present"
-msgstr ""
+msgstr "Les modeles tchoezis sont ddja la"
 
 #: panels/firewall/ui/src/presets/mod.rs:95
 msgid "Rules added"
-msgstr ""
+msgstr "Reguês radjoutêyes"
 
 #: panels/firewall/ui/src/presets/mod.rs:99
 msgid "Presets"
@@ -2097,11 +1960,11 @@ msgstr "Modelêyes"
 
 #: panels/firewall/ui/src/presets/mod.rs:112
 msgid "already open"
-msgstr ""
+msgstr "ddja drovî"
 
 #: panels/firewall/ui/src/rules/edit.rs:111
 msgid "Name"
-msgstr ""
+msgstr "No"
 
 #: panels/firewall/ui/src/rules/edit.rs:113
 msgid "Protocol"
@@ -2109,7 +1972,7 @@ msgstr "Protocole"
 
 #: panels/firewall/ui/src/rules/edit.rs:117
 msgid "Ports"
-msgstr ""
+msgstr "Poirts"
 
 #: panels/firewall/ui/src/rules/edit.rs:119
 msgid "Single port"
@@ -2117,15 +1980,15 @@ msgstr "On seû poirt"
 
 #: panels/firewall/ui/src/rules/edit.rs:120
 msgid "Range"
-msgstr ""
+msgstr "Astindowe"
 
 #: panels/firewall/ui/src/rules/edit.rs:121
 msgid "Several ports"
-msgstr ""
+msgstr "Pus d' on poirt"
 
 #: panels/firewall/ui/src/rules/edit.rs:124
 msgid "Port"
-msgstr ""
+msgstr "Poirt"
 
 #: panels/firewall/ui/src/rules/edit.rs:125
 msgid "From"
@@ -2137,15 +2000,13 @@ msgstr "A"
 
 #: panels/firewall/ui/src/rules/edit.rs:128
 msgid "Ports, separated by commas"
-msgstr ""
+msgstr "Poirts, dissepårés pa des vigules"
 
 #: panels/firewall/ui/src/rules/edit.rs:264
 msgid "Edit rule"
-msgstr ""
+msgstr "Candjî l' reguê"
 
-#: panels/firewall/ui/src/rules/edit.rs:266
-#: panels/firewall/ui/src/rules/mod.rs:51
-#: panels/firewall/ui/src/rules/mod.rs:53
+#: panels/firewall/ui/src/rules/edit.rs:266 panels/firewall/ui/src/rules/mod.rs:51 panels/firewall/ui/src/rules/mod.rs:53
 msgid "Add a rule"
 msgstr "Radjouter ene reguê"
 
@@ -2155,25 +2016,23 @@ msgstr "Mete e route li protedjaedje do morea d' feu NixOS"
 
 #: panels/firewall/ui/src/rules/mod.rs:39
 msgid "When off, no incoming connection is filtered"
-msgstr ""
+msgstr "Cwand il est distindu, nole conesion intrante n' est filtrêye"
 
 #: panels/firewall/ui/src/rules/mod.rs:44
 msgid "Rules"
-msgstr ""
+msgstr "Reguês"
 
 #: panels/firewall/ui/src/rules/mod.rs:45
 msgid "Ports opened to incoming connections"
-msgstr ""
+msgstr "Poirts drovîs ås conesions intrantes"
 
-#: panels/firewall/ui/src/rules/mod.rs:114
-#: panels/firewall/ui/src/rules/mod.rs:117
+#: panels/firewall/ui/src/rules/mod.rs:114 panels/firewall/ui/src/rules/mod.rs:117
 msgid "Enable the rule"
-msgstr ""
+msgstr "Aloumer li reguê"
 
-#: panels/firewall/ui/src/rules/mod.rs:139
-#: panels/firewall/ui/src/rules/mod.rs:142
+#: panels/firewall/ui/src/rules/mod.rs:139 panels/firewall/ui/src/rules/mod.rs:142
 msgid "Delete the rule"
-msgstr ""
+msgstr "Disfacer li reguê"
 
 #: panels/firewall/ui/src/rules/mod.rs:182
 msgid "No firewall rule configured"
@@ -2182,661 +2041,632 @@ msgstr "Nole reguê do morea d' feu configuré"
 #. Panel descriptor (title or search keyword)
 #: panels/network-shares/core/src/lib.rs
 msgid "cifs"
-msgstr ""
+msgstr "cifs"
 
 #. Panel descriptor (title or search keyword)
 #: panels/network-shares/core/src/lib.rs
 msgid "nas"
-msgstr ""
+msgstr "nas"
 
 #. Panel descriptor (title or search keyword)
 #: panels/network-shares/core/src/lib.rs
 msgid "network-shares"
-msgstr ""
+msgstr "pårtaedjes di rantoele"
 
 #. Panel descriptor (title or search keyword)
 #: panels/network-shares/core/src/lib.rs
 msgid "samba"
-msgstr ""
+msgstr "samba"
 
 #. Panel descriptor (title or search keyword)
 #: panels/network-shares/core/src/lib.rs
 msgid "share"
-msgstr ""
+msgstr "pårtaedje"
 
 #. Panel descriptor (title or search keyword)
 #: panels/network-shares/core/src/lib.rs
 msgid "smb"
-msgstr ""
+msgstr "smb"
 
 #: panels/network-shares/ui/src/bookmarks/mod.rs:14
 msgid "Bookmarks"
-msgstr ""
+msgstr "Sinets"
 
 #: panels/network-shares/ui/src/bookmarks/mod.rs:18
 msgid "File manager bookmarks"
-msgstr ""
+msgstr "Sinets do manaedjeu di fitchîs"
 
 #: panels/network-shares/ui/src/bookmarks/mod.rs:20
-msgid ""
-"Each remote share gets a bookmark in your file manager once the changes are "
-"applied; the option \"Show on desktop\" also adds a shortcut"
-msgstr ""
+msgid "Each remote share gets a bookmark in your file manager once the changes are applied; the option \"Show on desktop\" also adds a shortcut"
+msgstr "Tchaeke pårtaedje å lon riçût on sinet dins vosse manaedjeu di fitchîs sol qu' les candjmints sont aplikîs; l' tchoeyance « Mostrer so l' scribanne » radjoute ossi on raccourci"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:21
 msgid "Credentials files"
-msgstr ""
+msgstr "Fitchîs d' identifiants"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:23
-msgid ""
-"Stored in /etc/samba/credentials, readable by root only. Created "
-"immediately, after authentication"
-msgstr ""
+msgid "Stored in /etc/samba/credentials, readable by root only. Created immediately, after authentication"
+msgstr "Wardés dins /etc/samba/credentials, lijhåves seulmint pa root. Ahivés so l' côp, après otintifiaedje"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:26
 msgid "Create a credentials file"
-msgstr ""
+msgstr "Ahiver on fitchî d' identifiants"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:46
 msgid "File name"
-msgstr ""
+msgstr "No do fitchî"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:47
 msgid "User name"
-msgstr ""
+msgstr "No d' uzeu"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:49
 msgid "Domain (optional)"
-msgstr ""
+msgstr "Dominne (nén oblidjî)"
 
-#: panels/network-shares/ui/src/credentials/mod.rs:52
-#: panels/network-shares/ui/src/local/edit.rs:168
-#: panels/users/ui/src/accounts/mod.rs:217
+#: panels/network-shares/ui/src/credentials/mod.rs:52 panels/network-shares/ui/src/local/edit.rs:168 panels/users/ui/src/accounts/mod.rs:217
 msgid "Password"
-msgstr ""
+msgstr "Mot di passe"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:55
 msgid "Create"
-msgstr ""
+msgstr "Ahiver"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:120
 msgid "The credentials file has been created"
-msgstr ""
+msgstr "Li fitchî d' identifiants a stî ahivé"
 
 #: panels/network-shares/ui/src/credentials/mod.rs:127
 msgid "Authentication cancelled"
-msgstr ""
+msgstr "Otintifiaedje rinoncêye"
 
-#: panels/network-shares/ui/src/credentials/mod.rs:136
-#: panels/network-shares/ui/src/remote/edit.rs:130
+#: panels/network-shares/ui/src/credentials/mod.rs:136 panels/network-shares/ui/src/remote/edit.rs:130
 msgid "Credentials file"
-msgstr ""
+msgstr "Fitchî d' identifiants"
 
 #: panels/network-shares/ui/src/discovery/mod.rs:13
 msgid "Network discovery"
-msgstr ""
+msgstr "Dicovrireye do rantoele"
 
 #: panels/network-shares/ui/src/discovery/mod.rs:17
 msgid "Find a server"
-msgstr ""
+msgstr "Trover on sierveu"
 
 #: panels/network-shares/ui/src/discovery/mod.rs:19
-msgid ""
-"When adding a remote share, use the network button next to the address to "
-"list the servers and their shares"
-msgstr ""
+msgid "When adding a remote share, use the network button next to the address to list the servers and their shares"
+msgstr "Po radjouter on pårtaedje å lon, ûzez l' boton di rantoele a costé di l' adresse po djiver les sierveus et leus pårtaedjes"
 
 #: panels/network-shares/ui/src/local/edit.rs:130
 msgid "Allowed users"
-msgstr ""
+msgstr "Uzeus otorisés"
 
 #: panels/network-shares/ui/src/local/edit.rs:132
 msgid "Each user needs a Samba password, set with the account's own settings"
-msgstr ""
+msgstr "Tchaeke uzeu a dandjî d' on mot di passe Samba, metou dins les apontiaedjes di s' conte"
 
-#: panels/network-shares/ui/src/local/edit.rs:139
-#: panels/network-shares/ui/src/local/edit.rs:161
-#: panels/network-shares/ui/src/local/mod.rs:48
+#: panels/network-shares/ui/src/local/edit.rs:139 panels/network-shares/ui/src/local/edit.rs:161 panels/network-shares/ui/src/local/mod.rs:48
 msgid "Dedicated account"
-msgstr ""
+msgstr "Conte dedjî"
 
 #: panels/network-shares/ui/src/local/edit.rs:141
-msgid ""
-"A system account without login is created for this share. Leave the password "
-"empty to keep the current one"
-msgstr ""
+msgid "A system account without login is created for this share. Leave the password empty to keep the current one"
+msgstr "On conte di sistinme sins conesion est ahivé po ç' pårtaedje chal. Lèyîz l' mot di passe vude po wårder ç' ki est la"
 
 #: panels/network-shares/ui/src/local/edit.rs:153
 msgid "Share name"
-msgstr ""
+msgstr "No do pårtaedje"
 
 #: panels/network-shares/ui/src/local/edit.rs:154
 msgid "Folder"
-msgstr ""
+msgstr "Ridant"
 
 #: panels/network-shares/ui/src/local/edit.rs:155
 msgid "Comment"
-msgstr ""
+msgstr "Comintaire"
 
 #: panels/network-shares/ui/src/local/edit.rs:157
 msgid "Who can connect"
-msgstr ""
+msgstr "Ki pout s' conecter"
 
-#: panels/network-shares/ui/src/local/edit.rs:159
-#: panels/network-shares/ui/src/local/mod.rs:46
+#: panels/network-shares/ui/src/local/edit.rs:159 panels/network-shares/ui/src/local/mod.rs:46
 msgid "Guest access"
-msgstr ""
+msgstr "Accès envité"
 
-#: panels/network-shares/ui/src/local/edit.rs:160
-#: panels/network-shares/ui/src/local/mod.rs:47
+#: panels/network-shares/ui/src/local/edit.rs:160 panels/network-shares/ui/src/local/mod.rs:47
 msgid "Selected users"
-msgstr ""
+msgstr "Uzeus tchoezis"
 
-#: panels/network-shares/ui/src/local/edit.rs:166
-#: panels/users/ui/src/accounts/mod.rs:202
+#: panels/network-shares/ui/src/local/edit.rs:166 panels/users/ui/src/accounts/mod.rs:202
 msgid "Account name"
-msgstr ""
+msgstr "No do conte"
 
-#: panels/network-shares/ui/src/local/edit.rs:171
-#: panels/users/ui/src/accounts/mod.rs:220
+#: panels/network-shares/ui/src/local/edit.rs:171 panels/users/ui/src/accounts/mod.rs:220
 msgid "Confirm the password"
-msgstr ""
+msgstr "Confimer l' mot di passe"
 
 #: panels/network-shares/ui/src/local/edit.rs:175
 msgid "Read only"
-msgstr ""
+msgstr "Lijhaedje seulmint"
 
 #: panels/network-shares/ui/src/local/edit.rs:179
 msgid "Files are accessed as (Unix account)"
-msgstr ""
+msgstr "Les fitchîs sont accedés come (conte Unix)"
 
 #: panels/network-shares/ui/src/local/edit.rs:202
 msgid "Rights"
-msgstr ""
+msgstr "Droets"
 
 #: panels/network-shares/ui/src/local/edit.rs:284
 msgid "Edit the shared folder"
-msgstr ""
+msgstr "Candjî l' ridant pårtagî"
 
-#: panels/network-shares/ui/src/local/edit.rs:286
-#: panels/network-shares/ui/src/local/mod.rs:27
+#: panels/network-shares/ui/src/local/edit.rs:286 panels/network-shares/ui/src/local/mod.rs:27
 msgid "Share a folder"
-msgstr ""
+msgstr "Pårtagî on ridant"
 
 #: panels/network-shares/ui/src/local/mod.rs:24
 msgid "Shared folders"
-msgstr ""
+msgstr "Ridants pårtagîs"
 
 #: panels/network-shares/ui/src/local/mod.rs:25
 msgid "Folders of this computer shared on the network"
-msgstr ""
+msgstr "Ridants di ç' copiutrece pårtagîs so l' rantoele"
 
 #: panels/network-shares/ui/src/local/mod.rs:56
 msgid "Stop sharing"
-msgstr ""
+msgstr "Arester di pårtagî"
 
 #: panels/network-shares/ui/src/local/mod.rs:113
 msgid "No shared folder"
-msgstr ""
+msgstr "Nou ridant pårtagî"
 
 #: panels/network-shares/ui/src/remote/edit.rs:37
 msgid "Default"
-msgstr ""
+msgstr "Da dfåt"
 
 #: panels/network-shares/ui/src/remote/edit.rs:115
 msgid "None"
-msgstr ""
+msgstr "Nole"
 
 #: panels/network-shares/ui/src/remote/edit.rs:127
 msgid "Bookmark name"
-msgstr ""
+msgstr "No do sinet"
 
 #: panels/network-shares/ui/src/remote/edit.rs:128
 msgid "Mount path"
-msgstr ""
+msgstr "Pont di montaedje"
 
 #: panels/network-shares/ui/src/remote/edit.rs:129
 msgid "Remote address (//server/share)"
-msgstr ""
+msgstr "Adresse å lon (//sierveu/pårtaedje)"
 
 #: panels/network-shares/ui/src/remote/edit.rs:131
 msgid "Owner of the files"
-msgstr ""
+msgstr "Prôpietaire des fitchîs"
 
 #: panels/network-shares/ui/src/remote/edit.rs:132
 msgid "Group of the files"
-msgstr ""
+msgstr "Groupe des fitchîs"
 
 #: panels/network-shares/ui/src/remote/edit.rs:134
 msgid "Mount"
-msgstr ""
+msgstr "Monter"
 
 #: panels/network-shares/ui/src/remote/edit.rs:135
 msgid "At boot"
-msgstr ""
+msgstr "Å dimaraedje"
 
 #: panels/network-shares/ui/src/remote/edit.rs:135
 msgid "On access"
-msgstr ""
+msgstr "A l' accès"
 
 #: panels/network-shares/ui/src/remote/edit.rs:137
 msgid "Idle timeout (seconds)"
-msgstr ""
+msgstr "Delai d' inactivité (segondes)"
 
 #: panels/network-shares/ui/src/remote/edit.rs:138
 msgid "Device timeout"
-msgstr ""
+msgstr "Delai do éndjin"
 
 #: panels/network-shares/ui/src/remote/edit.rs:139
 msgid "Mount timeout"
-msgstr ""
+msgstr "Delai di montaedje"
 
 #: panels/network-shares/ui/src/remote/edit.rs:141
 msgid "Show on desktop"
-msgstr ""
+msgstr "Mostrer so l' scribanne"
 
-#: panels/network-shares/ui/src/remote/edit.rs:176
-#: panels/network-shares/ui/src/remote/edit.rs:179
-#: panels/network-shares/ui/src/shared/mod.rs:33
+#: panels/network-shares/ui/src/remote/edit.rs:176 panels/network-shares/ui/src/remote/edit.rs:179 panels/network-shares/ui/src/shared/mod.rs:33
 msgid "Browse the network"
-msgstr ""
+msgstr "Foyî l' rantoele"
 
 #: panels/network-shares/ui/src/remote/edit.rs:202
 msgid "Access"
-msgstr ""
+msgstr "Accès"
 
 #: panels/network-shares/ui/src/remote/edit.rs:208
 msgid "Options"
-msgstr ""
+msgstr "Tchoeyances"
 
 #: panels/network-shares/ui/src/remote/edit.rs:258
 msgid "Edit the remote share"
-msgstr ""
+msgstr "Candjî l' pårtaedje å lon"
 
-#: panels/network-shares/ui/src/remote/edit.rs:260
-#: panels/network-shares/ui/src/remote/mod.rs:27
+#: panels/network-shares/ui/src/remote/edit.rs:260 panels/network-shares/ui/src/remote/mod.rs:27
 msgid "Add a remote share"
-msgstr ""
+msgstr "Radjouter on pårtaedje å lon"
 
 #: panels/network-shares/ui/src/remote/mod.rs:24
 msgid "Remote shares"
-msgstr ""
+msgstr "Pårtaedjes å lon"
 
 #: panels/network-shares/ui/src/remote/mod.rs:25
 msgid "Folders of other computers, mounted on this one"
-msgstr ""
+msgstr "Ridants d' ôtes copiutrece, montés so ç' lal"
 
 #: panels/network-shares/ui/src/remote/mod.rs:46
 msgid "Mounted at boot"
-msgstr ""
+msgstr "Monté å dimaraedje"
 
 #: panels/network-shares/ui/src/remote/mod.rs:47
 msgid "Mounted on access"
-msgstr ""
+msgstr "Monté a l' accès"
 
 #: panels/network-shares/ui/src/remote/mod.rs:61
 msgid "Delete the share"
-msgstr ""
+msgstr "Disfacer l' pårtaedje"
 
 #: panels/network-shares/ui/src/remote/mod.rs:118
 msgid "No remote share"
-msgstr ""
+msgstr "Nou pårtaedje å lon"
 
 #: panels/network-shares/ui/src/shared/mod.rs:18
 msgid "Access denied: enter a user name and a password"
-msgstr ""
+msgstr "Accès rfuzé: scrijhoz on no d' uzeu et on mot di passe"
 
 #: panels/network-shares/ui/src/shared/mod.rs:19
 msgid "The server cannot be reached"
-msgstr ""
+msgstr "Li sierveu n' pout nén esse atindou"
 
 #: panels/network-shares/ui/src/shared/mod.rs:20
 msgid "The server did not answer in time"
-msgstr ""
+msgstr "Li sierveu n' a nén rèspondou à tins"
 
 #: panels/network-shares/ui/src/shared/mod.rs:38
 msgid "Servers"
-msgstr ""
+msgstr "Sierveus"
 
 #: panels/network-shares/ui/src/shared/mod.rs:41
 msgid "Shares"
-msgstr ""
+msgstr "Pårtaedjes"
 
 #: panels/network-shares/ui/src/shared/mod.rs:45
 msgid "User name (optional)"
-msgstr ""
+msgstr "No d' uzeu (nén oblidjî)"
 
 #: panels/network-shares/ui/src/shared/mod.rs:48
 msgid "Password (optional)"
-msgstr ""
+msgstr "Mot di passe (nén oblidjî)"
 
 #: panels/network-shares/ui/src/shared/mod.rs:108
 msgid "No share found on this server"
-msgstr ""
+msgstr "Nou pårtaedje trové so ç' sierveu"
 
 #: panels/network-shares/ui/src/shared/mod.rs:142
 msgid "No server found. Is the network reachable?"
-msgstr ""
+msgstr "Nou sierveu trové. L' rantoele est-ele ataignåve?"
 
 #. Panel descriptor (title or search keyword)
 #: panels/scheduler/core/src/lib.rs
 msgid "cpu"
-msgstr ""
+msgstr "cpu"
 
 #. Panel descriptor (title or search keyword)
 #: panels/scheduler/core/src/lib.rs
 msgid "gaming"
-msgstr ""
+msgstr "djeus"
 
 #. Panel descriptor (title or search keyword)
 #: panels/scheduler/core/src/lib.rs
 msgid "latency"
-msgstr ""
+msgstr "latince"
 
 #. Panel descriptor (title or search keyword)
 #: panels/scheduler/core/src/lib.rs
 msgid "processor"
-msgstr ""
+msgstr "processeu"
 
 #. Panel descriptor (title or search keyword)
 #: panels/scheduler/core/src/lib.rs
 msgid "sched-ext"
-msgstr ""
+msgstr "sched-ext"
 
 #. Panel descriptor (title or search keyword)
 #: panels/scheduler/core/src/lib.rs
 msgid "scheduler"
-msgstr ""
+msgstr "ordenateu"
 
 #. Panel descriptor (title or search keyword)
 #: panels/scheduler/core/src/lib.rs
 msgid "scx"
-msgstr ""
+msgstr "scx"
 
 #: panels/scheduler/ui/src/boot/mod.rs:18
 msgid "Turn back on at startup"
-msgstr ""
+msgstr "Rialoumer å dimaraedje"
 
-#: panels/scheduler/ui/src/boot/mod.rs:19
-#: panels/scheduler/ui/src/boot/mod.rs:74
+#: panels/scheduler/ui/src/boot/mod.rs:19 panels/scheduler/ui/src/boot/mod.rs:74
 msgid "Keeps this choice after a restart"
-msgstr ""
+msgstr "Wårder ç' tchoeyance après on rastårtaedje"
 
 #: panels/scheduler/ui/src/boot/mod.rs:70
 msgid "Another startup configuration exists; saving a choice replaces it"
-msgstr ""
+msgstr "Ene ôte apontiaedje di dimaraedje egzistêye; l' ritni l' ritchoûkîrè"
 
 #: panels/scheduler/ui/src/hub.rs:77
 msgid "Couldn't apply the change:"
-msgstr ""
+msgstr "Li candjmint ni pout nén esse aplikî:"
 
 #: panels/scheduler/ui/src/hub.rs:99 panels/scheduler/ui/src/hub.rs:119
 msgid "The change did not complete"
-msgstr ""
+msgstr "Li candjmint n' a nén abouti"
 
 #: panels/scheduler/ui/src/labels.rs:22
 msgid "Recommended for gaming: keeps games smooth under load"
-msgstr ""
+msgstr "Ricomandé po djouwer: wåde les djeus fluides minme avou ene grosse tchèrdje"
 
 #: panels/scheduler/ui/src/labels.rs:23
 msgid "Favors interactive apps, great for everyday desktop use"
-msgstr ""
+msgstr "Favorise les programes interactifs, idéal po l' scribanne di tos les djoûs"
 
 #: panels/scheduler/ui/src/labels.rs:24
 msgid "Lightweight and general purpose"
-msgstr ""
+msgstr "Lédjer et polyvalent"
 
 #: panels/scheduler/ui/src/labels.rs:25
 msgid "Balanced, suits most computers"
-msgstr ""
+msgstr "Ekilibré, çu ki convént a l' pus grande pårt des copiutrece"
 
 #: panels/scheduler/ui/src/labels.rs:26
 msgid "Shares the processor fairly, with steady latency"
-msgstr ""
+msgstr "Pårtadje li processeu djustumint, avou ene latince regulire"
 
 #: panels/scheduler/ui/src/labels.rs:27
 msgid "Built for processors with many cores"
-msgstr ""
+msgstr "Pinsé po des processeus avou bråmint d' coûrs"
 
 #: panels/scheduler/ui/src/labels.rs:34
 msgid "Auto"
-msgstr ""
+msgstr "Otomatike"
 
 #: panels/scheduler/ui/src/labels.rs:36
 msgid "Power saving"
-msgstr ""
+msgstr "Èpårgne d' enerdjîye"
 
 #: panels/scheduler/ui/src/labels.rs:37
 msgid "Low latency"
-msgstr ""
+msgstr "Latince basse"
 
 #: panels/scheduler/ui/src/labels.rs:38
 msgid "Server"
-msgstr ""
+msgstr "Sierveu"
 
 #: panels/scheduler/ui/src/labels.rs:44
 msgid "Scheduler defaults"
-msgstr ""
+msgstr "Apontiaedjes da dfåt di l' ordenateu"
 
 #: panels/scheduler/ui/src/labels.rs:45
 msgid "Priority to the game in the foreground"
-msgstr ""
+msgstr "Priyorité å djeu å prumî plan"
 
 #: panels/scheduler/ui/src/labels.rs:46
 msgid "Laptops, less heat"
-msgstr ""
+msgstr "Portåbes, mons di tchaleur"
 
 #: panels/scheduler/ui/src/labels.rs:47
 msgid "Audio, streaming, responsiveness"
-msgstr ""
+msgstr "Son, streaming, rèspondjance"
 
 #: panels/scheduler/ui/src/labels.rs:69
 msgid "GLF-scx needs a Linux kernel with sched-ext (6.12 or newer)."
-msgstr ""
+msgstr "GLF-scx a dandjî d' on noyå Linux avou sched-ext (6.12 ou pus nouvea)."
 
 #: panels/scheduler/ui/src/labels.rs:72
 msgid "The scx_loader service isn't available"
-msgstr ""
+msgstr "Li siervice scx_loader n' est nén disponibe"
 
 #: panels/scheduler/ui/src/labels.rs:75
 msgid "Turn on GLF-scx in your GLF-OS configuration, then rebuild."
-msgstr ""
+msgstr "Aloumez GLF-scx dins vosse apontiaedje GLF-OS, adon ricostruwîz l' sistinme."
 
 #: panels/scheduler/ui/src/labels.rs:77
 msgid "The scheduler settings cannot be read"
-msgstr ""
+msgstr "Les apontiaedjes di l' ordenateu ni polèt nén esse lés"
 
 #: panels/scheduler/ui/src/labels.rs:78
 msgid "The Processor panel cannot be loaded"
-msgstr ""
+msgstr "Li panea Processeu ni pout nén esse tchèrdjî"
 
 #: panels/scheduler/ui/src/live/mod.rs:27
 msgid "Turn on the optimized scheduler"
-msgstr ""
+msgstr "Aloumer l' ordenateu optimizé"
 
 #: panels/scheduler/ui/src/live/mod.rs:28
 msgid "Spreads the processor's work better"
-msgstr ""
+msgstr "Pårtaedje mia l' bouyaedje do processeu"
 
 #: panels/scheduler/ui/src/live/mod.rs:53
 msgid "Mode"
-msgstr ""
+msgstr "Môde"
 
 #: panels/scheduler/ui/src/live/mod.rs:61
 msgid "Scheduler"
-msgstr ""
+msgstr "Ordenateu"
 
 #: panels/scheduler/ui/src/live/mod.rs:66
 msgid "Advanced"
-msgstr ""
+msgstr "Avancî"
 
 #: panels/scheduler/ui/src/live/mod.rs:189
 msgid "Active"
-msgstr ""
+msgstr "Actif"
 
 #: panels/scheduler/ui/src/live/mod.rs:191
 msgid "Inactive"
-msgstr ""
+msgstr "Inactif"
 
 #: panels/scheduler/ui/src/live/mod.rs:203
 msgid "Unknown scheduler"
-msgstr ""
+msgstr "Ordenateu nén conoxhou"
 
 #: panels/scheduler/ui/src/live/mod.rs:205
 msgid "Optimized scheduler on"
-msgstr ""
+msgstr "Ordenateu optimizé aloumé"
 
 #: panels/scheduler/ui/src/live/mod.rs:207
 msgid "Starting the optimized scheduler…"
-msgstr ""
+msgstr "Dimaraedje di l' ordenateu optimizé…"
 
 #. TRANSLATORS: keep {scheduler} and {mode}, e.g. "LAVD · Gaming mode".
 #: panels/scheduler/ui/src/live/mod.rs:211
 #, rust-format
 msgid "{scheduler} · {mode} mode"
-msgstr ""
+msgstr "{scheduler} · môde {mode}"
 
 #: panels/scheduler/ui/src/live/mod.rs:217
 msgid "Optimized scheduler off"
-msgstr ""
+msgstr "Ordenateu optimizé distindu"
 
 #: panels/scheduler/ui/src/live/mod.rs:219
 msgid "The kernel's standard scheduler is in use"
-msgstr ""
+msgstr "L' ordenateu estandård do noyå est ûzé"
 
 #: panels/scheduler/ui/src/live/mod.rs:238
 msgid "This scheduler has no settings for this mode"
-msgstr ""
+msgstr "Cist ordenateu n' a nou apontiaedje po ç' môde-la"
 
 #. Panel descriptor (title or search keyword)
 #: panels/users/core/src/lib.rs
 msgid "account"
-msgstr ""
+msgstr "conte"
 
 #. Panel descriptor (title or search keyword)
 #: panels/users/core/src/lib.rs
 msgid "accounts"
-msgstr ""
+msgstr "cintes"
 
 #. Panel descriptor (title or search keyword)
 #: panels/users/core/src/lib.rs
 msgid "administrator"
-msgstr ""
+msgstr "administrateu"
 
 #. Panel descriptor (title or search keyword)
 #: panels/users/core/src/lib.rs
 msgid "groups"
-msgstr ""
+msgstr "groupes"
 
 #. Panel descriptor (title or search keyword)
 #: panels/users/core/src/lib.rs
 msgid "home folder"
-msgstr ""
+msgstr "ridant d' ahessmint"
 
 #. Panel descriptor (title or search keyword)
 #: panels/users/core/src/lib.rs
 msgid "password"
-msgstr ""
+msgstr "mot di passe"
 
 #. Panel descriptor (title or search keyword)
 #: panels/users/core/src/lib.rs
 msgid "users"
-msgstr ""
+msgstr "uzeus"
 
 #: panels/users/ui/src/accounts/mod.rs:27
 msgid "Accounts"
-msgstr ""
+msgstr "Cintes"
 
 #: panels/users/ui/src/accounts/mod.rs:29
-msgid ""
-"Accounts created here can be deleted. The account you are using and the "
-"accounts of the system configuration keep their place; only their groups can "
-"be completed."
-msgstr ""
+msgid "Accounts created here can be deleted. The account you are using and the accounts of the system configuration keep their place; only their groups can be completed."
+msgstr "Les cintes ahivêyes chal polèt esse oistêyes. Li conte ki vos ûzez et ces do apontiaedje do sistinme dimeurèt wice k' ils sont; seulmint leus groupes polèt esse complétés."
 
-#: panels/users/ui/src/accounts/mod.rs:33
-#: panels/users/ui/src/accounts/mod.rs:197
+#: panels/users/ui/src/accounts/mod.rs:33 panels/users/ui/src/accounts/mod.rs:197
 msgid "Add an account"
-msgstr ""
+msgstr "Radjouter on conte"
 
 #: panels/users/ui/src/accounts/mod.rs:80
 msgid "Created here"
-msgstr ""
+msgstr "Ahivé chal"
 
 #: panels/users/ui/src/accounts/mod.rs:81
 msgid "System configuration"
-msgstr ""
+msgstr "Apontiaedje do sistinme"
 
 #: panels/users/ui/src/accounts/mod.rs:82
 msgid "Locked: outside the configuration"
-msgstr ""
+msgstr "Sierré: foû di l' apontiaedje"
 
 #: panels/users/ui/src/accounts/mod.rs:83
 msgid "To be created"
-msgstr ""
+msgstr "A ahiver"
 
 #: panels/users/ui/src/accounts/mod.rs:84
 msgid "To be deleted"
-msgstr ""
+msgstr "A disfacer"
 
-#: panels/users/ui/src/accounts/mod.rs:137
-#: panels/users/ui/src/accounts/mod.rs:213
+#: panels/users/ui/src/accounts/mod.rs:137 panels/users/ui/src/accounts/mod.rs:213
 msgid "Administrator"
-msgstr ""
+msgstr "Administrateu"
 
 #: panels/users/ui/src/accounts/mod.rs:155
 msgid "Delete this account"
-msgstr ""
+msgstr "Disfacer ci conte"
 
 #: panels/users/ui/src/accounts/mod.rs:156
 msgid "Cancel the creation"
-msgstr ""
+msgstr "Rinoncî a l' ahivaedje"
 
 #: panels/users/ui/src/accounts/mod.rs:157
 msgid "Keep this account"
-msgstr ""
+msgstr "Wårder ci conte"
 
 #: panels/users/ui/src/accounts/mod.rs:210
 msgid "Full name (optional)"
-msgstr ""
+msgstr "Plin no (nén oblidjî)"
 
 #: panels/users/ui/src/accounts/mod.rs:214
 msgid "Can change the system settings"
-msgstr ""
+msgstr "Pout candjî les apontiaedjes do sistinme"
 
 #: panels/users/ui/src/accounts/mod.rs:283
 msgid "The two passwords are different"
-msgstr ""
+msgstr "Les deus mots di passe sont diferints"
 
 #: panels/users/ui/src/accounts/mod.rs:329
 msgid "The full name contains a forbidden character"
-msgstr ""
+msgstr "Li plin no contént on caractère difindu"
 
 #: panels/users/ui/src/groups/mod.rs:52
 msgid "This group cannot be changed"
-msgstr ""
+msgstr "Ç' groupe-la ni pout nén esse candjî"
 
 #: panels/users/ui/src/home/mod.rs:30
 msgid "Delete this account?"
-msgstr ""
+msgstr "Disfacer ci conte?"
 
 #: panels/users/ui/src/home/mod.rs:32
-msgid ""
-"The account is deleted when the changes are applied. Choose what happens to "
-"its personal folder."
-msgstr ""
+msgid "The account is deleted when the changes are applied. Choose what happens to its personal folder."
+msgstr "Li conte est oisté cwand les candjmints sont aplikîs. Tchoezixhoz ç' ki arive a s' ridant d' ahessmint."
 
 #: panels/users/ui/src/home/mod.rs:39
 msgid "Delete, keep the folder"
-msgstr ""
+msgstr "Disfacer, wårder l' ridant"
 
 #: panels/users/ui/src/home/mod.rs:40
 msgid "Delete with the folder"
-msgstr ""
+msgstr "Disfacer avou l' ridant"
 
 #: panels/users/ui/src/home/mod.rs:55
 msgid "The folder is kept: the account is removed at the next restart"
-msgstr ""
+msgstr "Li ridant est wardé: li conte serè oisté å prôchin rastårtaedje"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.about.desktop:3
 msgid "About"
@@ -2847,9 +2677,8 @@ msgid "Computer name and information about GLF OS"
 msgstr "No do copiutrece et informåcions so GLF OS"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.about.desktop:10
-msgid ""
-"about;computer name;hostname;version;generation;channel;desktop;information;"
-msgstr ""
+msgid "about;computer name;hostname;version;generation;channel;desktop;information;"
+msgstr "åd d' sibåtchî;no do copiutrece;no d' ostå;modêye;djeneråcion;canå;scribanne;informåcions;"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.customization.desktop:3
 msgid "Customization"
@@ -2917,5 +2746,4 @@ msgstr "Ahiver et disfacer des conts d' eployeus et tchoezi leus groupes"
 
 #: target/xtask/i18n/desktop/org.glfos.ControlCenter.users.desktop:10
 msgid "users;accounts;account;password;groups;administrator;home folder;"
-msgstr ""
-"eployeus;conts;cont;mot di pasaedje;groupes;manaedjeu;ridant d' maisone;"
+msgstr "eployeus;conts;cont;mot di pasaedje;groupes;manaedjeu;ridant d' maisone;"
