@@ -8,8 +8,13 @@ glf-customizer, glf-scx, nix-disk, nix-firewall-mngt et glfos-nix-samba.
 
 ## Tester sur votre GLF OS
 
+Le Centre de contrôle se teste avec une version de GLF OS qui l'intègre : la branche
+**`testing-control-center`** du dépôt glf-os. Elle part de la branche `testing` et y
+ajoute le Centre de contrôle à la place des cinq anciennes applications (leurs noms
+de commande, comme `nix-disk`, ouvrent le panneau correspondant).
+
 Prérequis : GLF OS 26.11 ou plus récent, connexion Internet, environ 30 minutes (le
-paquet est compilé sur votre machine lors de la première installation).
+Centre de contrôle est compilé sur votre machine lors de la première installation).
 
 ### 1. Faire une sauvegarde
 
@@ -17,54 +22,47 @@ paquet est compilé sur votre machine lors de la première installation).
 sudo cp -a /etc/nixos ~/nixos-sauvegarde
 ```
 
-### 2. Ajouter le Centre de contrôle à la configuration
+### 2. Faire pointer votre flake sur la branche de test
 
-Ouvrez `/etc/nixos/flake.nix` en administrateur (`sudo nano /etc/nixos/flake.nix`).
+Votre système est décrit par `/etc/nixos/flake.nix`. Sa ligne `glf.url` dit quelle
+version de GLF OS utiliser. Ouvrez le fichier en administrateur :
 
-Dans le bloc `inputs = { … };`, ajoutez la ligne :
-
-```nix
-    glfos-cc.url = "github:imikado/glfos-control-center";
+```sh
+sudo nano /etc/nixos/flake.nix
 ```
 
-Dans `modules = [ … ];`, ajoutez la ligne suivante après `./customized.nix` :
+Dans le bloc `inputs = { … };`, remplacez la ligne `glf.url` :
 
 ```nix
-          { environment.systemPackages = [ inputs.glfos-cc.packages.${system}.default ]; }
+    glf.url = "git+https://framagit.org/gaming-linux-fr/glf-os/glf-os.git?ref=main";
 ```
 
-Le résultat ressemble à ceci :
+par :
 
 ```nix
-  inputs = {
-    glf-channels.url = "…";
-    …
-    glfos-cc.url = "github:imikado/glfos-control-center";
-  };
-  …
-        modules = [
-          glf.nixosModules.default
-          ./configuration.nix
-          ./customized.nix
-          { environment.systemPackages = [ inputs.glfos-cc.packages.${system}.default ]; }
-          { nixpkgs.config = nixpkgsConfig; }
-        ];
+    glf.url = "git+https://framagit.org/gaming-linux-fr/glf-os/glf-os.git?ref=testing-control-center";
 ```
+
+Notez la valeur d'origine (`?ref=main` ou autre) pour pouvoir revenir en arrière. Ne
+changez rien d'autre.
 
 ### 3. Installer
 
 ```sh
-cd /etc/nixos
-sudo nixos-rebuild switch --flake .#GLF-OS
+glf-update --switch
 ```
 
-La première fois, la compilation prend 20 à 30 minutes. L'icône **Centre de contrôle
-GLF OS** apparaît ensuite dans les applications (une seule icône ; tapez aussi
-« pare-feu » ou « disques » dans la recherche).
+`glf-update` télécharge la branche, reconstruit le système et demande votre mot de
+passe ; `--switch` active la nouvelle version tout de suite (sans cette option, elle
+s'active au prochain redémarrage). La première fois, la compilation prend 20 à
+30 minutes. L'icône **Centre de contrôle
+GLF OS** apparaît ensuite dans le dossier « GLF Apps » (une seule icône ; tapez aussi
+« pare-feu » ou « disques » dans la recherche). Les anciennes applications
+(nix-disk, pare-feu, glf-customizer, glf-scx, partages Samba) disparaissent.
 
 Le Centre de contrôle fait désormais partie de votre système : il reste après un
-redémarrage et après un « Appliquer ». Les anciennes applications restent installées
-pendant le test.
+redémarrage, après un « Appliquer » et après une mise à jour automatique de GLF OS
+(glf-update suit la branche indiquée dans `flake.nix`).
 
 ### 4. Quoi tester
 
@@ -79,36 +77,26 @@ pendant le test.
 Avant chaque « Appliquer », une sauvegarde de `/etc/nixos` est faite dans
 `/var/lib/glfos-control-center/backups/`.
 
-### 5. Signaler un problème
 
-Ouvrez un ticket sur <https://github.com/imikado/glfos-control-center/issues> en
-joignant :
-
-- la version : `glfos-control-center --version` ;
-- ce que vous avez fait et ce qui s'est passé (une capture d'écran aide) ;
-- le résultat du dernier « Appliquer » : `cat /var/lib/glfos-control-center/last-apply.json` ;
-- les journaux : `journalctl -b -t glfos-control-center -t pkexec`.
-
-### Mettre à jour vers la dernière version
+### Mettre à jour vers la dernière version de test
 
 ```sh
-cd /etc/nixos
-sudo nix flake update glfos-cc
-sudo nixos-rebuild switch --flake .#GLF-OS
+glf-update --switch
 ```
 
-### Désinstaller
+### Revenir à GLF OS normal
 
-Retirez les deux lignes ajoutées à l'étape 2, puis :
+Remettez dans `/etc/nixos/flake.nix` la valeur d'origine de `glf.url` (par exemple
+`?ref=main`), puis :
 
 ```sh
-cd /etc/nixos
-sudo nixos-rebuild switch --flake .#GLF-OS
+glf-update --switch
 ```
 
-Les réglages déjà appliqués restent en place (fichiers dans
-`/etc/nixos/customConfig/GLF-Apps/`). Pour revenir exactement à l'état d'avant le
-test : `sudo cp -a ~/nixos-sauvegarde/. /etc/nixos/` puis la même commande.
+Les anciennes applications reviennent. Les réglages faits avec le Centre de contrôle
+restent appliqués (fichiers dans `/etc/nixos/customConfig/GLF-Apps/`), mais les
+anciennes applications ne les voient pas. Pour revenir exactement à l'état d'avant le
+test : `sudo cp -a ~/nixos-sauvegarde/. /etc/nixos/` puis `glf-update --switch`.
 
 ## Développement
 
