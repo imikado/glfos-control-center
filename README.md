@@ -6,6 +6,21 @@ glf-customizer, glf-scx, nix-disk, nix-firewall-mngt et glfos-nix-samba.
 
 > **Version de test.** Merci de l'essayer sur votre GLF OS et de signaler tout problème.
 
+## Aperçu
+
+| | |
+|---|---|
+| ![Pare-feu](docs/screenshots/firewall.png) | ![Disques](docs/screenshots/disks.png) |
+| **Pare-feu** : règles, préréglages (SSH, Steam…), interfaces de confiance | **Disques** : disques détectés, montages au démarrage, formatage |
+| ![Partages réseau](docs/screenshots/network-shares.png) | ![Processeur](docs/screenshots/scheduler.png) |
+| **Partages réseau** : dossiers distants (NAS) et dossiers partagés (Samba) | **Processeur** : ordonnanceur optimisé scx et son mode |
+| ![Utilisateurs](docs/screenshots/users.png) | |
+| **Utilisateurs** : création, suppression, groupes | |
+
+Captures prises en mode démonstration (données factices). Les changements ne sont
+pas appliqués un par un : la barre du bas les regroupe, puis **Appliquer** montre leur
+résumé et reconstruit le système en une fois.
+
 ## Tester sur votre GLF OS
 
 Le Centre de contrôle se teste avec une version de GLF OS qui l'intègre : la branche
