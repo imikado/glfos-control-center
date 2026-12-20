@@ -31,20 +31,27 @@ version de GLF OS utiliser. Ouvrez le fichier en administrateur :
 sudo nano /etc/nixos/flake.nix
 ```
 
-Dans le bloc `inputs = { … };`, remplacez la ligne `glf.url` :
+La branche de test part de la branche `testing` de GLF OS : il faut changer **deux
+lignes** du bloc `inputs = { … };`, la source des paquets (`glf-channels.url`) et la
+version de GLF OS (`glf.url`). Sur un système installé, elles ressemblent à ceci :
 
 ```nix
+    glf-channels.url = "git+https://framagit.org/gaming-linux-fr/glf-os/channels-glfos/glf-os-channels.git?ref=main";
+    …
     glf.url = "git+https://framagit.org/gaming-linux-fr/glf-os/glf-os.git?ref=main";
 ```
 
-par :
+Remplacez-les par :
 
 ```nix
+    glf-channels.url = "git+https://framagit.org/gaming-linux-fr/glf-os/channels-glfos/testing-channels.git?ref=main";
+    …
     glf.url = "git+https://framagit.org/gaming-linux-fr/glf-os/glf-os.git?ref=testing-control-center";
 ```
 
-Notez la valeur d'origine (`?ref=main` ou autre) pour pouvoir revenir en arrière. Ne
-changez rien d'autre.
+Copiez d'abord les deux lignes d'origine quelque part, pour pouvoir revenir en
+arrière. Ne changez rien d'autre (les lignes `nixpkgs.follows`,
+`nixpkgs-unstable.follows` et `glf.inputs…` restent telles quelles).
 
 ### 3. Installer
 
@@ -86,8 +93,8 @@ glf-update --switch
 
 ### Revenir à GLF OS normal
 
-Remettez dans `/etc/nixos/flake.nix` la valeur d'origine de `glf.url` (par exemple
-`?ref=main`), puis :
+Remettez dans `/etc/nixos/flake.nix` les deux lignes d'origine (`glf-channels.url` et
+`glf.url`), puis :
 
 ```sh
 glf-update --switch
